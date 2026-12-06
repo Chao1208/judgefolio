@@ -16,4 +16,8 @@ The release is in preparation, and nothing has been uploaded yet. It will contai
 
 A citation entry will be added once the preprint is online.
 
+## License
+
+The code is released under the MIT License; see `LICENSE`.
+
 Last updated: December 6, 2026.
