@@ -1,0 +1,14 @@
+name = "judgefolio"
+defaultTargets = ["JudgeFolio"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "d90ff83d480759c4319cefcc1a1507caf3880f1d"
+
+[[lean_lib]]
+name = "JudgeFolio"

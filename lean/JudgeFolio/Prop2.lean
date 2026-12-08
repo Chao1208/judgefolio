@@ -1,0 +1,330 @@
+/-
+JudgeFolio 形式化证明 · 命题 2（权重非负 = 在零处截断；论文 §3.2，附录 A.2）
+对应论文：JudgeFolio。
+
+论文陈述：`Σ` 等方差等相关、`0 ≤ ρ < 1`，至少一个 `μ_j > 0`。权重非负时切点组合是
+`w_j ∝ max(μ_j − θ, 0)`，截断率 `θ` 由 `θ = ρ/(1−ρ)·Σ_j max(μ_j − θ, 0)` 唯一确定；
+`θ < μ̄` 时它等于截断倾斜 `w ∝ max(1 + λ·zs(μ), 0)`，`λ = σ_μ/(μ̄ − θ)`。
+附录 A.2 先在单因子协方差 `Σ = σ_f²·ℓℓᵀ + diag(d)`（`ℓ > 0`、`d > 0`）下证明：
+`w_j ∝ max(μ_j − θℓ_j, 0)/d_j`，`θ = σ_f²·Σ_j ℓ_j·max(μ_j − θℓ_j, 0)/d_j`。
+
+形式化的内容
+* `cutoffGap_strictMono`、`cutoff_unique`、`cutoff_exists`：截断方程的根存在且唯一。
+* `prop2_sf`：单因子协方差下截断权重是只做多切点组合（KKT 充分性）；`prop2_sf_unique`：它是唯一的。
+  这两条只用到 `d > 0`、`σ_f² ≥ 0` 与 `θ` 满足截断方程；`ℓ > 0` 只在截断率的存在唯一性里用到。
+* `prop2_cc`、`prop2_cc_unique`：等相关的特例。
+* `prop2_tilt`：`θ < μ̄` 时等于截断倾斜。
+* `prop2`：把以上合成一条。
+
+论文里「`θ ≥ μ̄` 时该组合只在退化情形落在倾斜线上」这句说明没有形式化。
+
+文件末尾的 `prop1_nrm_eq` 属于命题 1（`Σu = μ` 的 `u` 归一化后就是 `w*`）。
+-/
+import JudgeFolio.Prop1
+
+open Finset
+
+open Classical
+
+noncomputable section
+
+namespace JudgeFolio
+
+section Cutoff
+
+variable {J : Type*} [Fintype J]
+
+/-- 截断方程：`θ = σ_f²·Σ_j ℓ_j·max(μ_j − θℓ_j, 0)/d_j`。 -/
+def IsCutoff (σf2 : ℝ) (ℓ d μ : J → ℝ) (θ : ℝ) : Prop :=
+  θ = σf2 * ∑ j, ℓ j * max (μ j - θ * ℓ j) 0 / d j
+
+/-- 截断方程左端减右端。 -/
+def cutoffGap (σf2 : ℝ) (ℓ d μ : J → ℝ) (θ : ℝ) : ℝ :=
+  θ - σf2 * ∑ j, ℓ j * max (μ j - θ * ℓ j) 0 / d j
+
+/-- 截断后未归一化的权重 `u_j = max(μ_j − θℓ_j, 0)/d_j`。 -/
+def cutW (ℓ d μ : J → ℝ) (θ : ℝ) : J → ℝ := fun j => max (μ j - θ * ℓ j) 0 / d j
+
+lemma isCutoff_iff_gap {σf2 : ℝ} {ℓ d μ : J → ℝ} {θ : ℝ} :
+    IsCutoff σf2 ℓ d μ θ ↔ cutoffGap σf2 ℓ d μ θ = 0 := by
+  simp only [IsCutoff, cutoffGap]
+  constructor <;> intro h <;> linarith
+
+/-- 截断方程左端减右端关于 `θ` 严格递增。 -/
+theorem cutoffGap_strictMono {σf2 : ℝ} {ℓ d : J → ℝ} (hσ : 0 ≤ σf2) (hℓ : ∀ j, 0 < ℓ j)
+    (hd : ∀ j, 0 < d j) (μ : J → ℝ) : StrictMono (cutoffGap σf2 ℓ d μ) := by
+  intro θ1 θ2 h
+  simp only [cutoffGap]
+  have hsum : ∑ j, ℓ j * max (μ j - θ2 * ℓ j) 0 / d j
+      ≤ ∑ j, ℓ j * max (μ j - θ1 * ℓ j) 0 / d j := by
+    refine Finset.sum_le_sum fun j _ => ?_
+    refine div_le_div_of_nonneg_right ?_ (hd j).le
+    refine mul_le_mul_of_nonneg_left ?_ (hℓ j).le
+    refine max_le_max ?_ le_rfl
+    have := mul_lt_mul_of_pos_right h (hℓ j)
+    linarith
+  have := mul_le_mul_of_nonneg_left hsum hσ
+  linarith
+
+/-- 截断率唯一。 -/
+theorem cutoff_unique {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2) (hℓ : ∀ j, 0 < ℓ j)
+    (hd : ∀ j, 0 < d j) {θ1 θ2 : ℝ} (h1 : IsCutoff σf2 ℓ d μ θ1) (h2 : IsCutoff σf2 ℓ d μ θ2) :
+    θ1 = θ2 :=
+  (cutoffGap_strictMono hσ hℓ hd μ).injective
+    ((isCutoff_iff_gap.mp h1).trans (isCutoff_iff_gap.mp h2).symm)
+
+lemma continuous_cutoffGap (σf2 : ℝ) (ℓ d μ : J → ℝ) : Continuous (cutoffGap σf2 ℓ d μ) := by
+  unfold cutoffGap
+  fun_prop
+
+/-- 截断率存在（且非负）。 -/
+theorem cutoff_exists {σf2 : ℝ} {ℓ d : J → ℝ} (hσ : 0 ≤ σf2) (hℓ : ∀ j, 0 < ℓ j)
+    (hd : ∀ j, 0 < d j) (μ : J → ℝ) : ∃ θ, 0 ≤ θ ∧ IsCutoff σf2 ℓ d μ θ := by
+  -- 上界 M：μ_j − M·ℓ_j ≤ 0 对所有 j 成立
+  set M : ℝ := ∑ j, |μ j| / ℓ j with hM
+  have hterm : ∀ j, 0 ≤ |μ j| / ℓ j := fun j => div_nonneg (abs_nonneg _) (hℓ j).le
+  have hM0 : 0 ≤ M := Finset.sum_nonneg fun j _ => hterm j
+  have hMj : ∀ j, μ j - M * ℓ j ≤ 0 := by
+    intro j
+    have h1 : |μ j| / ℓ j ≤ M :=
+      Finset.single_le_sum (fun i _ => hterm i) (Finset.mem_univ j)
+    have h2 : |μ j| ≤ M * ℓ j := (div_le_iff₀ (hℓ j)).mp h1
+    have := le_abs_self (μ j)
+    linarith
+  have hg0 : cutoffGap σf2 ℓ d μ 0 ≤ 0 := by
+    simp only [cutoffGap, zero_sub, neg_nonpos]
+    refine mul_nonneg hσ (Finset.sum_nonneg fun j _ => ?_)
+    exact div_nonneg (mul_nonneg (hℓ j).le (le_max_right _ _)) (hd j).le
+  have hgM : 0 ≤ cutoffGap σf2 ℓ d μ M := by
+    have hz : ∑ j, ℓ j * max (μ j - M * ℓ j) 0 / d j = 0 := by
+      refine Finset.sum_eq_zero fun j _ => ?_
+      rw [max_eq_right (hMj j), mul_zero, zero_div]
+    simp only [cutoffGap, hz, mul_zero, sub_zero]
+    exact hM0
+  have hivt := intermediate_value_Icc hM0 (continuous_cutoffGap σf2 ℓ d μ).continuousOn
+  obtain ⟨θ, hθ, hθ0⟩ := hivt ⟨hg0, hgM⟩
+  exact ⟨θ, hθ.1, isCutoff_iff_gap.mpr hθ0⟩
+
+omit [Fintype J] in
+lemma cutW_nonneg {ℓ d : J → ℝ} (hd : ∀ j, 0 < d j) (μ : J → ℝ) (θ : ℝ) (j : J) :
+    0 ≤ cutW ℓ d μ θ j :=
+  div_nonneg (le_max_right _ _) (hd j).le
+
+/-- 至少一个 `μ_j > 0` 时，截断权重之和为正。 -/
+lemma sum_cutW_pos {σf2 : ℝ} {ℓ d μ : J → ℝ} (hd : ∀ j, 0 < d j) {θ : ℝ}
+    (hθ : IsCutoff σf2 ℓ d μ θ) (hpos : ∃ j, 0 < μ j) : 0 < ∑ j, cutW ℓ d μ θ j := by
+  by_contra hneg
+  have hsum0 : ∑ j, cutW ℓ d μ θ j = 0 :=
+    le_antisymm (not_lt.mp hneg) (Finset.sum_nonneg fun j _ => cutW_nonneg hd μ θ j)
+  have hall : ∀ j, cutW ℓ d μ θ j = 0 := fun j =>
+    (Finset.sum_eq_zero_iff_of_nonneg fun j _ => cutW_nonneg hd μ θ j).mp hsum0 j
+      (Finset.mem_univ j)
+  have hmax : ∀ j, max (μ j - θ * ℓ j) 0 = 0 := by
+    intro j
+    have := hall j
+    simp only [cutW] at this
+    rcases div_eq_zero_iff.mp this with h | h
+    · exact h
+    · exact absurd h (hd j).ne'
+  have hθ0 : θ = 0 := by
+    have hz : ∑ j, ℓ j * max (μ j - θ * ℓ j) 0 / d j = 0 :=
+      Finset.sum_eq_zero fun j _ => by rw [hmax j, mul_zero, zero_div]
+    have := hθ
+    simp only [IsCutoff, hz, mul_zero] at this
+    exact this
+  obtain ⟨j, hj⟩ := hpos
+  have := hmax j
+  rw [hθ0, zero_mul, sub_zero] at this
+  have h2 := le_max_left (μ j) 0
+  linarith
+
+/-- KKT 条件：`Σu = μ + δ`，`δ_j = max(θℓ_j − μ_j, 0)`。 -/
+lemma mulV_sfcov_cutW {σf2 : ℝ} {ℓ d μ : J → ℝ} (hd : ∀ j, 0 < d j) {θ : ℝ}
+    (hθ : IsCutoff σf2 ℓ d μ θ) (j : J) :
+    mulV (sfcov σf2 ℓ d) (cutW ℓ d μ θ) j = μ j + max (θ * ℓ j - μ j) 0 := by
+  have hdot : σf2 * dot ℓ (cutW ℓ d μ θ) = θ := by
+    have h : dot ℓ (cutW ℓ d μ θ) = ∑ j, ℓ j * max (μ j - θ * ℓ j) 0 / d j := by
+      simp only [dot, cutW, mul_div_assoc]
+    rw [h]
+    exact hθ.symm
+  have hdj : d j * cutW ℓ d μ θ j = max (μ j - θ * ℓ j) 0 := by
+    simp only [cutW]
+    exact mul_div_cancel₀ _ (hd j).ne'
+  rw [mulV_sfcov, hdj]
+  have h1 : σf2 * ℓ j * dot ℓ (cutW ℓ d μ θ) = θ * ℓ j := by
+    rw [mul_right_comm, hdot]
+  rw [h1]
+  rcases le_total (μ j) (θ * ℓ j) with h | h
+  · rw [max_eq_right (by linarith), max_eq_left (by linarith)]
+    ring
+  · rw [max_eq_left (by linarith), max_eq_right (by linarith)]
+    ring
+
+lemma dot_cutW_slack {ℓ d μ : J → ℝ} (θ : ℝ) :
+    dot (cutW ℓ d μ θ) (fun j => max (θ * ℓ j - μ j) 0) = 0 := by
+  refine Finset.sum_eq_zero fun j _ => ?_
+  simp only [cutW]
+  rcases le_total (μ j) (θ * ℓ j) with h | h
+  · rw [max_eq_right (by linarith : μ j - θ * ℓ j ≤ 0), zero_div, zero_mul]
+  · rw [max_eq_right (by linarith : θ * ℓ j - μ j ≤ 0), mul_zero]
+
+/-- 命题 2（单因子协方差）：`w_j ∝ max(μ_j − θℓ_j, 0)/d_j` 是只做多切点组合。 -/
+theorem prop2_sf {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2)
+    (hd : ∀ j, 0 < d j) {θ : ℝ} (hθ : IsCutoff σf2 ℓ d μ θ) (hpos : ∃ j, 0 < μ j) :
+    IsTangency μ (sfcov σf2 ℓ d) (nrm (cutW ℓ d μ θ)) :=
+  isTangency_nrm_of_kkt (sfcov_symm σf2 ℓ d) (sfcov_psd hσ fun j => (hd j).le)
+    (cutW_nonneg hd μ θ) (sum_cutW_pos hd hθ hpos) (fun _ => le_max_right _ _)
+    (mulV_sfcov_cutW hd hθ) (dot_cutW_slack θ)
+
+/-- 截断权重处的 Sharpe 为正。 -/
+lemma srOf_cutW_pos {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2)
+    (hd : ∀ j, 0 < d j) {θ : ℝ} (hθ : IsCutoff σf2 ℓ d μ θ) (hpos : ∃ j, 0 < μ j) :
+    0 < srOf μ (sfcov σf2 ℓ d) (nrm (cutW ℓ d μ θ)) := by
+  have hs := sum_cutW_pos hd hθ hpos
+  rw [srOf_nrm hs, srOf_eq_sqrt_of_kkt (mulV_sfcov_cutW hd hθ) (dot_cutW_slack θ)]
+  refine Real.sqrt_pos.mpr (sfcov_pd hσ hd _ ?_)
+  intro h0
+  rw [h0] at hs
+  simp at hs
+
+/-- 命题 2（单因子协方差）：只做多切点组合唯一，就是截断权重。 -/
+theorem prop2_sf_unique [Nonempty J] {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2)
+    (hd : ∀ j, 0 < d j) {θ : ℝ} (hθ : IsCutoff σf2 ℓ d μ θ)
+    (hpos : ∃ j, 0 < μ j) {w : J → ℝ} (hw : IsTangency μ (sfcov σf2 ℓ d) w) :
+    w = nrm (cutW ℓ d μ θ) :=
+  (tangency_unique (sfcov_symm σf2 ℓ d) (sfcov_pd hσ hd) (prop2_sf hσ hd hθ hpos) hw
+    (srOf_cutW_pos hσ hd hθ hpos)).symm
+
+end Cutoff
+
+/-! ## 等相关的特例与截断倾斜 -/
+
+section ConstCorr
+
+variable {J : Type*} [Fintype J]
+
+/-- 归一化对正数倍不变。 -/
+lemma nrm_smul {c : ℝ} (hc : c ≠ 0) (u : J → ℝ) : nrm (fun j => c * u j) = nrm u := by
+  funext j
+  simp only [nrm, ← Finset.mul_sum]
+  by_cases hs : ∑ l, u l = 0
+  · simp [hs]
+  · field_simp
+
+/-- 等相关时的截断方程：`θ = ρ/(1−ρ)·Σ_j max(μ_j − θ, 0)`。 -/
+def IsCutoffCC (ρ : ℝ) (μ : J → ℝ) (θ : ℝ) : Prop :=
+  θ = ρ / (1 - ρ) * ∑ j, max (μ j - θ) 0
+
+lemma isCutoffCC_iff {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ1 : ρ < 1) (μ : J → ℝ) (θ : ℝ) :
+    IsCutoffCC ρ μ θ
+      ↔ IsCutoff (σ2 * ρ) (fun _ => 1) (fun _ => σ2 * (1 - ρ)) μ θ := by
+  have h1 : (1 - ρ) ≠ 0 := (sub_pos.mpr hρ1).ne'
+  have h : σ2 * ρ * ∑ j, (1 : ℝ) * max (μ j - θ * 1) 0 / (σ2 * (1 - ρ))
+      = ρ / (1 - ρ) * ∑ j, max (μ j - θ) 0 := by
+    simp only [one_mul, mul_one]
+    rw [← Finset.sum_div]
+    field_simp
+  simp only [IsCutoffCC, IsCutoff, h]
+
+lemma nrm_cutW_cc {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ1 : ρ < 1) (μ : J → ℝ) (θ : ℝ) :
+    nrm (cutW (fun _ => 1) (fun _ => σ2 * (1 - ρ)) μ θ) = nrm (fun j => max (μ j - θ) 0) := by
+  have hc : (σ2 * (1 - ρ))⁻¹ ≠ 0 := inv_ne_zero (mul_pos hσ (sub_pos.mpr hρ1)).ne'
+  rw [← nrm_smul hc (fun j => max (μ j - θ) 0)]
+  congr 1
+  funext j
+  simp only [cutW, mul_one, div_eq_inv_mul]
+
+/-- 等相关时截断率唯一。 -/
+theorem cutoffCC_unique {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ} {θ1 θ2 : ℝ}
+    (h1 : IsCutoffCC ρ μ θ1) (h2 : IsCutoffCC ρ μ θ2) : θ1 = θ2 :=
+  cutoff_unique (σf2 := 1 * ρ) (mul_nonneg zero_le_one hρ0) (fun _ => zero_lt_one)
+    (fun _ => mul_pos zero_lt_one (sub_pos.mpr hρ1))
+    ((isCutoffCC_iff zero_lt_one hρ1 μ θ1).mp h1) ((isCutoffCC_iff zero_lt_one hρ1 μ θ2).mp h2)
+
+/-- 等相关时截断率存在。 -/
+theorem cutoffCC_exists {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (μ : J → ℝ) :
+    ∃ θ, 0 ≤ θ ∧ IsCutoffCC ρ μ θ := by
+  obtain ⟨θ, h0, hθ⟩ := cutoff_exists (σf2 := 1 * ρ) (ℓ := fun _ : J => (1 : ℝ))
+    (d := fun _ : J => 1 * (1 - ρ)) (mul_nonneg zero_le_one hρ0) (fun _ => zero_lt_one)
+    (fun _ => mul_pos zero_lt_one (sub_pos.mpr hρ1)) μ
+  exact ⟨θ, h0, (isCutoffCC_iff zero_lt_one hρ1 μ θ).mpr hθ⟩
+
+/-- 命题 2（等相关）：`w_j ∝ max(μ_j − θ, 0)` 是只做多切点组合。 -/
+theorem prop2_cc {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ} {θ : ℝ}
+    (hθ : IsCutoffCC ρ μ θ) (hpos : ∃ j, 0 < μ j) :
+    IsTangency μ (ccov σ2 ρ) (nrm (fun j => max (μ j - θ) 0)) := by
+  have h := prop2_sf (σf2 := σ2 * ρ) (ℓ := fun _ : J => (1 : ℝ))
+    (d := fun _ : J => σ2 * (1 - ρ)) (mul_nonneg hσ.le hρ0)
+    (fun _ => mul_pos hσ (sub_pos.mpr hρ1)) ((isCutoffCC_iff hσ hρ1 μ θ).mp hθ) hpos
+  rw [nrm_cutW_cc hσ hρ1, ← ccov_eq_sfcov] at h
+  exact h
+
+/-- 命题 2（等相关）：只做多切点组合唯一。 -/
+theorem prop2_cc_unique [Nonempty J] {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
+    {μ : J → ℝ} {θ : ℝ} (hθ : IsCutoffCC ρ μ θ) (hpos : ∃ j, 0 < μ j) {w : J → ℝ}
+    (hw : IsTangency μ (ccov σ2 ρ) w) : w = nrm (fun j => max (μ j - θ) 0) := by
+  rw [ccov_eq_sfcov] at hw
+  have h := prop2_sf_unique (σf2 := σ2 * ρ) (ℓ := fun _ : J => (1 : ℝ))
+    (d := fun _ : J => σ2 * (1 - ρ)) (mul_nonneg hσ.le hρ0)
+    (fun _ => mul_pos hσ (sub_pos.mpr hρ1)) ((isCutoffCC_iff hσ hρ1 μ θ).mp hθ) hpos hw
+  rw [nrm_cutW_cc hσ hρ1] at h
+  exact h
+
+/-- 截断倾斜的未归一化权重 `max(1 + λ·z_j, 0)`（式 (13) 的分子）。 -/
+def truncTilt (lam : ℝ) (z : J → ℝ) : J → ℝ := fun j => max (1 + lam * z j) 0
+
+/-- 命题 2 后半：`θ < μ̄` 时 `max(μ_j − θ, 0)` 归一化后等于截断倾斜，`λ = σ_μ/(μ̄ − θ)`。 -/
+theorem prop2_tilt [Nonempty J] {μ : J → ℝ} {θ : ℝ} (hθ : θ < mean μ) :
+    nrm (fun j => max (μ j - θ) 0) = nrm (truncTilt (sd μ / (mean μ - θ)) (zs μ)) := by
+  have hc : 0 < mean μ - θ := sub_pos.mpr hθ
+  have h : (fun j => max (μ j - θ) 0)
+      = fun j => (mean μ - θ) * truncTilt (sd μ / (mean μ - θ)) (zs μ) j := by
+    funext j
+    have h1 : 1 + sd μ / (mean μ - θ) * zs μ j = (μ j - θ) / (mean μ - θ) := by
+      conv_rhs => rw [decomp μ j]
+      field_simp
+      ring
+    have h2 : max ((μ j - θ) / (mean μ - θ)) 0 = max (μ j - θ) 0 / (mean μ - θ) := by
+      rw [← max_div_div_right hc.le, zero_div]
+    simp only [truncTilt]
+    rw [h1, h2, mul_div_cancel₀ _ hc.ne']
+  rw [h, nrm_smul hc.ne']
+
+/-- 命题 2：截断率存在唯一；`w_j ∝ max(μ_j − θ, 0)` 是唯一的只做多切点组合；
+`θ < μ̄` 时它是截断倾斜 `w ∝ max(1 + λ·zs(μ), 0)`，`λ = σ_μ/(μ̄ − θ)`。 -/
+theorem prop2 [Nonempty J] {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
+    (hpos : ∃ j, 0 < μ j) :
+    ∃! θ, IsCutoffCC ρ μ θ
+      ∧ (∀ w, IsTangency μ (ccov σ2 ρ) w ↔ w = nrm (fun j => max (μ j - θ) 0))
+      ∧ (θ < mean μ → nrm (fun j => max (μ j - θ) 0)
+          = nrm (truncTilt (sd μ / (mean μ - θ)) (zs μ))) := by
+  obtain ⟨θ, _, hθ⟩ := cutoffCC_exists hρ0 hρ1 μ
+  refine ⟨θ, ⟨hθ, fun w => ⟨fun hw => prop2_cc_unique hσ hρ0 hρ1 hθ hpos hw, fun hw => ?_⟩,
+    fun h => prop2_tilt h⟩, fun θ' h' => cutoffCC_unique hρ0 hρ1 h'.1 hθ⟩
+  rw [hw]
+  exact prop2_cc hσ hρ0 hρ1 hθ hpos
+
+end ConstCorr
+
+section Prop1Literal
+
+variable {J : Type*} [Fintype J] [Nonempty J]
+
+/-- 命题 1 的字面形式：`Σu = μ`（`u = Σ⁻¹μ`）时 `u / Σ_l u_l = (1/p)[1 + λ*·zs(μ)]`。 -/
+theorem prop1_nrm_eq {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
+    (hμ : 0 < mean μ) {u : J → ℝ} (hu : ∀ j, mulV (ccov σ2 ρ) u j = μ j) :
+    nrm u = tilt (lamStar μ ρ) (zs μ) := by
+  have hcpos := prop1_const_pos (J := J) hσ hρ0 hρ1 hμ
+  have hu0 : u = fun l =>
+      (σ2 * (1 - ρ + (Fintype.card J : ℝ) * ρ) / ((Fintype.card J : ℝ) * mean μ))⁻¹
+        * tilt (lamStar μ ρ) (zs μ) l :=
+    mulV_ccov_injective hσ hρ0 hρ1 fun j => by
+      rw [hu j]
+      exact (prop1_scaled hσ hρ0 hρ1 hμ j).symm
+  rw [hu0, nrm_smul (inv_pos.mpr hcpos).ne']
+  funext j
+  simp only [nrm, prop1_sum, div_one]
+
+end Prop1Literal
+
+end JudgeFolio

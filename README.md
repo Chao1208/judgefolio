@@ -6,7 +6,11 @@ JudgeFolio selects and weights a panel of LLM judges by treating judge weighting
 
 ## Status
 
-The release is in preparation, and nothing has been uploaded yet. It will contain:
+The release is in preparation. Available now:
+
+- `lean/`: a Lean 4 formalization of the theoretical statements of the paper (Lemma 1, Propositions 1–4, Corollaries 1–2, the information boundary, and Eq. (B.1)), with every proof checked by the Lean kernel. See `lean/README.md` for the map from the paper to the Lean theorems and for how to run the check.
+
+Still to come:
 
 - the code;
 - the per-item votes of the 30 LLM judges;
@@ -20,4 +24,4 @@ A citation entry will be added once the preprint is online.
 
 The code is released under the MIT License; see `LICENSE`.
 
-Last updated: December 6, 2026.
+Last updated: December 8, 2026.
