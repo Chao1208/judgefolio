@@ -125,7 +125,7 @@ lemma sum_zs [Nonempty ι] (x : ι → ℝ) : ∑ j, zs x j = 0 := by
 lemma mean_zs [Nonempty ι] (x : ι → ℝ) : mean (zs x) = 0 := by
   simp [mean, sum_zs]
 
-/-- The mean square of a standardized vector is 1, i.e. `‖zs(x)‖² = p`. -/
+/-- The mean square of a standardized vector is 1, i.e. `‖zs(x)‖² = p` (when `sd(x) ≠ 0`). -/
 lemma mean_zs_sq {x : ι → ℝ} (h : sd x ≠ 0) : mean (fun j => zs x j ^ 2) = 1 := by
   have h1 : (fun j => zs x j ^ 2) = fun j => (x j - mean x) ^ 2 * (1 / sd x ^ 2) := by
     funext j; simp only [zs]; field_simp

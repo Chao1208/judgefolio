@@ -9,8 +9,8 @@ probability space `(Ω, P)`: `IC(X)` is defined as the correlation coefficient o
 `corr X zstar P` (`μ = m + s·z*` and `s > 0`, so it also equals `corr X mu P`; see `corr_mu`).
 
 Notation (`S : NormalModel Ω` is assumption (A1))
-* `S.zstar`, `S.u`, `S.ξ`: `z*_j`, `u_j`, `ξ_j`, with laws `N(0,1)`, `N(0,1)`, `N(0,v)`; the
-  three are mutually independent.
+* `S.zstar`, `S.u`, `S.ξ`: `z*_j`, `u_j`, `ξ_j`, with distributions `N(0,1)`, `N(0,1)`,
+  `N(0,v)`; the three are mutually independent.
 * `S.m`, `S.s`, `S.b`, `S.v`: `m`, `s > 0`, `b` (`b² < 1`), `v_j > 0`.
 * `S.mu = m + s·z*`; `S.ghat = b·z* + √(1−b²)·u`; `S.muhat = μ + ξ`.
 * `S.v0 = s²(1−b²)` (the `v₀` of Eq. (7)); `S.w0 = v/(v+v₀)` (the prior weight).
@@ -34,8 +34,8 @@ Main results
   (Eq. (A.5)), `corr_zS_ghat_comb`, `corr_linComb`, `mutilde_eq_direction`,
   `corr_mutilde_zstar`, `prec_corr_mutilde`, `corr_linComb_le`; `condExp_zstar` (the
   proportionality form of Eq. (A.6)).
-  Of these, `mutilde_eq_direction`, `corr_mutilde_zstar`, `prec_corr_mutilde`, `corr_linComb_le`
-  use the algebraic theorems of `Cor2.lean` (`cor2_i`, `gammaStar_eq_gammaK`,
+  Of these, `mutilde_eq_direction`, `corr_mutilde_zstar`, `prec_corr_mutilde`, `corr_linComb_le`,
+  `condExp_zstar` use the algebraic theorems of `Cor2.lean` (`cor2_i`, `gammaStar_eq_gammaK`,
   `prec_icComb_gammaStar`, `icLin_le`); the other results (including T1, T2, T4) do not depend
   on `Cor2.lean`.
   (A2) is written as the theorem hypotheses `0 < κ0`, `0 < k` (`k` is a real number),
@@ -49,13 +49,12 @@ Hypotheses added beyond the assumptions of the paper: `zstar`, `u`, `ξ` are mea
 (`Measurable`). `HasLaw` only carries a.e. measurability, whereas `σ(μ̂, ĝ)` must be a
 sub-σ-algebra of the σ-algebra on `Ω` for the conditional expectation to be meaningful
 (otherwise Mathlib's `condExp` is 0 by convention), so this hypothesis cannot be dropped. That
-`P` is a probability measure need not be assumed separately: it follows from the law of `z*`
-being a probability measure.
+`P` is a probability measure need not be assumed separately: it follows from the distribution
+of `z*` being a probability measure.
 
-The cross-judge cross-sectional moments of Proposition 3 (ii) in the paper (the `v_j` may differ
-across judges) are `MultiNormalModel.pooled_moments` in `Prop4Post.lean`; `integral_mutilde`,
-`cov_mutilde_mu`, `sd_mutilde` in this file are per-judge identities.
-
+The cross-sectional moments across judges of Proposition 3 (ii) in the paper (the `v_j` may
+differ from judge to judge) are `MultiNormalModel.pooled_moments` in `Prop4Post.lean`;
+`integral_mutilde`, `cov_mutilde_mu`, `sd_mutilde` in this file are per-judge identities.
 -/
 import JudgeFolio.Cor2
 
@@ -426,9 +425,9 @@ lemma stronglyMeasurable_mutilde : StronglyMeasurable[S.sigma] S.mutilde := by
 /-! ## T1: Proposition 3 (i) -/
 
 /-- The key step of Proposition 3 (i): the error of the posterior mean, `μ − μ̃`, is
-independent of `(μ̂, ĝ)`. `(μ − μ̃, μ̂ − m, ĝ)` is a linear image of the independent normal
-vector `(z*, u, ξ)`, hence jointly normal; `Cov(μ − μ̃, μ̂) = Cov(μ − μ̃, ĝ) = 0`, so they are
-independent. -/
+independent of `(μ̂, ĝ)`. `(μ − μ̃, μ̂ − m, ĝ)` is a linear image of the vector `(z*, u, ξ)` of
+independent normal variables, hence jointly normal; `Cov(μ − μ̃, μ̂) = Cov(μ − μ̃, ĝ) = 0`, so
+they are independent. -/
 theorem indepFun_resid : IndepFun S.resid (fun ω => (S.muhat ω, S.ghat ω)) S.P := by
   have h := S.indepFun_lin (S.w0 * S.s * (1 - S.b ^ 2))
     (-(S.w0 * S.s * S.b * Real.sqrt (1 - S.b ^ 2))) (-(1 - S.w0))
@@ -735,8 +734,9 @@ theorem corr_linComb_le (hκ : 0 < κ0) (hk : 0 < k) (hA2 : S.v = κ0 * S.s ^ 2 
 
 /-- **The proportionality in Eq. (A.6)**: under (A1) and (A2),
 `E[z* ∣ μ̂, ĝ] = C·(z_S + γ*·ĝ)` a.e., with `C > 0`, `γ* = [b/(1−b²)] / [a/(1−a²)]` and
-`a = √ψ_k`. Obtained from `condExp_mu` and `mutilde_eq_direction` (`z* = (μ − m)/s`). The first
-equality of Eq. (A.6) (the precision-weighted form) is not a separate theorem. -/
+`a = √ψ_k`. Obtained from `condExp_mu` and `mutilde_eq_direction` (`z* = (μ − m)/s`). Only the
+proportionality is proved; the first equality of Eq. (A.6) (the precision-weighted form) is not
+formalized. -/
 theorem condExp_zstar (hκ : 0 < κ0) (hk : 0 < k) (hA2 : S.v = κ0 * S.s ^ 2 / k) :
     ∃ C : ℝ, 0 < C ∧ S.P[S.zstar | S.sigma] =ᵐ[S.P]
       fun ω => C * (S.zS κ0 k ω + gammaStar (Real.sqrt (psi k κ0)) S.b * S.ghat ω) := by
@@ -763,7 +763,7 @@ theorem condExp_zstar (hκ : 0 < κ0) (hk : 0 < k) (hA2 : S.v = κ0 * S.s ^ 2 / 
 
 end A2
 
-/-! ## T4: the second half of Proposition 3 (i) (minimum mean squared error) -/
+/-! ## T4: the MMSE part of Proposition 3 (i) (minimum mean squared error) -/
 
 /-- **Proposition 3 (i)**: `μ̃` is the minimum mean squared error estimate: for any `f` that
 is measurable with respect to `σ(μ̂, ĝ)` and square integrable, `E(μ − μ̃)² ≤ E(μ − f)²`. -/

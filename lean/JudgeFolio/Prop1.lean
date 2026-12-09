@@ -10,11 +10,11 @@ nonnegativity constraint, the tangency portfolio `w* ∝ Σ⁻¹μ` is
 What is formalized
 * `prop1_mulV`: `Σw* = c·μ`, `c = σ²(1−ρ+pρ)/(p·μ̄) > 0`, that is, `w* ∝ Σ⁻¹μ`;
   `prop1_sum`: the components of `w*` sum to 1.
-* `prop1_optimal`: `w*` maximizes the Sharpe ratio over all weight vectors (Cauchy–Schwarz).
+* `prop1_optimal`: `w*` maximizes the Sharpe over all weight vectors (Cauchy–Schwarz).
 * `srSq_tangency`, `srSq_wEQ`: the two lines of Eq. (A.2); `prop1_gain`: their difference
   `pσ_μ²/[σ²(1−ρ)]`;
   `prop1_gain_le`: for any weights (in particular long-only weights) the gain in squared Sharpe
-  ratio over equal weights is at most this.
+  over equal weights is at most this.
 * `prop1_quad`: the quadratic-form version of the first line of Eq. (A.2): when `Σu = μ`, `uᵀμ`
   (that is, `μᵀΣ⁻¹μ`) equals the same closed form.
 * `mulV_ccov_injective`, `prop1_sum_pos`: `Σ` is injective; when `Σu = μ`, `1ᵀu > 0`. The literal
@@ -22,7 +22,6 @@ What is formalized
 
 The necessity direction of "equality holds if and only if `w ∝ Σ⁻¹μ`" in the proof in
 Appendix A.2 is not formalized.
-
 -/
 import JudgeFolio.Tangency
 
@@ -62,7 +61,7 @@ lemma srOf_neg (μ : J → ℝ) (S : J → J → ℝ) (w : J → ℝ) :
   simp only [srOf, h1, h2, neg_div]
 
 omit [Nonempty J] in
-/-- The squared Sharpe ratio is also maximal at the unconstrained optimum (for `w` of any sign). -/
+/-- The squared Sharpe is also maximal at the unconstrained optimum (for `w` of any sign). -/
 theorem srSq_le_of_mulV_eq {μ : J → ℝ} {S : J → J → ℝ} (hS : IsSymm S) (hP : IsPSD S)
     {u : J → ℝ} (hSu : ∀ j, mulV S u j = μ j) (w : J → ℝ) : srSq μ S w ≤ srSq μ S u := by
   rw [← srOf_sq (hP w), ← srOf_sq (hP u)]
@@ -98,7 +97,7 @@ lemma dot_tilt (lam : ℝ) (z μ : J → ℝ) :
   rw [← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum]
   ring
 
-/-- Under equal correlation,
+/-- Under constant correlation,
 `w(λ)ᵀΣw(λ) = (σ²/p)[(1−ρ+pρ) + (1−ρ)λ²·mean(z²)]` (`Σ_j z_j = 0`). -/
 lemma bil_ccov_tilt (σ2 ρ lam : ℝ) {z : J → ℝ} (hz : ∑ j, z j = 0) :
     bil (ccov σ2 ρ) (tilt lam z) (tilt lam z)
@@ -163,7 +162,7 @@ lemma prop1_scaled {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ <
   rw [mulV_smul, prop1_mulV σ2 hρ1 hμ j]
   exact inv_mul_cancel_left₀ (prop1_const_pos hσ hρ0 hρ1 hμ).ne' _
 
-/-- Proposition 1: `w* = (1/p)[1 + λ*·zs(μ)]` maximizes the Sharpe ratio over all weight
+/-- Proposition 1: `w* = (1/p)[1 + λ*·zs(μ)]` maximizes the Sharpe over all weight
 vectors. -/
 theorem prop1_optimal {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) (w : J → ℝ) :
@@ -230,7 +229,7 @@ theorem srSq_wEQ {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1
     mul_zero]
   field_simp
 
-/-- Appendix A.2: the gain in squared Sharpe ratio of the tangency portfolio over equal weights is
+/-- Appendix A.2: the gain in squared Sharpe of the tangency portfolio over equal weights is
 `pσ_μ² / [σ²(1−ρ)]`. -/
 theorem prop1_gain {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) :
@@ -243,7 +242,7 @@ theorem prop1_gain {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ <
   ring
 
 /-- Appendix A.2: for any weight vector (in particular long-only weights) the gain in squared
-Sharpe ratio over equal weights is at most `pσ_μ² / [σ²(1−ρ)]`. -/
+Sharpe over equal weights is at most `pσ_μ² / [σ²(1−ρ)]`. -/
 theorem prop1_gain_le {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) (w : J → ℝ) :
     srSq μ (ccov σ2 ρ) w - srSq μ (ccov σ2 ρ) (wEQ J)
@@ -275,8 +274,8 @@ theorem prop1_quad {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ <
             / (1 - ρ + (Fintype.card J : ℝ) * ρ)) := by
   have hS := ccov_symm (J := J) σ2 ρ
   have hP := ccov_psd (J := J) hσ.le hρ0 hρ1.le
-  -- `u` and `w*/c` both satisfy `Σ· = μ`, and each maximizes the squared Sharpe ratio,
-  -- so their squared Sharpe ratios are equal
+  -- `u` and `w*/c` both satisfy `Σ· = μ`, and each maximizes the squared Sharpe,
+  -- so the squared Sharpe is the same for both
   have h1 := srSq_le_of_mulV_eq hS hP hu
     (fun l => (σ2 * (1 - ρ + (Fintype.card J : ℝ) * ρ) / ((Fintype.card J : ℝ) * mean μ))⁻¹
       * tilt (lamStar μ ρ) (zs μ) l)
@@ -299,8 +298,8 @@ theorem prop1_quad {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ <
   rw [hsc] at h1 h2
   exact le_antisymm h2 h1
 
-/-- The equal-variance, equal-correlation covariance (`σ² > 0`, `0 ≤ ρ < 1`) is injective:
-`Σu = Σu'` implies `u = u'`. -/
+/-- The covariance with equal variances and a constant correlation (`σ² > 0`, `0 ≤ ρ < 1`) is
+injective: `Σu = Σu'` implies `u = u'`. -/
 theorem mulV_ccov_injective {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {u u' : J → ℝ}
     (h : ∀ j, mulV (ccov σ2 ρ) u j = mulV (ccov σ2 ρ) u' j) : u = u' := by
   have hD := D_pos (J := J) hρ0 hρ1

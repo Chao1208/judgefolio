@@ -17,11 +17,10 @@ Here the two models are the same vote matrix paired with two sets of gold labels
 probabilistic layer is not formalized; the existential form is `info_boundary_exists`.
 `info_boundary` assumes `W_A, W_B > 0` (the current version of the paper writes this in the
 statement; earlier versions have it only in the proof): when one group has weight 0, the
-portfolio return of the other group is constant under one of the models, and the `sharpe` of
-Lean is 0 by `x / 0 = 0`.
-End of the file: `portRet_eq_port` links Eq. (1) with its denominator, as in `Lemma1.lean`, to
-the `port (ret V y) w` used here, which has no denominator.
-
+portfolio return of the other group is constant under one of the models, and the definition
+`sharpe` evaluates to 0 by the convention `x / 0 = 0`.
+The section "Link to the statement in the paper": `portRet_eq_port` links Eq. (1) with its
+denominator, as in `Lemma1.lean`, to the `port (ret V y) w` used here, which has no denominator.
 -/
 import JudgeFolio.Lemma1
 
@@ -59,8 +58,8 @@ def agreeFrac (VA VB : I → L) : ℝ := mean fun i => if VA i = VB i then (1 : 
 /-! ### Auxiliary lemmas -/
 
 omit [Fintype J] [Fintype L] in
-/-- The mean when the per-item return is an affine function `c + d·a_i` of an indicator
-`a_i ∈ {0,1}`. -/
+/-- The mean of `c + d·a_i` is `c + d·ā` (for any `a`; below it is applied to an indicator
+`a_i ∈ {0,1}`). -/
 lemma mean_affine_ind (a : I → ℝ) (c d : ℝ) :
     mean (fun i => c + d * a i) = c + d * mean a := by
   rw [mean_add, mean_const, mean_const_mul]
@@ -133,7 +132,7 @@ lemma port_model2 (g : J → Bool) (VA VB : I → L) (w : J → ℝ) :
 
 /-- The first line of Eq. (A.10): the Sharpe under model 1 (gold label = `VA`).
 
-Compared with the statement in the paper, three hypotheses that are not needed are dropped:
+Compared with the statement in the paper, two hypotheses that are not needed are dropped:
 `w ∈ simplex J` (the Sharpe is invariant under rescaling of the weights, and the formula
 depends on `w` only through `W_A` and `W_B`) and `0 < q < 1` (when `σ_q = 0` both sides are 0
 by the Lean convention `x / 0 = 0`). -/
@@ -148,7 +147,7 @@ theorem sr_model1 (g : J → Bool) (VA VB : I → L) {w : J → ℝ} (hWB : 0 < 
 
 /-- The second line of Eq. (A.10): the Sharpe under model 2 (gold label = `VB`).
 
-Compared with the statement in the paper, three hypotheses that are not needed are dropped:
+Compared with the statement in the paper, two hypotheses that are not needed are dropped:
 `w ∈ simplex J` and `0 < q < 1` (for the same reasons as in `sr_model1`). -/
 theorem sr_model2 (g : J → Bool) (VA VB : I → L) {w : J → ℝ} (hWA : 0 < WA g w) :
     sharpe (port (ret (twoGroupVotes g VA VB) VB) w)
@@ -238,7 +237,8 @@ theorem sr_diff (g : J → Bool) (VA VB : I → L) [Nonempty J] {w : J → ℝ}
 /-- The information boundary: `K ≥ 2`, the two groups have the same size, `0 < q < 1`,
 `W_A, W_B > 0`. Any weight vector is strictly better than equal weights under at most one model;
 if it is strictly better than equal weights under one model, it is strictly worse than equal
-weights under the other; when `W_A = W_B` it equals equal weights under both models.
+weights under the other; when `W_A = W_B` its Sharpe equals that of equal weights under both
+models.
 
 Compared with the statement in the paper, the hypothesis `w ∈ simplex J`, which is not needed,
 is dropped (the conclusion depends on `w` only through `W_A` and `W_B`; whether the weights are

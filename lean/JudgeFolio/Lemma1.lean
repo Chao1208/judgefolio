@@ -9,7 +9,7 @@ Notation
   portfolio `R_i(w)` of Eq. (1) (see `portRet_eq_itemRet`).
 * `errProb s y`: the error probability `ε_i` of the weighted majority vote on this item; ties
   are broken uniformly at random among the labels with the highest share.
-* On a data set: `R i` and `ε i` are the return and the error probability of each item, and
+* On a dataset: `R i` and `ε i` are the return and the error probability of each item, and
   `mean ε` is the error rate `ε`.
 * The section "The full statement of Lemma 1" at the end of the file: `dataRet` and `dataErr`
   are the `R_i(w)` of Eq. (1) and the error probability of the weighted majority vote;
@@ -18,7 +18,6 @@ Notation
   Hypothesis: on every item the weights of the valid votes have a positive sum (otherwise the
   denominator of Eq. (1) is 0). The current version of the paper writes this condition in the
   lemma; earlier versions omit it.
-
 -/
 import JudgeFolio.Basic
 
@@ -257,7 +256,7 @@ theorem portRet_eq_itemRet {w M : J → ℝ} (V : J → L) (y : L) (hpos : 0 < �
 
 end Votes
 
-/-! ## Data set: Lemma 1 (ii) and (iii) -/
+/-! ## Dataset: Lemma 1 (ii) and (iii) -/
 
 section Dataset
 
@@ -321,9 +320,9 @@ theorem lemma1_ii (R ε c : I → ℝ) (hub : ∀ i, ε i ≤ if R i ≤ c i the
     · exact le_refl _
 
 /-- The binary case of Lemma 1 (ii): if `μ_R > 0`, then `ε ≤ 1/(1 + SR²)`.
-When `σ_R = 0`, the `sharpe` of Lean is 0 by `x / 0 = 0`, the right side is 1, and this
-statement is trivial; the `ε = 0` that the paper needs in that case is given by the general
-case `lemma1_ii` (whose right side is 0). -/
+When `σ_R = 0`, the definition `sharpe` evaluates to 0 by the convention `x / 0 = 0`, the right
+side is 1, and this statement is trivial; the `ε = 0` that the paper needs in that case is given
+by the general case `lemma1_ii` (whose right side is 0). -/
 theorem lemma1_ii_binary (R ε : I → ℝ) (hub : ∀ i, ε i ≤ if R i ≤ 0 then (1 : ℝ) else 0)
     (hpos : 0 < mean R) : mean ε ≤ 1 / (1 + sharpe R ^ 2) := by
   have h := lemma1_ii R ε (fun _ => 0) hub (h := 0) (fun _ => le_refl _) hpos
@@ -434,22 +433,23 @@ theorem lemma1_iii {I' : Type*} [Fintype I'] (R ε : I → ℝ) (R' ε' : I' →
 
 end Dataset
 
-/-! ## The full statement of Lemma 1: joining the layers "one item", "shares", "data set"
+/-! ## The full statement of Lemma 1: joining the layers "one item", "shares", "dataset"
 
 In the statements above, (ii) and (iii) are stated for arbitrary sequences `R` and `ε`, and the
 conclusion of (i) is passed in as a hypothesis. Here the full statements of the paper are written
 for the `R_i(w)` of Eq. (1) (`dataRet`) and the error probability of the weighted majority vote
 (`dataErr`); the label set `L i` may differ from item to item.
-Besides the conditions of the paper, the only requirement is that on every item the weights of
-the valid votes have a positive sum (otherwise the denominator of Eq. (1) is 0); the weights and
-the validity indicators are only required to be nonnegative. -/
+As in the lemma of the paper, on every item the weights of the valid votes are assumed to have a
+positive sum (otherwise the denominator of Eq. (1) is 0). The weights and the validity indicators
+are only required to be nonnegative: the weights need not sum to 1, and `M` need not take values
+in `{0, 1}`. -/
 
 section Full
 
 variable {I : Type*} [Fintype I] [Nonempty I] {J : Type*} [Fintype J]
 variable (L : I → Type*) [∀ i, Fintype (L i)]
 
-/-- The `R_i(w)` of Eq. (1) of the paper (with invalid votes). -/
+/-- The `R_i(w)` of Eq. (1) of the paper (invalid votes are allowed, through `M`). -/
 def dataRet (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i) : I → ℝ :=
   fun i => portRet w (M i) (V i) (y i)
 
@@ -482,7 +482,8 @@ theorem lemma1_ii_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L
     (fun i => (lemma1_i_full L w M V y hw hM hpos i).2) hc hh
 
 /-- **Lemma 1 (ii), full statement** (binary case): if `μ_R > 0`, then
-`ε(w) ≤ 1/(1 + SR(w)²)`. -/
+`ε(w) ≤ 1/(1 + SR(w)²)`. When `σ_R = 0` this is the trivial `ε ≤ 1`, as for `lemma1_ii_binary`;
+in that case `lemma1_ii_full` with `h = 0` gives `ε ≤ 0`. -/
 theorem lemma1_ii_binary_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i)
     (hw : ∀ j, 0 ≤ w j) (hM : ∀ i j, 0 ≤ M i j) (hpos : ∀ i, 0 < ∑ j, w j * M i j)
     (hK : ∀ i, Fintype.card (L i) = 2) (hmu : 0 < mean (dataRet L w M V y)) :
@@ -505,9 +506,9 @@ theorem lemma1_iii_eq_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J �
   exact errProb_binary (share_isShare (V i) hw (hM i) (hpos i)) (hK i) (y i)
 
 omit [Nonempty I] in
-/-- **The comparison of Lemma 1 (iii), full statement**: for two weight vectors on the same
-data set whose standardized returns have the same distribution, the one with the higher Sharpe
-has an error rate no larger. -/
+/-- **The comparison of Lemma 1 (iii), full statement** (binary case): for two weight vectors on
+the same dataset whose standardized returns have the same distribution across items, the one
+with the higher Sharpe has an error rate no larger. -/
 theorem lemma1_iii_full (w w' : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i)
     (hw : ∀ j, 0 ≤ w j) (hw' : ∀ j, 0 ≤ w' j) (hM : ∀ i j, 0 ≤ M i j)
     (hpos : ∀ i, 0 < ∑ j, w j * M i j) (hpos' : ∀ i, 0 < ∑ j, w' j * M i j)

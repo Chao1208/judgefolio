@@ -4,23 +4,26 @@ Appendix A.4, Eqs. (A.7), (A.8), (A.9))
 Paper: JudgeFolio.
 
 Statement in the paper (all votes valid, `μ̄ > 0`):
-(i) Let `Σ` be given. For any `w ∈ Δ`, `E[SR(w) | μ̂, ĝ] = wᵀE[μ | μ̂, ĝ] / √(wᵀΣw)`;
-    so the weights of Eq. (10) with `Σ̃ = Σ` maximize the posterior expected Sharpe over `Δ`.
+(i) Let `Σ` be given. For any `w ∈ Δ`, `E[SR(w) | μ̂, ĝ] = wᵀE[μ | μ̂, ĝ] / √(wᵀΣw)`.
+    Under (A1) with the triples `(z*_j, u_j, ξ_j)` independent across judges,
+    `E[μ | μ̂, ĝ] = μ̃`, so the weights of Eq. (10) with `Σ̃ = Σ` maximize the posterior expected
+    Sharpe over `Δ`.
 (ii) Let `Σ` have equal variances and a constant correlation, let `z` be standardized, and let
     `IC(z) = a > 0`. On the line `w(λ) = (1 + λz)/p` the Sharpe is maximal at `λ_opt = a·λ*`,
-    and `SR(w(λ_opt))² − SR(w_EQ)² = a²·pσ_μ²/[σ²(1−ρ)]`.
+    and `SR(w(λ_opt))² − SR(w_EQ)² = a²·pσ_μ²/[σ²(1−ρ)]`, the `a²` fraction of the gain of the
+    tangency portfolio of Proposition 1 over equal weights.
     For `z = zs(μ̃)` and `a = IC(μ̃)`, the unconstrained tangency portfolio under `(μ̃, Σ)` is
-    exactly this point; when `a·λ* ≤ λ_c = 1/max_j(−z_j)` it is also the long-only tangency
-    portfolio.
+    exactly this point (by Proposition 3 (ii), with population moments across judges); when
+    `a·λ* ≤ λ_c = 1/max_j(−z_j)` it is also the long-only tangency portfolio.
 
 What is formalized
 * `prop4_i`: the conditional expectation is linear in `μ`, so
-  `E[SR(w) | m] = SR(w; E[μ | m], Σ)` holds almost surely (for any sub-σ-algebra `m`).
+  `E[SR(w) | m] = SR(w; E[μ | m], Σ)` holds a.e. (for any sub-σ-algebra `m`).
   "The maximizer of the posterior expected Sharpe is the long-only tangency portfolio under
   `(E[μ | m], Σ)`" follows directly from this by the definition of `IsTangency`.
   For a single judge, `E[μ_j | μ̂_j, ĝ_j] = μ̃_j` is in `Prop3.lean` (`NormalModel.condExp_mu`);
-  for several mutually independent judges, `E[μ_j | μ̂, ĝ of all judges] = μ̃_j` is in
-  `Prop4Post.lean`.
+  for several judges with the triples `(z*_j, u_j, ξ_j)` independent across judges,
+  `E[μ_j | μ̂, ĝ of all judges] = μ̃_j` is in `Prop4Post.lean`.
 * `srSq_tilt`: Eq. (A.7). `prop4_ii_opt`: the Sharpe is maximal at `λ_opt = a·λ*`.
   `prop4_ii_gain`: Eq. (A.8); `prop4_ii_gain_frac`: it is `a²` times the gain of Proposition 1.
 * `prop4_ii_posterior`, `prop4_ii_longonly`: when `μ̃` has cross-sectional mean `μ̄` and standard
@@ -30,12 +33,11 @@ What is formalized
   `tilt_nonneg_of_le_lamC`: the weights are nonnegative when `λ ≤ λ_c`. `prop4_ii_combined`:
   assembles these into the sentence of the paper (with `z = zs(μ̃)`, `a = IC(z)`). The
   "cross-sectional mean and standard deviation of `μ̃`" are a hypothesis here, not a conclusion.
-* `tilt_neg_ic_lt`: under equicorrelation, when `IC(z) < 0`, every `λ > 0` on the line `w(λ)`
+* `tilt_neg_ic_lt`: under constant correlation, when `IC(z) < 0`, every `λ > 0` on the line `w(λ)`
   is strictly worse than equal weights (the last sentence of §3.7 in the main text).
 * `sharpe_tilt_hasDerivAt`: Eq. (A.9), the derivative of `SR(w(λ))` at `λ = 0` under a general
   covariance (the first-order coefficient; the remainder is `o(λ)`, and the `O(λ²)` written in
   the paper is not proved).
-
 -/
 import JudgeFolio.Prop2
 
@@ -56,7 +58,7 @@ open MeasureTheory
 variable {J : Type*} [Fintype J] {Ω : Type*} {m m0 : MeasurableSpace Ω} {P : Measure Ω}
 
 /-- Proposition 4 (i): when `Σ` is given the Sharpe is linear in `μ`, so
-`E[SR(w) | m] = wᵀE[μ | m] / √(wᵀΣw)` holds almost surely. -/
+`E[SR(w) | m] = wᵀE[μ | m] / √(wᵀΣw)` holds a.e. -/
 theorem prop4_i (S : J → J → ℝ) (w : J → ℝ) (μ : Ω → J → ℝ)
     (hint : ∀ j, Integrable (fun ω => μ ω j) P) :
     P[fun ω => srOf (μ ω) S w | m]
@@ -295,7 +297,7 @@ theorem prop4_ii_combined {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1
     div_neg_of_neg_of_pos (not_le.mp hneg) hp
   linarith
 
-/-- The remark in Appendix A.4 and §3.7 of the main text: under equicorrelation, for a tilt
+/-- The remark in Appendix A.4 and §3.7 of the main text: under constant correlation, for a tilt
 along a direction negatively correlated with true skill (`IC(z) < 0`), the Sharpe at every
 `λ > 0` on the line `w(λ)` is strictly below that of equal weights. -/
 theorem tilt_neg_ic_lt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {z : J → ℝ}

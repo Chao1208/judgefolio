@@ -8,7 +8,6 @@ combined direction equals `icComb a b γ`" (the left side of Eq. (A.5)) is a sec
 computation for random variables and is in `Prop3.lean`.
 The proportionality relations of Corollary 2 (iii) are stated directly as
 `gammaK_abs_mul_sqrt_tendsto` and `gammaK_abs_mul_tendsto`.
-
 -/
 import JudgeFolio.PostDefs
 

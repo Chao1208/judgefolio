@@ -3,7 +3,7 @@ JudgeFolio formalization: the multi-judge part of Proposition 4 (i) (Appendix A.
 mean and the posterior expected Sharpe given the data of all judges)
 Paper: JudgeFolio, Appendix A.4.
 
-Statement in the paper (second sentence of Proposition 4 (i)): under (A1) with the triples
+Statement in the paper (last sentence of Proposition 4 (i)): under (A1) with the triples
 `(z*_j, u_j, ξ_j)` independent across judges, `E[μ ∣ μ̂, ĝ] = μ̃` (as vectors; the conditioning
 is on the `μ̂`, `ĝ` of all judges), so the weights of Eq. (10) with `Σ̃ = Σ` maximize the
 posterior expected Sharpe over `Δ`.
@@ -11,12 +11,12 @@ posterior expected Sharpe over `Δ`.
 Notation (`M : MultiNormalModel Ω J`, where `J` is the index set of the judges)
 * `M.zstar j`, `M.u j`, `M.ξ j`: the `z*_j`, `u_j`, `ξ_j` of judge `j`, with distributions
   `N(0,1)`, `N(0,1)`, `N(0, v_j)`; all `3p` variables are mutually independent (field `indep`,
-  index set `J × Fin 3`), that is, the judges are independent draws of the cross-section.
+  index set `J × Fin 3`), that is, the judges are independent draws from the cross-section.
   The current version of the paper states this in Proposition 4 (i) as "the triples
   (z*_j, u_j, ξ_j) independent across judges", which agrees with the hypothesis here; earlier
-  versions say "(A1) and independent judge noise" in the statement and "judges are mutually
-  independent" in the proof. Independence across judges of the noise `ξ_j` alone is not
-  enough (the conclusion fails when the `z*_j` are correlated across judges).
+  versions say "(A1) and independent judge noise" in the statement. The proof in the paper
+  says "judges are mutually independent". Independence across judges of the noise `ξ_j` alone
+  is not enough (the conclusion fails when the `z*_j` are correlated across judges).
   `m`, `s`, `b` are the same for all judges; the noise variances `v_j` may differ.
 * `M.mu j`, `M.ghat j`, `M.muhat j`, `M.mutilde j`: the same as the single-judge definitions in
   `Prop3.lean` (`mu_eq`, `ghat_eq`, `muhat_eq`, `mutilde_eq`, all by `rfl`);
@@ -25,8 +25,8 @@ Notation (`M : MultiNormalModel Ω J`, where `J` is the index set of the judges)
   all judges.
 
 Main results
-* `indepFun_resid_all`: the posterior-mean error `μ_j − μ̃_j` of judge `j` is independent of the
-  data of all judges.
+* `indepFun_resid_all`: the error `μ_j − μ̃_j` of the posterior mean of judge `j` is independent
+  of the data of all judges.
   Proof: `(μ_j − μ̃_j, (μ̂_i − m, ĝ_i)_i)` is a linear image of `3p` independent normal
   variables, hence jointly normal; the error has covariance 0 with every `μ̂_i` and `ĝ_i`
   (`i = j` is the single-judge computation of `Prop3.lean`, `i ≠ j` follows from independence).
@@ -40,16 +40,17 @@ Main results
 * `posterior_sharpe_max_rule`: when `w*` is a measurable function of the data, the posterior
   expected Sharpe of any fixed `w ∈ Δ` is at most the posterior expected Sharpe of the rule
   `w*`. This is the literal meaning of the last sentence of Proposition 4 (i) in the paper.
-  The existence of `w*` is `exists_isTangency` in `Tangency.lean`.
+  For each `ω`, a long-only tangency portfolio under `(μ̃(ω), Σ)` exists by `exists_isTangency`
+  in `Tangency.lean`; that `w*` can be chosen as a measurable function of the data is a
+  hypothesis here and is not proved.
 * `pooled_moments`: the cross-judge form of Proposition 3 (ii) (the `v_j` may differ).
 * `exists_multiNormalModel`: such a model exists for all admissible parameters, so the
   hypotheses of the theorems above can be met.
 
-Hypotheses added to those of the paper: the variables are measurable (for the same reason as in
-`Prop3.lean`); that `P` is a probability measure is the field `prob` (when `J` is nonempty it
-follows from the distribution of any of the variables; it is a field so that the statements
-still hold when `J` is empty).
-
+Hypotheses added beyond the assumptions of the paper: the variables are measurable (for the same
+reason as in `Prop3.lean`); that `P` is a probability measure is the field `prob` (when `J` is
+nonempty it follows from the distribution of any of the variables; it is a field so that the
+statements still hold when `J` is empty).
 -/
 import JudgeFolio.Prop3
 import JudgeFolio.Prop4
@@ -71,7 +72,7 @@ structure MultiNormalModel (Ω : Type*) [MeasurableSpace Ω] (J : Type*) where
   prob : IsProbabilityMeasure P
   /-- The standardized true skill `z*_j` of judge `j`. -/
   zstar : J → Ω → ℝ
-  /-- The part `u_j` of the prior direction of judge `j` that is unrelated to `z*_j`. -/
+  /-- The part `u_j` of the prior direction of judge `j` that is independent of `z*_j`. -/
   u : J → Ω → ℝ
   /-- The noise `ξ_j` of the sample mean of judge `j` on the labeled items. -/
   ξ : J → Ω → ℝ
@@ -140,7 +141,7 @@ Eq. (7)). -/
 def mutilde (j : J) : Ω → ℝ :=
   fun ω => postMean (M.muhat j ω) (M.m + M.s * M.b * M.ghat j ω) (M.v j) (M.s ^ 2 * (1 - M.b ^ 2))
 
-/-- The posterior-mean error `μ_j − μ̃_j` of judge `j`. -/
+/-- The error `μ_j − μ̃_j` of the posterior mean of judge `j`. -/
 def resid (j : J) : Ω → ℝ := fun ω => M.mu j ω - M.mutilde j ω
 
 /-- An affine combination of the three variables of judge `j`,
@@ -363,7 +364,7 @@ lemma integrable_mu (j : J) : Integrable (M.mu j) M.P := by
 
 /-! ## Proposition 4 (i): the posterior mean given the data of all judges -/
 
-/-- The posterior-mean error `μ_j − μ̃_j` of judge `j` is independent of the data
+/-- The error `μ_j − μ̃_j` of the posterior mean of judge `j` is independent of the data
 `(μ̂_i, ĝ_i)_{i ∈ J}` of all judges. -/
 theorem indepFun_resid_all [Fintype J] (j : J) :
     IndepFun (M.resid j) (fun ω (i : J) => (M.muhat i ω, M.ghat i ω)) M.P := by

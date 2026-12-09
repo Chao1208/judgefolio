@@ -1,14 +1,14 @@
 /-
-JudgeFolio formalization: general tools for the tangency portfolio (the part shared by §3.2 and
-Appendix A.2 of the paper)
+JudgeFolio formalization: general tools for the tangency portfolio (used by the results of §3.2
+and Appendix A.2 of the paper)
 Paper: JudgeFolio.
 
 Contents
 * `bil_cauchy_schwarz`: the Cauchy–Schwarz inequality for a symmetric positive semidefinite
   bilinear form (the paragraph "tangency portfolio without the nonnegativity constraint" of
   Appendix A.2).
-* `srOf_le_of_kkt`: sufficiency of the KKT conditions. If `Σu = μ + δ`, `δ ≥ 0`, `δᵀu = 0`,
-  then `SR(w) ≤ SR(u)` for every `w` with `wᵀδ ≥ 0` (in particular for every `w ≥ 0`).
+* `srOf_le_of_kkt`: sufficiency of the KKT conditions. If `Σu = μ + δ` and `δᵀu = 0`, then
+  `SR(w) ≤ SR(u)` for every `w` with `wᵀδ ≥ 0` (in particular, when `δ ≥ 0`, for every `w ≥ 0`).
   Taking `δ = 0` gives the unconstrained case `u ∝ Σ⁻¹μ`.
 * `IsTangency`: the arg max of Eqs. (3) and (10) (the long-only tangency portfolio).
 * `tangency_unique`: when `Σ` is positive definite and the maximal Sharpe is positive, the
@@ -179,7 +179,7 @@ lemma srOf_nrm {μ : J → ℝ} {S : J → J → ℝ} {u : J → ℝ} (hs : 0 < 
 def IsTangency (μ : J → ℝ) (S : J → J → ℝ) (w : J → ℝ) : Prop :=
   w ∈ simplex J ∧ ∀ w' ∈ simplex J, srOf μ S w' ≤ srOf μ S w
 
-/-- A KKT point, after normalization, is the long-only tangency portfolio. -/
+/-- A KKT point, after normalization, is a long-only tangency portfolio. -/
 theorem isTangency_nrm_of_kkt {μ : J → ℝ} {S : J → J → ℝ} (hS : IsSymm S) (hP : IsPSD S)
     {u δ : J → ℝ} (hu : ∀ j, 0 ≤ u j) (hs : 0 < ∑ j, u j) (hδ : ∀ j, 0 ≤ δ j)
     (hSu : ∀ j, mulV S u j = μ j + δ j) (hcomp : dot u δ = 0) : IsTangency μ S (nrm u) := by
@@ -312,9 +312,11 @@ lemma isCompact_simplex : IsCompact (simplex J) := by
   exact ⟨fun j => hw.1 j, fun j =>
     (Finset.single_le_sum (fun i _ => hw.1 i) (Finset.mem_univ j)).trans hw.2.le⟩
 
-/-- When `Σ` is positive definite, the long-only tangency portfolio exists for every `μ` (a
+/-- When `Σ` is positive definite, a long-only tangency portfolio exists for every `μ` (a
 continuous function attains its maximum on the compact set `Δ`). So the hypothesis "for each
-`ω` take the tangency portfolio under `(μ̃(ω), Σ)`" in Proposition 4 (i) can always be met. -/
+`ω` take the tangency portfolio under `(μ̃(ω), Σ)`" in Proposition 4 (i) can always be met
+pointwise; that `w*` is measurable in the data is a separate hypothesis of
+`MultiNormalModel.posterior_sharpe_max_rule`. -/
 theorem exists_isTangency [Nonempty J] (μ : J → ℝ) {S : J → J → ℝ} (hP : IsPD S) :
     ∃ w, IsTangency μ S w := by
   have hd : Continuous (fun w : J → ℝ => dot w μ) := by simp only [dot]; fun_prop
@@ -329,7 +331,7 @@ theorem exists_isTangency [Nonempty J] (μ : J → ℝ) {S : J → J → ℝ} (h
 
 end General
 
-/-! ## The equicorrelated covariance and the single-factor covariance -/
+/-! ## The constant-correlation covariance and the single-factor covariance -/
 
 section Covariances
 
@@ -344,7 +346,7 @@ def ccov (σ2 ρ : ℝ) : J → J → ℝ :=
   fun j l => σ2 * ((1 - ρ) * (if j = l then 1 else 0) + ρ)
 
 omit [Fintype J] in
-/-- Equicorrelation is a special case of the single-factor covariance: `ℓ = 1`,
+/-- Constant correlation is a special case of the single-factor covariance: `ℓ = 1`,
 `σ_f² = σ²ρ`, `d_j = σ²(1−ρ)`. -/
 lemma ccov_eq_sfcov (σ2 ρ : ℝ) :
     (ccov σ2 ρ : J → J → ℝ) = sfcov (σ2 * ρ) (fun _ => 1) (fun _ => σ2 * (1 - ρ)) := by

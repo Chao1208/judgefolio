@@ -22,22 +22,23 @@ Table (left: paper; right: file and theorem names)
   The layers they are built from: `lemma1_i_lower`, `lemma1_i_upper`, `share_isShare`,
   `portRet_eq_itemRet`, `cantelli_empirical` (Eq. (A.1)), `lemma1_ii`, `lemma1_ii_binary`,
   `errProb_binary`, `lemma1_iii_eq`, `lemma1_iii`.
-* Proposition 1 (under equicorrelation, tangency portfolio = equal weights + linear tilt, A.2)
-  -- `Prop1.lean`
-  `prop1_mulV`, `prop1_scaled` (`Σw* = c·μ`, `c > 0`), `prop1_optimal` (maximal Sharpe);
+* Proposition 1 (under constant correlation, tangency portfolio = equal weights + linear tilt,
+  A.2) -- `Prop1.lean`
+  `prop1_mulV` (`Σw* = c·μ`), `prop1_const_pos` (`c > 0`), `prop1_scaled` (`Σ(w*/c) = μ`),
+  `prop1_optimal` (maximal Sharpe);
   the literal form `w* = Σ⁻¹μ / (1ᵀΣ⁻¹μ)`: `prop1_nrm_eq` (in `Prop2.lean`), `prop1_sum_pos`,
   `mulV_ccov_injective`;
   Eq. (A.2): `prop1_quad` (the `μᵀΣ⁻¹μ` in the first line), `srSq_tangency`, `srSq_wEQ`;
   the gain: `prop1_gain`, `prop1_gain_le`.
 * Proposition 2 (nonnegative weights = truncation at zero, A.2) -- `Prop2.lean`
   `prop2` (combined statement); single-factor covariance: `prop2_sf`, `prop2_sf_unique`;
-  equicorrelation: `prop2_cc`, `prop2_cc_unique`;
+  constant correlation: `prop2_cc`, `prop2_cc_unique`;
   the cutoff: `cutoff_exists`, `cutoff_unique`, `cutoffCC_exists`, `cutoffCC_unique`;
   the truncated-tilt form: `prop2_tilt`.
   Shared tools are in `Tangency.lean`: `srOf_le_of_kkt` (sufficiency of the KKT conditions),
-  `isTangency_nrm_of_kkt`, `tangency_unique`, `exists_isTangency` (the long-only tangency
+  `isTangency_nrm_of_kkt`, `tangency_unique`, `exists_isTangency` (a long-only tangency
   portfolio exists when `Σ` is positive definite).
-* Corollary 1 (duplicated judges are not counted twice, A.5) -- `Cor1.lean`
+* Corollary 1 (duplicate judges are not counted twice, A.5) -- `Cor1.lean`
   `cor1`, `cor1_port`, `cor1_sharpe`, `cor1_symmetric`, `cor1_symmetric_unique`.
 * Proposition 3 (posterior mean, A.3, Eqs. (8), (A.3), (A.5); Eq. (7) enters `μ̃` as a
   definition) -- `Prop3.lean`, `Cor2.lean`
@@ -61,7 +62,8 @@ Table (left: paper; right: file and theorem names)
   (iii) `gammaK_abs_strictAnti`, `gammaK_elasticity`, `elasticity_mem`; the proportionality
         relations `gammaK_abs_mul_sqrt_tendsto` (small `k`: `|γ|·√k` has a nonzero limit) and
         `gammaK_abs_mul_tendsto` (large `k`: `|γ|·k`);
-        the limits of the elasticity: `psi_tendsto_zero`, `psi_tendsto_one`.
+        the limits of `ψ_k`, which give the limits 1/2 and 1 of the elasticity:
+        `psi_tendsto_zero`, `psi_tendsto_one`.
 * Proposition 4 (tangency portfolio under the posterior mean, A.4, Eqs. (A.7), (A.8))
   -- `Prop4.lean`, `Prop4Post.lean`
   (i) `prop4_i` (the conditional expectation is linear in `μ`);
@@ -88,12 +90,15 @@ Table (left: paper; right: file and theorem names)
   `b1_cutoff`, `b1_necessary`, `eq13_isTangency`, `eq13_unique` (`b1_eq` only rewrites the
   definition of `s_λ`).
 
-Differences from the statement in the paper (details are in the header of each file)
+Differences from the statements in the paper (details are in the header of each file)
 * Cross-sectional quantities are always population moments over a finite index set (divided by
   `p`, not `p − 1`). In Lean `x / 0 = 0`: when the standard deviation is 0, `sharpe` and `corr`
-  take the value 0 (in the paper they are undefined or `+∞`); the hypotheses of the theorems
-  exclude these cases. The exception is `lemma1_ii_binary`, which becomes the trivial `ε ≤ 1`
-  when `σ_R = 0` (in that case `lemma1_ii` gives `ε ≤ 0`).
+  take the value 0 (in the paper they are undefined or `+∞`). Each theorem either has hypotheses
+  that exclude these cases or remains true in them under this convention (for example
+  `sr_model1`, `sr_model2`, `sr_eq_both`, `sr_diff` when `σ_q = 0`, where both sides are 0).
+  In `lemma1_ii_binary`, and so in `lemma1_ii_binary_full`, the convention makes the statement
+  weaker than the one in the paper: it becomes the trivial `ε ≤ 1` when `σ_R = 0` (in that case
+  `lemma1_ii` and `lemma1_ii_full` with `h = 0` give `ε ≤ 0`).
 * Lemma 1 assumes that on every item the weights of the valid votes have a positive sum
   (`Σ_j w_j M_ij > 0`; otherwise the denominator of Eq. (1) is 0). The current version of the
   paper writes this condition in the lemma; earlier versions omit it.
@@ -116,12 +121,12 @@ Differences from the statement in the paper (details are in the header of each f
   The "maximal" in (iii) is written as the inequality of ICs
   `corr(c₁μ̂ + c₂ĝ, z*) ≤ corr(μ̃, z*)`, without a further layer of `P(·)` around it.
 * Only the proportionality in Eq. (A.6) is formalized; the first equality (the
-  precision-weighted form) is not a separate theorem.
+  precision-weighted form) is not formalized.
 * Independence in Proposition 4 (i): all the variables `(z*_j, u_j, ξ_j)` of all judges are
   mutually independent. The current version of the paper states this as "the triples
-  `(z*_j, u_j, ξ_j)` independent across judges"; earlier versions say "independent judge noise"
-  in the statement and "mutually independent" in the proof. Independence across judges of the
-  noise `ξ_j` alone is not enough.
+  `(z*_j, u_j, ξ_j)` independent across judges", which agrees with the hypothesis here; earlier
+  versions say "independent judge noise" in the statement. The proof in the paper says
+  "mutually independent". Independence across judges of the noise `ξ_j` alone is not enough.
   `prop4_i` requires each `μ_j` to be integrable (automatic in the model); maximality requires
   `Σ` to be positive definite and `w*` to be measurable with respect to all the data.
 * The second half of Proposition 4 (ii) takes the conclusion of Proposition 3 (ii) as a
@@ -137,7 +142,7 @@ Differences from the statement in the paper (details are in the header of each f
   formalized. The three lines of Eq. (A.10) and the formula for the difference do not need
   `w ∈ Δ` or `0 < q < 1`; `info_boundary` assumes `W_A, W_B > 0` (the current version of the
   paper writes this in the statement; earlier versions have it only in the proof).
-* The duplicated judge of Corollary 1 is represented by the index set `Option J` (`none` is the
+* The duplicate judge of Corollary 1 is represented by the index set `Option J` (`none` is the
   copy of `j₀`).
 -/
 import JudgeFolio.Basic

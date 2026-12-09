@@ -3,23 +3,25 @@ JudgeFolio formalization: Proposition 2 (nonnegative weights = truncation at zer
 §3.2 of the paper, Appendix A.2)
 Paper: JudgeFolio.
 
-Statement in the paper: `Σ` has equal variances and equal correlations, `0 ≤ ρ < 1`, and at least
-one `μ_j > 0`. With nonnegative weights the tangency portfolio is
+Statement in the paper: `Σ` has equal variances and a constant correlation, `0 ≤ ρ < 1`. With
+nonnegative weights the tangency portfolio is
 `w_j ∝ max(μ_j − θ, 0)`, where the cutoff rate `θ` is uniquely determined by
 `θ = ρ/(1−ρ)·Σ_j max(μ_j − θ, 0)`;
 when `θ < μ̄` it equals the truncated tilt `w ∝ max(1 + λ·zs(μ), 0)`, `λ = σ_μ/(μ̄ − θ)`.
 Appendix A.2 first proves, under the single-factor covariance `Σ = σ_f²·ℓℓᵀ + diag(d)`
 (`ℓ > 0`, `d > 0`):
 `w_j ∝ max(μ_j − θℓ_j, 0)/d_j`, `θ = σ_f²·Σ_j ℓ_j·max(μ_j − θℓ_j, 0)/d_j`.
+The proof in Appendix A.2 assumes that at least one `μ_j > 0`; the theorems on the tangency
+portfolio here carry the same hypothesis.
 
 What is formalized
 * `cutoffGap_strictMono`, `cutoff_unique`, `cutoff_exists`: the root of the cutoff equation exists
   and is unique.
 * `prop2_sf`: under the single-factor covariance the truncated weights are the long-only tangency
   portfolio (sufficiency of the KKT conditions); `prop2_sf_unique`: it is unique.
-  These two only use `d > 0`, `σ_f² ≥ 0` and that `θ` satisfies the cutoff equation; `ℓ > 0` is
-  used only in the existence and uniqueness of the cutoff rate.
-* `prop2_cc`, `prop2_cc_unique`: the equal-correlation special case.
+  Besides `∃ j, μ_j > 0`, these two only use `d > 0`, `σ_f² ≥ 0` and that `θ` satisfies the
+  cutoff equation; `ℓ > 0` is used only in the existence and uniqueness of the cutoff rate.
+* `prop2_cc`, `prop2_cc_unique`: the constant-correlation special case.
 * `prop2_tilt`: when `θ < μ̄` it equals the truncated tilt.
 * `prop2`: combines the above into one statement.
 
@@ -209,13 +211,13 @@ theorem prop2_sf_unique [Nonempty J] {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 
 
 end Cutoff
 
-/-! ## The equicorrelated special case and the truncated tilt -/
+/-! ## The constant-correlation special case and the truncated tilt -/
 
 section ConstCorr
 
 variable {J : Type*} [Fintype J]
 
-/-- Normalization is invariant under positive multiples. -/
+/-- Normalization is invariant under nonzero multiples. -/
 lemma nrm_smul {c : ℝ} (hc : c ≠ 0) (u : J → ℝ) : nrm (fun j => c * u j) = nrm u := by
   funext j
   simp only [nrm, ← Finset.mul_sum]
@@ -223,7 +225,7 @@ lemma nrm_smul {c : ℝ} (hc : c ≠ 0) (u : J → ℝ) : nrm (fun j => c * u j)
   · simp [hs]
   · field_simp
 
-/-- The cutoff equation under equicorrelation: `θ = ρ/(1−ρ)·Σ_j max(μ_j − θ, 0)`. -/
+/-- The cutoff equation under constant correlation: `θ = ρ/(1−ρ)·Σ_j max(μ_j − θ, 0)`. -/
 def IsCutoffCC (ρ : ℝ) (μ : J → ℝ) (θ : ℝ) : Prop :=
   θ = ρ / (1 - ρ) * ∑ j, max (μ j - θ) 0
 
@@ -246,14 +248,14 @@ lemma nrm_cutW_cc {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ1 : ρ < 1) (μ : J → ℝ
   funext j
   simp only [cutW, mul_one, div_eq_inv_mul]
 
-/-- Under equicorrelation the cutoff is unique. -/
+/-- Under constant correlation the cutoff is unique. -/
 theorem cutoffCC_unique {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ} {θ1 θ2 : ℝ}
     (h1 : IsCutoffCC ρ μ θ1) (h2 : IsCutoffCC ρ μ θ2) : θ1 = θ2 :=
   cutoff_unique (σf2 := 1 * ρ) (mul_nonneg zero_le_one hρ0) (fun _ => zero_lt_one)
     (fun _ => mul_pos zero_lt_one (sub_pos.mpr hρ1))
     ((isCutoffCC_iff zero_lt_one hρ1 μ θ1).mp h1) ((isCutoffCC_iff zero_lt_one hρ1 μ θ2).mp h2)
 
-/-- Under equicorrelation the cutoff exists. -/
+/-- Under constant correlation the cutoff exists. -/
 theorem cutoffCC_exists {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (μ : J → ℝ) :
     ∃ θ, 0 ≤ θ ∧ IsCutoffCC ρ μ θ := by
   obtain ⟨θ, h0, hθ⟩ := cutoff_exists (σf2 := 1 * ρ) (ℓ := fun _ : J => (1 : ℝ))
@@ -261,7 +263,7 @@ theorem cutoffCC_exists {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (μ : J →
     (fun _ => mul_pos zero_lt_one (sub_pos.mpr hρ1)) μ
   exact ⟨θ, h0, (isCutoffCC_iff zero_lt_one hρ1 μ θ).mpr hθ⟩
 
-/-- Proposition 2 (equicorrelation): `w_j ∝ max(μ_j − θ, 0)` is the long-only tangency
+/-- Proposition 2 (constant correlation): `w_j ∝ max(μ_j − θ, 0)` is the long-only tangency
 portfolio. -/
 theorem prop2_cc {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ} {θ : ℝ}
     (hθ : IsCutoffCC ρ μ θ) (hpos : ∃ j, 0 < μ j) :
@@ -272,7 +274,7 @@ theorem prop2_cc {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1
   rw [nrm_cutW_cc hσ hρ1, ← ccov_eq_sfcov] at h
   exact h
 
-/-- Proposition 2 (equicorrelation): the long-only tangency portfolio is unique. -/
+/-- Proposition 2 (constant correlation): the long-only tangency portfolio is unique. -/
 theorem prop2_cc_unique [Nonempty J] {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
     {μ : J → ℝ} {θ : ℝ} (hθ : IsCutoffCC ρ μ θ) (hpos : ∃ j, 0 < μ j) {w : J → ℝ}
     (hw : IsTangency μ (ccov σ2 ρ) w) : w = nrm (fun j => max (μ j - θ) 0) := by

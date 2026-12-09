@@ -1,10 +1,10 @@
 /-
-JudgeFolio formalization: Corollary 1 (duplicated judges; Appendix A.5)
+JudgeFolio formalization: Corollary 1 (duplicate judges; Appendix A.5)
 Paper: JudgeFolio, Appendix A.5.
 
 Statement in the paper: all votes are valid and `Σ` is positive definite; `w*` is the long-only
-tangency portfolio under `(μ, Σ)`, and `SR(w*) > 0`. Add a judge number `p+1` whose return on
-every item is the same as that of judge `j`. Then the weights that maximize the Sharpe on the new
+tangency portfolio under `(μ, Σ)`, and `SR(w*) > 0`. Add a `(p+1)`-th judge whose return equals
+that of judge `j` on every item. Then the weights that maximize the Sharpe on the new
 panel are exactly those `w'` that satisfy `w'_j + w'_{p+1} = w*_j` and `w'_l = w*_l` (`l ≠ j`);
 the per-item return of the portfolio and the Sharpe are unchanged; the solution that is symmetric
 in `j` and its copy splits `w*_j` equally.
@@ -15,7 +15,6 @@ The Sharpe on the new panel is taken directly as `sharpe (port …)` of the sequ
 returns (Eq. (2)), without going through the covariance of the new panel (which is singular).
 `cor1_symmetric`: the equal-split solution is a maximizer; `cor1_symmetric_unique`: it is the
 only maximizer with equal weights on `j0` and the copy.
-
 -/
 import JudgeFolio.Tangency
 
@@ -118,7 +117,8 @@ lemma covOf_symm (r : I → J → ℝ) : IsSymm (covOf r) := by
   intro j l
   simp only [covOf, cov, mul_comm]
 
-/-- A Sharpe maximizer on the new panel: `w' ∈ Δ` and `SR(v') ≤ SR(w')` for all `v' ∈ Δ`. -/
+/-- A Sharpe maximizer on a panel (used for both the original and the new panel): `w ∈ Δ` and
+`SR(v) ≤ SR(w)` for all `v ∈ Δ`. -/
 def IsMaxSharpe {K : Type*} [Fintype K] (r : I → K → ℝ) (w : K → ℝ) : Prop :=
   w ∈ simplex K ∧ ∀ v ∈ simplex K, sharpe (port r v) ≤ sharpe (port r w)
 

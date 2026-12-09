@@ -1,6 +1,6 @@
 /-
 JudgeFolio formalization: Eq. (B.1): the truncated tilt of Eq. (13) is a tangency portfolio
-(Appendix B.1, "The tilt strength of JudgeFolio-1")
+(Appendix B.1, "Tilt strength of JudgeFolio-1")
 Paper: JudgeFolio, Appendix B.1.
 
 Statement in the paper: given a standardized direction `z` and a strength `λ > 0`, consider the
@@ -10,8 +10,8 @@ Proposition 2, its long-only tangency portfolio is `w_j ∝ max(m + s_λ z_j −
 Eq. (B.1):
 `m/s_λ = 1/λ + ρ/(1−ρ)·Σ_j max(z_j + 1/λ, 0)`.
 The right-hand side is positive, so `s_λ` is uniquely determined; hence Eq. (13) is the tangency
-portfolio under the mean `m·1 + s_λ·z` and the equal-variance, equal-correlation covariance, and
-`ρ` changes only the scale `s_λ` that corresponds to `λ`, not the weights.
+portfolio under the mean `m·1 + s_λ·z` and the covariance with equal variances and a constant
+correlation, and `ρ` changes only the scale `s_λ` that corresponds to `λ`, not the weights.
 
 What is formalized
 * `b1_cutoff`: with `s_λ` taken from Eq. (B.1), `θ = m − s_λ/λ` satisfies the cutoff equation.
@@ -140,8 +140,8 @@ lemma exists_pos_of_mean_pos [Nonempty J] {m s : ℝ} (hm : 0 < m) {z : J → �
   linarith
 
 /-- The weights of Eq. (13), `max(1 + λz_j, 0)/Σ_l max(1 + λz_l, 0)`, are the long-only tangency
-portfolio under the mean `m·1 + s_λ·z` and the equal-variance, equal-correlation covariance; this
-holds for every `ρ ∈ [0, 1)`, and the weights do not involve `ρ`. -/
+portfolio under the mean `m·1 + s_λ·z` and the covariance with equal variances and a constant
+correlation; this holds for every `ρ ∈ [0, 1)`, and the weights do not involve `ρ`. -/
 theorem eq13_isTangency [Nonempty J] {σ2 m ρ lam : ℝ} (hσ : 0 < σ2) (hm : 0 < m)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hlam : 0 < lam) {z : J → ℝ} (hz : ∑ j, z j = 0) :
     IsTangency (fun j => m + sLam m ρ lam z * z j) (ccov σ2 ρ) (nrm (truncTilt lam z)) := by
