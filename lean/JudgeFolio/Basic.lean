@@ -1,16 +1,19 @@
 /-
-JudgeFolio 形式化证明 · 基本定义（论文 §3.1 与附录 A 开头的记号）
-对应论文：JudgeFolio。
+JudgeFolio formalization: basic definitions (the notation of §3.1 and of the beginning of
+Appendix A of the paper)
+Paper: JudgeFolio.
 
-记号对应
-* `mean x`、`var x`、`sd x`：跨判官（或跨题）的平均、总体方差、总体标准差。
-* `zs x`：标准化 `zs(x) = (x − x̄·1)/sd(x)`。
-* `ic z μ`：信息系数 `IC(z) = (1/p) Σ_j z_j·zs(μ)_j`。
-* `sharpe R`：逐题收益序列的 Sharpe，式 (2)。
-* `port r w`：全有效且权重和为 1 时的组合逐题收益，式 (1)。
-* `muOf r`、`covOf r`：跨题的均值向量 μ 与协方差矩阵 Σ。
-* `srOf μ S w = wᵀμ / √(wᵀSw)`；`srSq μ S w = (wᵀμ)² / (wᵀSw)`。
-* `simplex`：权重非负且和为 1（Δ）。
+Notation
+* `mean x`, `var x`, `sd x`: the mean, the population variance, and the population standard
+  deviation across judges (or across items).
+* `zs x`: standardization `zs(x) = (x − x̄·1)/sd(x)`.
+* `ic z μ`: information coefficient `IC(z) = (1/p) Σ_j z_j·zs(μ)_j`.
+* `sharpe R`: the Sharpe of a sequence of per-item returns, Eq. (2).
+* `port r w`: the per-item return of the portfolio when all votes are valid and the weights sum
+  to 1, Eq. (1).
+* `muOf r`, `covOf r`: the mean vector μ and the covariance matrix Σ across items.
+* `srOf μ S w = wᵀμ / √(wᵀSw)`; `srSq μ S w = (wᵀμ)² / (wᵀSw)`.
+* `simplex`: the weights are nonnegative and sum to 1 (Δ).
 -/
 import Mathlib
 
@@ -24,25 +27,26 @@ section Moments
 
 variable {ι : Type*} [Fintype ι]
 
-/-- 平均。 -/
+/-- Mean. -/
 def mean (x : ι → ℝ) : ℝ := (∑ j, x j) / (Fintype.card ι : ℝ)
 
-/-- 总体方差。 -/
+/-- Population variance. -/
 def var (x : ι → ℝ) : ℝ := mean fun j => (x j - mean x) ^ 2
 
-/-- 总体标准差。 -/
+/-- Population standard deviation. -/
 def sd (x : ι → ℝ) : ℝ := Real.sqrt (var x)
 
-/-- 标准化 `zs(x) = (x − x̄)/sd(x)`。 -/
+/-- Standardization `zs(x) = (x − x̄)/sd(x)`. -/
 def zs (x : ι → ℝ) : ι → ℝ := fun j => (x j - mean x) / sd x
 
-/-- 总体协方差。 -/
+/-- Population covariance. -/
 def cov (x y : ι → ℝ) : ℝ := mean fun j => (x j - mean x) * (y j - mean y)
 
-/-- 信息系数：方向 `z` 与 `zs(μ)` 的截面相关（`z` 已标准化时）。 -/
+/-- Information coefficient: the cross-sectional correlation between the direction `z` and
+`zs(μ)` (when `z` is standardized). -/
 def ic (z μ : ι → ℝ) : ℝ := mean fun j => z j * zs μ j
 
-/-- Sharpe：式 (2)。 -/
+/-- Sharpe: Eq. (2). -/
 def sharpe (R : ι → ℝ) : ℝ := mean R / sd R
 
 lemma card_pos_real [Nonempty ι] : (0 : ℝ) < (Fintype.card ι : ℝ) := by
@@ -94,7 +98,7 @@ lemma sd_sq (x : ι → ℝ) : sd x ^ 2 = var x := Real.sq_sqrt (var_nonneg x)
 
 lemma sd_mul_self (x : ι → ℝ) : sd x * sd x = var x := Real.mul_self_sqrt (var_nonneg x)
 
-/-- 标准差为 0 时各分量都等于平均。 -/
+/-- If the standard deviation is 0, every component equals the mean. -/
 lemma eq_mean_of_sd_eq_zero [Nonempty ι] {x : ι → ℝ} (h : sd x = 0) (j : ι) : x j = mean x := by
   have hv : var x = 0 := by rw [← sd_sq, h]; ring
   have hc := card_pos_real (ι := ι)
@@ -108,7 +112,7 @@ lemma eq_mean_of_sd_eq_zero [Nonempty ι] {x : ι → ℝ} (h : sd x = 0) (j : �
   have : x j - mean x = 0 := by simpa using hj
   linarith
 
-/-- `x = x̄·1 + sd(x)·zs(x)`，标准差为 0 时也成立。 -/
+/-- `x = x̄·1 + sd(x)·zs(x)`; this also holds when the standard deviation is 0. -/
 lemma decomp [Nonempty ι] (x : ι → ℝ) (j : ι) : x j = mean x + sd x * zs x j := by
   by_cases h : sd x = 0
   · rw [h, zero_mul, add_zero]; exact eq_mean_of_sd_eq_zero h j
@@ -121,14 +125,14 @@ lemma sum_zs [Nonempty ι] (x : ι → ℝ) : ∑ j, zs x j = 0 := by
 lemma mean_zs [Nonempty ι] (x : ι → ℝ) : mean (zs x) = 0 := by
   simp [mean, sum_zs]
 
-/-- 标准化向量的平方平均为 1，即 `‖zs(x)‖² = p`。 -/
+/-- The mean square of a standardized vector is 1, i.e. `‖zs(x)‖² = p`. -/
 lemma mean_zs_sq {x : ι → ℝ} (h : sd x ≠ 0) : mean (fun j => zs x j ^ 2) = 1 := by
   have h1 : (fun j => zs x j ^ 2) = fun j => (x j - mean x) ^ 2 * (1 / sd x ^ 2) := by
     funext j; simp only [zs]; field_simp
   rw [h1, mean_mul_const, ← var, ← sd_sq]
   field_simp
 
-/-- `(1/p) Σ_j x_j·zs(x)_j = sd(x)`。 -/
+/-- `(1/p) Σ_j x_j·zs(x)_j = sd(x)`. -/
 lemma mean_mul_zs_self [Nonempty ι] (x : ι → ℝ) : mean (fun j => x j * zs x j) = sd x := by
   by_cases h : sd x = 0
   · have : (fun j => x j * zs x j) = fun _ => (0 : ℝ) := by
@@ -141,7 +145,7 @@ lemma mean_mul_zs_self [Nonempty ι] (x : ι → ℝ) : mean (fun j => x j * zs 
     field_simp
     ring
 
-/-- `(1/p) Σ_j z_j·μ_j = sd(μ)·IC(z)`，只要 `Σ_j z_j = 0`。 -/
+/-- `(1/p) Σ_j z_j·μ_j = sd(μ)·IC(z)`, provided `Σ_j z_j = 0`. -/
 lemma mean_mul_eq_sd_mul_ic [Nonempty ι] (z μ : ι → ℝ) (hz : ∑ j, z j = 0) :
     mean (fun j => z j * μ j) = sd μ * ic z μ := by
   have h1 : (fun j => z j * μ j) = fun j => mean μ * z j + sd μ * (z j * zs μ j) := by
@@ -158,34 +162,35 @@ section Portfolio
 
 variable {I J : Type*} [Fintype I] [Fintype J]
 
-/-- 内积 `xᵀy`。 -/
+/-- Inner product `xᵀy`. -/
 def dot (x y : J → ℝ) : ℝ := ∑ j, x j * y j
 
-/-- 双线性型 `xᵀSy`。 -/
+/-- Bilinear form `xᵀSy`. -/
 def bil (S : J → J → ℝ) (x y : J → ℝ) : ℝ := ∑ j, ∑ l, x j * S j l * y l
 
-/-- 矩阵乘向量 `Sx`。 -/
+/-- Matrix-vector product `Sx`. -/
 def mulV (S : J → J → ℝ) (x : J → ℝ) : J → ℝ := fun j => ∑ l, S j l * x l
 
-/-- 组合的逐题收益 `R_i(w) = Σ_j w_j r_ij`（全有效、权重和为 1 时的式 (1)）。 -/
+/-- Per-item return of the portfolio, `R_i(w) = Σ_j w_j r_ij` (Eq. (1) when all votes are valid
+and the weights sum to 1). -/
 def port (r : I → J → ℝ) (w : J → ℝ) : I → ℝ := fun i => ∑ j, w j * r i j
 
-/-- 跨题均值向量 μ。 -/
+/-- Mean vector μ across items. -/
 def muOf (r : I → J → ℝ) : J → ℝ := fun j => mean fun i => r i j
 
-/-- 跨题协方差矩阵 Σ。 -/
+/-- Covariance matrix Σ across items. -/
 def covOf (r : I → J → ℝ) : J → J → ℝ := fun j l => cov (fun i => r i j) (fun i => r i l)
 
-/-- `SR(w) = wᵀμ / √(wᵀSw)`。 -/
+/-- `SR(w) = wᵀμ / √(wᵀSw)`. -/
 def srOf (μ : J → ℝ) (S : J → J → ℝ) (w : J → ℝ) : ℝ := dot w μ / Real.sqrt (bil S w w)
 
-/-- `SR(w)² = (wᵀμ)² / (wᵀSw)`。 -/
+/-- `SR(w)² = (wᵀμ)² / (wᵀSw)`. -/
 def srSq (μ : J → ℝ) (S : J → J → ℝ) (w : J → ℝ) : ℝ := dot w μ ^ 2 / bil S w w
 
-/-- 单纯形 Δ：权重非负且和为 1。 -/
+/-- The simplex Δ: the weights are nonnegative and sum to 1. -/
 def simplex (J : Type*) [Fintype J] : Set (J → ℝ) := {w | (∀ j, 0 ≤ w j) ∧ ∑ j, w j = 1}
 
-/-- 等权 `w_EQ = 1/p`。 -/
+/-- Equal weights `w_EQ = 1/p`. -/
 def wEQ (J : Type*) [Fintype J] : J → ℝ := fun _ => 1 / (Fintype.card J : ℝ)
 
 lemma bil_eq_dot_mulV (S : J → J → ℝ) (x y : J → ℝ) : bil S x y = dot x (mulV S y) := by
@@ -225,14 +230,14 @@ lemma bil_comm {S : J → J → ℝ} (hS : ∀ j l, S j l = S l j) (x y : J → 
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => ?_
   rw [hS l j]; ring
 
-/-- 全有效时组合收益的跨题平均是 `wᵀμ`。 -/
+/-- When all votes are valid, the mean across items of the portfolio return is `wᵀμ`. -/
 theorem mean_port (r : I → J → ℝ) (w : J → ℝ) : mean (port r w) = dot w (muOf r) := by
   simp only [mean, port, dot, muOf]
   rw [Finset.sum_comm, Finset.sum_div]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [← Finset.mul_sum, mul_div_assoc]
 
-/-- 全有效时组合收益的跨题方差是 `wᵀΣw`。 -/
+/-- When all votes are valid, the variance across items of the portfolio return is `wᵀΣw`. -/
 theorem var_port (r : I → J → ℝ) (w : J → ℝ) : var (port r w) = bil (covOf r) w w := by
   have h1 : ∀ i, port r w i - mean (port r w) = ∑ j, w j * (r i j - muOf r j) := by
     intro i
@@ -254,12 +259,12 @@ theorem var_port (r : I → J → ℝ) (w : J → ℝ) : var (port r w) = bil (c
   rw [← Finset.mul_sum]
   ring
 
-/-- §3.1：全有效时 `SR(w) = wᵀμ / √(wᵀΣw)`。 -/
+/-- §3.1: when all votes are valid, `SR(w) = wᵀμ / √(wᵀΣw)`. -/
 theorem sharpe_port (r : I → J → ℝ) (w : J → ℝ) :
     sharpe (port r w) = srOf (muOf r) (covOf r) w := by
   simp only [sharpe, sd, srOf, mean_port, var_port]
 
-/-- `SR(w)² = srSq`（分母非负时）。 -/
+/-- `SR(w)² = srSq` (when the denominator is nonnegative). -/
 lemma srOf_sq {μ : J → ℝ} {S : J → J → ℝ} {w : J → ℝ} (h : 0 ≤ bil S w w) :
     srOf μ S w ^ 2 = srSq μ S w := by
   simp only [srOf, srSq, div_pow, Real.sq_sqrt h]

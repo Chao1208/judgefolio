@@ -1,24 +1,33 @@
 /-
-JudgeFolio 形式化证明 · 命题 2（权重非负 = 在零处截断；论文 §3.2，附录 A.2）
-对应论文：JudgeFolio。
+JudgeFolio formalization: Proposition 2 (nonnegative weights = truncation at zero;
+§3.2 of the paper, Appendix A.2)
+Paper: JudgeFolio.
 
-论文陈述：`Σ` 等方差等相关、`0 ≤ ρ < 1`，至少一个 `μ_j > 0`。权重非负时切点组合是
-`w_j ∝ max(μ_j − θ, 0)`，截断率 `θ` 由 `θ = ρ/(1−ρ)·Σ_j max(μ_j − θ, 0)` 唯一确定；
-`θ < μ̄` 时它等于截断倾斜 `w ∝ max(1 + λ·zs(μ), 0)`，`λ = σ_μ/(μ̄ − θ)`。
-附录 A.2 先在单因子协方差 `Σ = σ_f²·ℓℓᵀ + diag(d)`（`ℓ > 0`、`d > 0`）下证明：
-`w_j ∝ max(μ_j − θℓ_j, 0)/d_j`，`θ = σ_f²·Σ_j ℓ_j·max(μ_j − θℓ_j, 0)/d_j`。
+Statement in the paper: `Σ` has equal variances and equal correlations, `0 ≤ ρ < 1`, and at least
+one `μ_j > 0`. With nonnegative weights the tangency portfolio is
+`w_j ∝ max(μ_j − θ, 0)`, where the cutoff rate `θ` is uniquely determined by
+`θ = ρ/(1−ρ)·Σ_j max(μ_j − θ, 0)`;
+when `θ < μ̄` it equals the truncated tilt `w ∝ max(1 + λ·zs(μ), 0)`, `λ = σ_μ/(μ̄ − θ)`.
+Appendix A.2 first proves, under the single-factor covariance `Σ = σ_f²·ℓℓᵀ + diag(d)`
+(`ℓ > 0`, `d > 0`):
+`w_j ∝ max(μ_j − θℓ_j, 0)/d_j`, `θ = σ_f²·Σ_j ℓ_j·max(μ_j − θℓ_j, 0)/d_j`.
 
-形式化的内容
-* `cutoffGap_strictMono`、`cutoff_unique`、`cutoff_exists`：截断方程的根存在且唯一。
-* `prop2_sf`：单因子协方差下截断权重是只做多切点组合（KKT 充分性）；`prop2_sf_unique`：它是唯一的。
-  这两条只用到 `d > 0`、`σ_f² ≥ 0` 与 `θ` 满足截断方程；`ℓ > 0` 只在截断率的存在唯一性里用到。
-* `prop2_cc`、`prop2_cc_unique`：等相关的特例。
-* `prop2_tilt`：`θ < μ̄` 时等于截断倾斜。
-* `prop2`：把以上合成一条。
+What is formalized
+* `cutoffGap_strictMono`, `cutoff_unique`, `cutoff_exists`: the root of the cutoff equation exists
+  and is unique.
+* `prop2_sf`: under the single-factor covariance the truncated weights are the long-only tangency
+  portfolio (sufficiency of the KKT conditions); `prop2_sf_unique`: it is unique.
+  These two only use `d > 0`, `σ_f² ≥ 0` and that `θ` satisfies the cutoff equation; `ℓ > 0` is
+  used only in the existence and uniqueness of the cutoff rate.
+* `prop2_cc`, `prop2_cc_unique`: the equal-correlation special case.
+* `prop2_tilt`: when `θ < μ̄` it equals the truncated tilt.
+* `prop2`: combines the above into one statement.
 
-论文里「`θ ≥ μ̄` 时该组合只在退化情形落在倾斜线上」这句说明没有形式化。
+The remark in the paper that "when `θ ≥ μ̄` this portfolio lies on the tilt line only in
+degenerate cases" is not formalized.
 
-文件末尾的 `prop1_nrm_eq` 属于命题 1（`Σu = μ` 的 `u` 归一化后就是 `w*`）。
+`prop1_nrm_eq` at the end of the file belongs to Proposition 1 (a `u` with `Σu = μ`, once
+normalized, is `w*`).
 -/
 import JudgeFolio.Prop1
 
@@ -34,15 +43,15 @@ section Cutoff
 
 variable {J : Type*} [Fintype J]
 
-/-- 截断方程：`θ = σ_f²·Σ_j ℓ_j·max(μ_j − θℓ_j, 0)/d_j`。 -/
+/-- Cutoff equation: `θ = σ_f²·Σ_j ℓ_j·max(μ_j − θℓ_j, 0)/d_j`. -/
 def IsCutoff (σf2 : ℝ) (ℓ d μ : J → ℝ) (θ : ℝ) : Prop :=
   θ = σf2 * ∑ j, ℓ j * max (μ j - θ * ℓ j) 0 / d j
 
-/-- 截断方程左端减右端。 -/
+/-- Left side minus right side of the cutoff equation. -/
 def cutoffGap (σf2 : ℝ) (ℓ d μ : J → ℝ) (θ : ℝ) : ℝ :=
   θ - σf2 * ∑ j, ℓ j * max (μ j - θ * ℓ j) 0 / d j
 
-/-- 截断后未归一化的权重 `u_j = max(μ_j − θℓ_j, 0)/d_j`。 -/
+/-- The unnormalized truncated weights `u_j = max(μ_j − θℓ_j, 0)/d_j`. -/
 def cutW (ℓ d μ : J → ℝ) (θ : ℝ) : J → ℝ := fun j => max (μ j - θ * ℓ j) 0 / d j
 
 lemma isCutoff_iff_gap {σf2 : ℝ} {ℓ d μ : J → ℝ} {θ : ℝ} :
@@ -50,7 +59,8 @@ lemma isCutoff_iff_gap {σf2 : ℝ} {ℓ d μ : J → ℝ} {θ : ℝ} :
   simp only [IsCutoff, cutoffGap]
   constructor <;> intro h <;> linarith
 
-/-- 截断方程左端减右端关于 `θ` 严格递增。 -/
+/-- The left side minus the right side of the cutoff equation is strictly increasing in
+`θ`. -/
 theorem cutoffGap_strictMono {σf2 : ℝ} {ℓ d : J → ℝ} (hσ : 0 ≤ σf2) (hℓ : ∀ j, 0 < ℓ j)
     (hd : ∀ j, 0 < d j) (μ : J → ℝ) : StrictMono (cutoffGap σf2 ℓ d μ) := by
   intro θ1 θ2 h
@@ -66,7 +76,7 @@ theorem cutoffGap_strictMono {σf2 : ℝ} {ℓ d : J → ℝ} (hσ : 0 ≤ σf2)
   have := mul_le_mul_of_nonneg_left hsum hσ
   linarith
 
-/-- 截断率唯一。 -/
+/-- The cutoff is unique. -/
 theorem cutoff_unique {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2) (hℓ : ∀ j, 0 < ℓ j)
     (hd : ∀ j, 0 < d j) {θ1 θ2 : ℝ} (h1 : IsCutoff σf2 ℓ d μ θ1) (h2 : IsCutoff σf2 ℓ d μ θ2) :
     θ1 = θ2 :=
@@ -77,10 +87,10 @@ lemma continuous_cutoffGap (σf2 : ℝ) (ℓ d μ : J → ℝ) : Continuous (cut
   unfold cutoffGap
   fun_prop
 
-/-- 截断率存在（且非负）。 -/
+/-- The cutoff exists (and is nonnegative). -/
 theorem cutoff_exists {σf2 : ℝ} {ℓ d : J → ℝ} (hσ : 0 ≤ σf2) (hℓ : ∀ j, 0 < ℓ j)
     (hd : ∀ j, 0 < d j) (μ : J → ℝ) : ∃ θ, 0 ≤ θ ∧ IsCutoff σf2 ℓ d μ θ := by
-  -- 上界 M：μ_j − M·ℓ_j ≤ 0 对所有 j 成立
+  -- upper bound M: μ_j − M·ℓ_j ≤ 0 for all j
   set M : ℝ := ∑ j, |μ j| / ℓ j with hM
   have hterm : ∀ j, 0 ≤ |μ j| / ℓ j := fun j => div_nonneg (abs_nonneg _) (hℓ j).le
   have hM0 : 0 ≤ M := Finset.sum_nonneg fun j _ => hterm j
@@ -110,7 +120,7 @@ lemma cutW_nonneg {ℓ d : J → ℝ} (hd : ∀ j, 0 < d j) (μ : J → ℝ) (θ
     0 ≤ cutW ℓ d μ θ j :=
   div_nonneg (le_max_right _ _) (hd j).le
 
-/-- 至少一个 `μ_j > 0` 时，截断权重之和为正。 -/
+/-- When at least one `μ_j > 0`, the truncated weights have a positive sum. -/
 lemma sum_cutW_pos {σf2 : ℝ} {ℓ d μ : J → ℝ} (hd : ∀ j, 0 < d j) {θ : ℝ}
     (hθ : IsCutoff σf2 ℓ d μ θ) (hpos : ∃ j, 0 < μ j) : 0 < ∑ j, cutW ℓ d μ θ j := by
   by_contra hneg
@@ -138,7 +148,7 @@ lemma sum_cutW_pos {σf2 : ℝ} {ℓ d μ : J → ℝ} (hd : ∀ j, 0 < d j) {θ
   have h2 := le_max_left (μ j) 0
   linarith
 
-/-- KKT 条件：`Σu = μ + δ`，`δ_j = max(θℓ_j − μ_j, 0)`。 -/
+/-- The KKT conditions: `Σu = μ + δ`, `δ_j = max(θℓ_j − μ_j, 0)`. -/
 lemma mulV_sfcov_cutW {σf2 : ℝ} {ℓ d μ : J → ℝ} (hd : ∀ j, 0 < d j) {θ : ℝ}
     (hθ : IsCutoff σf2 ℓ d μ θ) (j : J) :
     mulV (sfcov σf2 ℓ d) (cutW ℓ d μ θ) j = μ j + max (θ * ℓ j - μ j) 0 := by
@@ -168,7 +178,8 @@ lemma dot_cutW_slack {ℓ d μ : J → ℝ} (θ : ℝ) :
   · rw [max_eq_right (by linarith : μ j - θ * ℓ j ≤ 0), zero_div, zero_mul]
   · rw [max_eq_right (by linarith : θ * ℓ j - μ j ≤ 0), mul_zero]
 
-/-- 命题 2（单因子协方差）：`w_j ∝ max(μ_j − θℓ_j, 0)/d_j` 是只做多切点组合。 -/
+/-- Proposition 2 (single-factor covariance): `w_j ∝ max(μ_j − θℓ_j, 0)/d_j` is the long-only
+tangency portfolio. -/
 theorem prop2_sf {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2)
     (hd : ∀ j, 0 < d j) {θ : ℝ} (hθ : IsCutoff σf2 ℓ d μ θ) (hpos : ∃ j, 0 < μ j) :
     IsTangency μ (sfcov σf2 ℓ d) (nrm (cutW ℓ d μ θ)) :=
@@ -176,7 +187,7 @@ theorem prop2_sf {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2)
     (cutW_nonneg hd μ θ) (sum_cutW_pos hd hθ hpos) (fun _ => le_max_right _ _)
     (mulV_sfcov_cutW hd hθ) (dot_cutW_slack θ)
 
-/-- 截断权重处的 Sharpe 为正。 -/
+/-- The Sharpe at the truncated weights is positive. -/
 lemma srOf_cutW_pos {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2)
     (hd : ∀ j, 0 < d j) {θ : ℝ} (hθ : IsCutoff σf2 ℓ d μ θ) (hpos : ∃ j, 0 < μ j) :
     0 < srOf μ (sfcov σf2 ℓ d) (nrm (cutW ℓ d μ θ)) := by
@@ -187,7 +198,8 @@ lemma srOf_cutW_pos {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2)
   rw [h0] at hs
   simp at hs
 
-/-- 命题 2（单因子协方差）：只做多切点组合唯一，就是截断权重。 -/
+/-- Proposition 2 (single-factor covariance): the long-only tangency portfolio is unique and
+equals the truncated weights. -/
 theorem prop2_sf_unique [Nonempty J] {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 0 ≤ σf2)
     (hd : ∀ j, 0 < d j) {θ : ℝ} (hθ : IsCutoff σf2 ℓ d μ θ)
     (hpos : ∃ j, 0 < μ j) {w : J → ℝ} (hw : IsTangency μ (sfcov σf2 ℓ d) w) :
@@ -197,13 +209,13 @@ theorem prop2_sf_unique [Nonempty J] {σf2 : ℝ} {ℓ d μ : J → ℝ} (hσ : 
 
 end Cutoff
 
-/-! ## 等相关的特例与截断倾斜 -/
+/-! ## The equicorrelated special case and the truncated tilt -/
 
 section ConstCorr
 
 variable {J : Type*} [Fintype J]
 
-/-- 归一化对正数倍不变。 -/
+/-- Normalization is invariant under positive multiples. -/
 lemma nrm_smul {c : ℝ} (hc : c ≠ 0) (u : J → ℝ) : nrm (fun j => c * u j) = nrm u := by
   funext j
   simp only [nrm, ← Finset.mul_sum]
@@ -211,7 +223,7 @@ lemma nrm_smul {c : ℝ} (hc : c ≠ 0) (u : J → ℝ) : nrm (fun j => c * u j)
   · simp [hs]
   · field_simp
 
-/-- 等相关时的截断方程：`θ = ρ/(1−ρ)·Σ_j max(μ_j − θ, 0)`。 -/
+/-- The cutoff equation under equicorrelation: `θ = ρ/(1−ρ)·Σ_j max(μ_j − θ, 0)`. -/
 def IsCutoffCC (ρ : ℝ) (μ : J → ℝ) (θ : ℝ) : Prop :=
   θ = ρ / (1 - ρ) * ∑ j, max (μ j - θ) 0
 
@@ -234,14 +246,14 @@ lemma nrm_cutW_cc {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ1 : ρ < 1) (μ : J → ℝ
   funext j
   simp only [cutW, mul_one, div_eq_inv_mul]
 
-/-- 等相关时截断率唯一。 -/
+/-- Under equicorrelation the cutoff is unique. -/
 theorem cutoffCC_unique {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ} {θ1 θ2 : ℝ}
     (h1 : IsCutoffCC ρ μ θ1) (h2 : IsCutoffCC ρ μ θ2) : θ1 = θ2 :=
   cutoff_unique (σf2 := 1 * ρ) (mul_nonneg zero_le_one hρ0) (fun _ => zero_lt_one)
     (fun _ => mul_pos zero_lt_one (sub_pos.mpr hρ1))
     ((isCutoffCC_iff zero_lt_one hρ1 μ θ1).mp h1) ((isCutoffCC_iff zero_lt_one hρ1 μ θ2).mp h2)
 
-/-- 等相关时截断率存在。 -/
+/-- Under equicorrelation the cutoff exists. -/
 theorem cutoffCC_exists {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (μ : J → ℝ) :
     ∃ θ, 0 ≤ θ ∧ IsCutoffCC ρ μ θ := by
   obtain ⟨θ, h0, hθ⟩ := cutoff_exists (σf2 := 1 * ρ) (ℓ := fun _ : J => (1 : ℝ))
@@ -249,7 +261,8 @@ theorem cutoffCC_exists {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (μ : J →
     (fun _ => mul_pos zero_lt_one (sub_pos.mpr hρ1)) μ
   exact ⟨θ, h0, (isCutoffCC_iff zero_lt_one hρ1 μ θ).mpr hθ⟩
 
-/-- 命题 2（等相关）：`w_j ∝ max(μ_j − θ, 0)` 是只做多切点组合。 -/
+/-- Proposition 2 (equicorrelation): `w_j ∝ max(μ_j − θ, 0)` is the long-only tangency
+portfolio. -/
 theorem prop2_cc {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ} {θ : ℝ}
     (hθ : IsCutoffCC ρ μ θ) (hpos : ∃ j, 0 < μ j) :
     IsTangency μ (ccov σ2 ρ) (nrm (fun j => max (μ j - θ) 0)) := by
@@ -259,7 +272,7 @@ theorem prop2_cc {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1
   rw [nrm_cutW_cc hσ hρ1, ← ccov_eq_sfcov] at h
   exact h
 
-/-- 命题 2（等相关）：只做多切点组合唯一。 -/
+/-- Proposition 2 (equicorrelation): the long-only tangency portfolio is unique. -/
 theorem prop2_cc_unique [Nonempty J] {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
     {μ : J → ℝ} {θ : ℝ} (hθ : IsCutoffCC ρ μ θ) (hpos : ∃ j, 0 < μ j) {w : J → ℝ}
     (hw : IsTangency μ (ccov σ2 ρ) w) : w = nrm (fun j => max (μ j - θ) 0) := by
@@ -270,10 +283,12 @@ theorem prop2_cc_unique [Nonempty J] {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 �
   rw [nrm_cutW_cc hσ hρ1] at h
   exact h
 
-/-- 截断倾斜的未归一化权重 `max(1 + λ·z_j, 0)`（式 (13) 的分子）。 -/
+/-- The unnormalized weights of the truncated tilt, `max(1 + λ·z_j, 0)` (the numerator of
+Eq. (13)). -/
 def truncTilt (lam : ℝ) (z : J → ℝ) : J → ℝ := fun j => max (1 + lam * z j) 0
 
-/-- 命题 2 后半：`θ < μ̄` 时 `max(μ_j − θ, 0)` 归一化后等于截断倾斜，`λ = σ_μ/(μ̄ − θ)`。 -/
+/-- Second half of Proposition 2: when `θ < μ̄`, `max(μ_j − θ, 0)` after normalization equals
+the truncated tilt with `λ = σ_μ/(μ̄ − θ)`. -/
 theorem prop2_tilt [Nonempty J] {μ : J → ℝ} {θ : ℝ} (hθ : θ < mean μ) :
     nrm (fun j => max (μ j - θ) 0) = nrm (truncTilt (sd μ / (mean μ - θ)) (zs μ)) := by
   have hc : 0 < mean μ - θ := sub_pos.mpr hθ
@@ -290,8 +305,9 @@ theorem prop2_tilt [Nonempty J] {μ : J → ℝ} {θ : ℝ} (hθ : θ < mean μ)
     rw [h1, h2, mul_div_cancel₀ _ hc.ne']
   rw [h, nrm_smul hc.ne']
 
-/-- 命题 2：截断率存在唯一；`w_j ∝ max(μ_j − θ, 0)` 是唯一的只做多切点组合；
-`θ < μ̄` 时它是截断倾斜 `w ∝ max(1 + λ·zs(μ), 0)`，`λ = σ_μ/(μ̄ − θ)`。 -/
+/-- Proposition 2: the cutoff exists and is unique; `w_j ∝ max(μ_j − θ, 0)` is the unique
+long-only tangency portfolio; when `θ < μ̄` it is the truncated tilt
+`w ∝ max(1 + λ·zs(μ), 0)` with `λ = σ_μ/(μ̄ − θ)`. -/
 theorem prop2 [Nonempty J] {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hpos : ∃ j, 0 < μ j) :
     ∃! θ, IsCutoffCC ρ μ θ
@@ -310,7 +326,8 @@ section Prop1Literal
 
 variable {J : Type*} [Fintype J] [Nonempty J]
 
-/-- 命题 1 的字面形式：`Σu = μ`（`u = Σ⁻¹μ`）时 `u / Σ_l u_l = (1/p)[1 + λ*·zs(μ)]`。 -/
+/-- The literal form of Proposition 1: when `Σu = μ` (`u = Σ⁻¹μ`),
+`u / Σ_l u_l = (1/p)[1 + λ*·zs(μ)]`. -/
 theorem prop1_nrm_eq {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) {u : J → ℝ} (hu : ∀ j, mulV (ccov σ2 ρ) u j = μ j) :
     nrm u = tilt (lamStar μ ρ) (zs μ) := by

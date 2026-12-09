@@ -1,20 +1,27 @@
 /-
-JudgeFolio 形式化证明 · 命题 1（切点组合 = 等权 + 线性倾斜；论文 §3.2，附录 A.2，式 (A.2)）
-对应论文：JudgeFolio。
+JudgeFolio formalization: Proposition 1 (tangency portfolio = equal weights + linear tilt;
+§3.2 of the paper, Appendix A.2, Eq. (A.2))
+Paper: JudgeFolio.
 
-论文陈述：`Σ = σ²[(1−ρ)I + ρ·11ᵀ]`、`0 ≤ ρ < 1`、`μ̄ > 0`。无非负约束时切点组合 `w* ∝ Σ⁻¹μ` 是
-`w* = (1/p)[1 + λ*·zs(μ)]`，`λ* = σ_μ(1−ρ+pρ) / (μ̄(1−ρ))`。
+Statement in the paper: `Σ = σ²[(1−ρ)I + ρ·11ᵀ]`, `0 ≤ ρ < 1`, `μ̄ > 0`. Without the
+nonnegativity constraint, the tangency portfolio `w* ∝ Σ⁻¹μ` is
+`w* = (1/p)[1 + λ*·zs(μ)]`, `λ* = σ_μ(1−ρ+pρ) / (μ̄(1−ρ))`.
 
-形式化的内容
-* `prop1_mulV`：`Σw* = c·μ`，`c = σ²(1−ρ+pρ)/(p·μ̄) > 0`，即 `w* ∝ Σ⁻¹μ`；`prop1_sum`：`w*` 的分量和为 1。
-* `prop1_optimal`：`w*` 在全部权重向量上使 Sharpe 最大（Cauchy–Schwarz）。
-* `srSq_tangency`、`srSq_wEQ`：式 (A.2) 的两行；`prop1_gain`：两者之差 `pσ_μ²/[σ²(1−ρ)]`；
-  `prop1_gain_le`：任一权重（特别是只做多的权重）相对等权的平方 Sharpe 增益不超过它。
-* `prop1_quad`：式 (A.2) 第一行的二次型写法，`Σu = μ` 时 `uᵀμ`（即 `μᵀΣ⁻¹μ`）等于同一个闭式。
-* `mulV_ccov_injective`、`prop1_sum_pos`：`Σ` 是单射；`Σu = μ` 时 `1ᵀu > 0`。字面形式
-  `Σ⁻¹μ/(1ᵀΣ⁻¹μ) = w*` 是 `Prop2.lean` 的 `prop1_nrm_eq`（用到那里的 `nrm_smul`）。
+What is formalized
+* `prop1_mulV`: `Σw* = c·μ`, `c = σ²(1−ρ+pρ)/(p·μ̄) > 0`, that is, `w* ∝ Σ⁻¹μ`;
+  `prop1_sum`: the components of `w*` sum to 1.
+* `prop1_optimal`: `w*` maximizes the Sharpe ratio over all weight vectors (Cauchy–Schwarz).
+* `srSq_tangency`, `srSq_wEQ`: the two lines of Eq. (A.2); `prop1_gain`: their difference
+  `pσ_μ²/[σ²(1−ρ)]`;
+  `prop1_gain_le`: for any weights (in particular long-only weights) the gain in squared Sharpe
+  ratio over equal weights is at most this.
+* `prop1_quad`: the quadratic-form version of the first line of Eq. (A.2): when `Σu = μ`, `uᵀμ`
+  (that is, `μᵀΣ⁻¹μ`) equals the same closed form.
+* `mulV_ccov_injective`, `prop1_sum_pos`: `Σ` is injective; when `Σu = μ`, `1ᵀu > 0`. The literal
+  form `Σ⁻¹μ/(1ᵀΣ⁻¹μ) = w*` is `prop1_nrm_eq` in `Prop2.lean` (it uses `nrm_smul` from there).
 
-附录 A.2 证明里「等号成立当且仅当 `w ∝ Σ⁻¹μ`」的必要性方向没有形式化。
+The necessity direction of "equality holds if and only if `w ∝ Σ⁻¹μ`" in the proof in
+Appendix A.2 is not formalized.
 
 -/
 import JudgeFolio.Tangency
@@ -31,10 +38,10 @@ section Tilt
 
 variable {J : Type*} [Fintype J] [Nonempty J]
 
-/-- 倾斜线上的权重 `w(λ) = (1 + λ·z)/p`。 -/
+/-- Weights on the tilt line: `w(λ) = (1 + λ·z)/p`. -/
 def tilt (lam : ℝ) (z : J → ℝ) : J → ℝ := fun j => (1 + lam * z j) / (Fintype.card J : ℝ)
 
-/-- 命题 1 的倾斜强度 `λ* = σ_μ(1−ρ+pρ) / (μ̄(1−ρ))`。 -/
+/-- Tilt strength of Proposition 1: `λ* = σ_μ(1−ρ+pρ) / (μ̄(1−ρ))`. -/
 def lamStar (μ : J → ℝ) (ρ : ℝ) : ℝ :=
   sd μ * (1 - ρ + (Fintype.card J : ℝ) * ρ) / (mean μ * (1 - ρ))
 
@@ -55,7 +62,7 @@ lemma srOf_neg (μ : J → ℝ) (S : J → J → ℝ) (w : J → ℝ) :
   simp only [srOf, h1, h2, neg_div]
 
 omit [Nonempty J] in
-/-- 无约束最优点处平方 Sharpe 也最大（对任意符号的 `w`）。 -/
+/-- The squared Sharpe ratio is also maximal at the unconstrained optimum (for `w` of any sign). -/
 theorem srSq_le_of_mulV_eq {μ : J → ℝ} {S : J → J → ℝ} (hS : IsSymm S) (hP : IsPSD S)
     {u : J → ℝ} (hSu : ∀ j, mulV S u j = μ j) (w : J → ℝ) : srSq μ S w ≤ srSq μ S u := by
   rw [← srOf_sq (hP w), ← srOf_sq (hP u)]
@@ -70,7 +77,7 @@ lemma D_pos {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) : 0 < 1 - ρ + (Fintype
   have h2 : 0 ≤ (Fintype.card J : ℝ) * ρ := mul_nonneg hp.le hρ0
   linarith
 
-/-- 倾斜线上的权重和为 1（`Σ_j z_j = 0`）。 -/
+/-- The weights on the tilt line sum to 1 (`Σ_j z_j = 0`). -/
 lemma sum_tilt (lam : ℝ) {z : J → ℝ} (hz : ∑ j, z j = 0) : ∑ j, tilt lam z j = 1 := by
   have hp := card_pos_real (ι := J)
   simp only [tilt]
@@ -79,7 +86,7 @@ lemma sum_tilt (lam : ℝ) {z : J → ℝ} (hz : ∑ j, z j = 0) : ∑ j, tilt l
   exact div_self hp.ne'
 
 omit [Nonempty J] in
-/-- `w(λ)ᵀμ = μ̄ + λ·(1/p)Σ_j z_j μ_j`。 -/
+/-- `w(λ)ᵀμ = μ̄ + λ·(1/p)Σ_j z_j μ_j`. -/
 lemma dot_tilt (lam : ℝ) (z μ : J → ℝ) :
     dot (tilt lam z) μ = mean μ + lam * mean (fun j => z j * μ j) := by
   have h : ∀ j, tilt lam z j * μ j
@@ -91,7 +98,8 @@ lemma dot_tilt (lam : ℝ) (z μ : J → ℝ) :
   rw [← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum]
   ring
 
-/-- 等相关下 `w(λ)ᵀΣw(λ) = (σ²/p)[(1−ρ+pρ) + (1−ρ)λ²·mean(z²)]`（`Σ_j z_j = 0`）。 -/
+/-- Under equal correlation,
+`w(λ)ᵀΣw(λ) = (σ²/p)[(1−ρ+pρ) + (1−ρ)λ²·mean(z²)]` (`Σ_j z_j = 0`). -/
 lemma bil_ccov_tilt (σ2 ρ lam : ℝ) {z : J → ℝ} (hz : ∑ j, z j = 0) :
     bil (ccov σ2 ρ) (tilt lam z) (tilt lam z)
       = σ2 / (Fintype.card J : ℝ)
@@ -124,7 +132,7 @@ section Prop1
 
 variable {J : Type*} [Fintype J] [Nonempty J]
 
-/-- 命题 1：`Σw* = c·μ`，`c = σ²(1−ρ+pρ)/(p·μ̄)`，即 `w* ∝ Σ⁻¹μ`。 -/
+/-- Proposition 1: `Σw* = c·μ`, `c = σ²(1−ρ+pρ)/(p·μ̄)`, that is, `w* ∝ Σ⁻¹μ`. -/
 theorem prop1_mulV (σ2 : ℝ) {ρ : ℝ} (hρ1 : ρ < 1) {μ : J → ℝ} (hμ : 0 < mean μ) (j : J) :
     mulV (ccov σ2 ρ) (tilt (lamStar μ ρ) (zs μ)) j
       = σ2 * (1 - ρ + (Fintype.card J : ℝ) * ρ) / ((Fintype.card J : ℝ) * mean μ) * μ j := by
@@ -136,17 +144,17 @@ theorem prop1_mulV (σ2 : ℝ) {ρ : ℝ} (hρ1 : ρ < 1) {μ : J → ℝ} (hμ 
   field_simp
   ring
 
-/-- 命题 1：`w*` 的分量和为 1。 -/
+/-- Proposition 1: the components of `w*` sum to 1. -/
 theorem prop1_sum (μ : J → ℝ) (ρ : ℝ) : ∑ j, tilt (lamStar μ ρ) (zs μ) j = 1 :=
   sum_tilt _ (sum_zs μ)
 
-/-- 比例常数为正。 -/
+/-- The proportionality constant is positive. -/
 lemma prop1_const_pos {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) :
     0 < σ2 * (1 - ρ + (Fintype.card J : ℝ) * ρ) / ((Fintype.card J : ℝ) * mean μ) :=
   div_pos (mul_pos hσ (D_pos hρ0 hρ1)) (mul_pos card_pos_real hμ)
 
-/-- `w*` 除以比例常数后满足 `Σu = μ`。 -/
+/-- After division by the proportionality constant, `w*` satisfies `Σu = μ`. -/
 lemma prop1_scaled {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) (j : J) :
     mulV (ccov σ2 ρ)
@@ -155,7 +163,8 @@ lemma prop1_scaled {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ <
   rw [mulV_smul, prop1_mulV σ2 hρ1 hμ j]
   exact inv_mul_cancel_left₀ (prop1_const_pos hσ hρ0 hρ1 hμ).ne' _
 
-/-- 命题 1：`w* = (1/p)[1 + λ*·zs(μ)]` 在全部权重向量上使 Sharpe 最大。 -/
+/-- Proposition 1: `w* = (1/p)[1 + λ*·zs(μ)]` maximizes the Sharpe ratio over all weight
+vectors. -/
 theorem prop1_optimal {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) (w : J → ℝ) :
     srOf μ (ccov σ2 ρ) w ≤ srOf μ (ccov σ2 ρ) (tilt (lamStar μ ρ) (zs μ)) := by
@@ -163,7 +172,7 @@ theorem prop1_optimal {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : �
     (prop1_scaled hσ hρ0 hρ1 hμ) w
   rwa [srOf_smul (inv_pos.mpr (prop1_const_pos hσ hρ0 hρ1 hμ))] at h
 
-/-- `w*ᵀμ = μ̄ + λ*·σ_μ`。 -/
+/-- `w*ᵀμ = μ̄ + λ*·σ_μ`. -/
 lemma dot_tangency (μ : J → ℝ) (ρ : ℝ) :
     dot (tilt (lamStar μ ρ) (zs μ)) μ = mean μ + lamStar μ ρ * sd μ := by
   rw [dot_tilt]
@@ -176,7 +185,7 @@ lemma lamStar_nonneg {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → �
     0 ≤ lamStar μ ρ :=
   div_nonneg (mul_nonneg (sd_nonneg μ) (D_pos hρ0 hρ1).le) (mul_pos hμ (by linarith)).le
 
-/-- 式 (A.2) 第一行：`SR(w*)² = μᵀΣ⁻¹μ = [pσ_μ² + pμ̄²(1−ρ)/(1−ρ+pρ)] / [σ²(1−ρ)]`。 -/
+/-- Eq. (A.2), first line: `SR(w*)² = μᵀΣ⁻¹μ = [pσ_μ² + pμ̄²(1−ρ)/(1−ρ+pρ)] / [σ²(1−ρ)]`. -/
 theorem srSq_tangency {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) :
     srSq μ (ccov σ2 ρ) (tilt (lamStar μ ρ) (zs μ))
@@ -210,7 +219,7 @@ theorem srSq_tangency {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : �
   field_simp
   ring
 
-/-- 式 (A.2) 第二行：`SR(w_EQ)² = pμ̄² / [σ²(1−ρ+pρ)]`。 -/
+/-- Eq. (A.2), second line: `SR(w_EQ)² = pμ̄² / [σ²(1−ρ+pρ)]`. -/
 theorem srSq_wEQ {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (μ : J → ℝ) :
     srSq μ (ccov σ2 ρ) (wEQ J)
       = (Fintype.card J : ℝ) * mean μ ^ 2 / (σ2 * (1 - ρ + (Fintype.card J : ℝ) * ρ)) := by
@@ -221,7 +230,8 @@ theorem srSq_wEQ {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1
     mul_zero]
   field_simp
 
-/-- 附录 A.2：切点组合相对等权的平方 Sharpe 增益是 `pσ_μ² / [σ²(1−ρ)]`。 -/
+/-- Appendix A.2: the gain in squared Sharpe ratio of the tangency portfolio over equal weights is
+`pσ_μ² / [σ²(1−ρ)]`. -/
 theorem prop1_gain {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) :
     srSq μ (ccov σ2 ρ) (tilt (lamStar μ ρ) (zs μ)) - srSq μ (ccov σ2 ρ) (wEQ J)
@@ -232,8 +242,8 @@ theorem prop1_gain {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ <
   field_simp
   ring
 
-/-- 附录 A.2：任一权重向量（特别是只做多的权重）相对等权的平方 Sharpe 增益不超过
-`pσ_μ² / [σ²(1−ρ)]`。 -/
+/-- Appendix A.2: for any weight vector (in particular long-only weights) the gain in squared
+Sharpe ratio over equal weights is at most `pσ_μ² / [σ²(1−ρ)]`. -/
 theorem prop1_gain_le {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) (w : J → ℝ) :
     srSq μ (ccov σ2 ρ) w - srSq μ (ccov σ2 ρ) (wEQ J)
@@ -251,9 +261,11 @@ theorem prop1_gain_le {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : �
   have := prop1_gain hσ hρ0 hρ1 hμ
   linarith
 
-/-! 以下三条把命题 1 与式 (A.2) 写成论文的字面形式（不定义逆矩阵，`u = Σ⁻¹μ` 写成 `Σu = μ`）。 -/
+/-! The next three results put Proposition 1 and Eq. (A.2) in the literal form of the paper (the
+inverse matrix is not defined; `u = Σ⁻¹μ` is written as `Σu = μ`). -/
 
-/-- 式 (A.2) 第一行的二次型写法：`Σu = μ` 时 `uᵀμ = μᵀΣ⁻¹μ = [pσ_μ² + pμ̄²(1−ρ)/(1−ρ+pρ)] / [σ²(1−ρ)]`。 -/
+/-- Quadratic-form version of the first line of Eq. (A.2): when `Σu = μ`,
+`uᵀμ = μᵀΣ⁻¹μ = [pσ_μ² + pμ̄²(1−ρ)/(1−ρ+pρ)] / [σ²(1−ρ)]`. -/
 theorem prop1_quad {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) {u : J → ℝ} (hu : ∀ j, mulV (ccov σ2 ρ) u j = μ j) :
     dot u μ
@@ -263,7 +275,8 @@ theorem prop1_quad {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ <
             / (1 - ρ + (Fintype.card J : ℝ) * ρ)) := by
   have hS := ccov_symm (J := J) σ2 ρ
   have hP := ccov_psd (J := J) hσ.le hρ0 hρ1.le
-  -- `u` 与 `w*/c` 都满足 `Σ· = μ`，各自使平方 Sharpe 最大，所以平方 Sharpe 相等
+  -- `u` and `w*/c` both satisfy `Σ· = μ`, and each maximizes the squared Sharpe ratio,
+  -- so their squared Sharpe ratios are equal
   have h1 := srSq_le_of_mulV_eq hS hP hu
     (fun l => (σ2 * (1 - ρ + (Fintype.card J : ℝ) * ρ) / ((Fintype.card J : ℝ) * mean μ))⁻¹
       * tilt (lamStar μ ρ) (zs μ) l)
@@ -286,7 +299,8 @@ theorem prop1_quad {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ <
   rw [hsc] at h1 h2
   exact le_antisymm h2 h1
 
-/-- 等方差等相关协方差（`σ² > 0`、`0 ≤ ρ < 1`）是单射：`Σu = Σu'` 推出 `u = u'`。 -/
+/-- The equal-variance, equal-correlation covariance (`σ² > 0`, `0 ≤ ρ < 1`) is injective:
+`Σu = Σu'` implies `u = u'`. -/
 theorem mulV_ccov_injective {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {u u' : J → ℝ}
     (h : ∀ j, mulV (ccov σ2 ρ) u j = mulV (ccov σ2 ρ) u' j) : u = u' := by
   have hD := D_pos (J := J) hρ0 hρ1
@@ -316,7 +330,7 @@ theorem mulV_ccov_injective {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (h�
   · exact absurd h6 (by linarith)
   · linarith
 
-/-- `1ᵀΣ⁻¹μ > 0`：`Σu = μ` 时 `Σ_l u_l > 0`，所以归一化不翻转符号。 -/
+/-- `1ᵀΣ⁻¹μ > 0`: when `Σu = μ`, `Σ_l u_l > 0`, so normalization does not flip the sign. -/
 theorem prop1_sum_pos {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ : J → ℝ}
     (hμ : 0 < mean μ) {u : J → ℝ} (hu : ∀ j, mulV (ccov σ2 ρ) u j = μ j) :
     0 < ∑ l, u l := by

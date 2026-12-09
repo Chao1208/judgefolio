@@ -1,20 +1,27 @@
 /-
-JudgeFolio 形式化证明 · 式 (B.1)：式 (13) 的截断倾斜是切点组合（附录 B.1「JudgeFolio-1 的倾斜强度」）
-对应论文：JudgeFolio，附录 B.1。
+JudgeFolio formalization: Eq. (B.1): the truncated tilt of Eq. (13) is a tangency portfolio
+(Appendix B.1, "The tilt strength of JudgeFolio-1")
+Paper: JudgeFolio, Appendix B.1.
 
-论文陈述：给定已标准化的方向 `z` 与强度 `λ > 0`，考虑均值 `m·1 + s_λ·z`（`m > 0`）与等方差、相关为 `ρ`
-的协方差。由命题 2，它的只做多切点组合是 `w_j ∝ max(m + s_λ z_j − θ, 0)`，当 `(m − θ)/s_λ = 1/λ` 时
-等于 `w ∝ max(1 + λz, 0)`。代入截断方程得式 (B.1)：
-`m/s_λ = 1/λ + ρ/(1−ρ)·Σ_j max(z_j + 1/λ, 0)`。
-右端为正，`s_λ` 唯一确定；所以式 (13) 是均值 `m·1 + s_λ·z`、等方差等相关协方差下的切点组合，
-`ρ` 只改变与 `λ` 对应的尺度 `s_λ`，不改变权重。
+Statement in the paper: given a standardized direction `z` and a strength `λ > 0`, consider the
+mean `m·1 + s_λ·z` (`m > 0`) and a covariance with equal variances and correlation `ρ`. By
+Proposition 2, its long-only tangency portfolio is `w_j ∝ max(m + s_λ z_j − θ, 0)`, which equals
+`w ∝ max(1 + λz, 0)` when `(m − θ)/s_λ = 1/λ`. Substituting into the cutoff equation gives
+Eq. (B.1):
+`m/s_λ = 1/λ + ρ/(1−ρ)·Σ_j max(z_j + 1/λ, 0)`.
+The right-hand side is positive, so `s_λ` is uniquely determined; hence Eq. (13) is the tangency
+portfolio under the mean `m·1 + s_λ·z` and the equal-variance, equal-correlation covariance, and
+`ρ` changes only the scale `s_λ` that corresponds to `λ`, not the weights.
 
-形式化的内容
-* `b1_cutoff`：按式 (B.1) 取 `s_λ`，则 `θ = m − s_λ/λ` 满足截断方程。
-* `b1_necessary`：反过来，`θ = m − s/λ` 满足截断方程时 `m/s` 必等于式 (B.1) 的右端（`s_λ` 唯一）。
-* `eq13_isTangency`、`eq13_unique`：式 (13) 的权重 `max(1 + λz_j, 0)/Σ_l max(1 + λz_l, 0)` 是
-  `(m·1 + s_λ·z, Σ)` 下唯一的只做多切点组合；对每个 `ρ ∈ [0, 1)`、`σ² > 0` 都成立，权重本身不含 `ρ`。
-这里只用到 `Σ_j z_j = 0`，不需要 `‖z‖² = p`。
+What is formalized
+* `b1_cutoff`: with `s_λ` taken from Eq. (B.1), `θ = m − s_λ/λ` satisfies the cutoff equation.
+* `b1_necessary`: conversely, if `θ = m − s/λ` satisfies the cutoff equation, then `m/s` must
+  equal the right-hand side of Eq. (B.1) (`s_λ` is unique).
+* `eq13_isTangency`, `eq13_unique`: the weights of Eq. (13),
+  `max(1 + λz_j, 0)/Σ_l max(1 + λz_l, 0)`, are the unique long-only tangency portfolio under
+  `(m·1 + s_λ·z, Σ)`; this holds for every `ρ ∈ [0, 1)` and `σ² > 0`, and the weights themselves
+  do not involve `ρ`.
+Only `Σ_j z_j = 0` is used here; `‖z‖² = p` is not needed.
 -/
 import JudgeFolio.Prop2
 
@@ -30,10 +37,11 @@ section B1
 
 variable {J : Type*} [Fintype J]
 
-/-- 式 (B.1) 的右端：`1/λ + ρ/(1−ρ)·Σ_j max(z_j + 1/λ, 0)`。 -/
+/-- Right-hand side of Eq. (B.1): `1/λ + ρ/(1−ρ)·Σ_j max(z_j + 1/λ, 0)`. -/
 def b1Rhs (ρ lam : ℝ) (z : J → ℝ) : ℝ := 1 / lam + ρ / (1 - ρ) * ∑ j, max (z j + 1 / lam) 0
 
-/-- 与倾斜强度 `λ` 对应的尺度 `s_λ`：由式 (B.1) `m/s_λ = b1Rhs` 解出。 -/
+/-- The scale `s_λ` corresponding to the tilt strength `λ`: solved from Eq. (B.1),
+`m/s_λ = b1Rhs`. -/
 def sLam (m ρ lam : ℝ) (z : J → ℝ) : ℝ := m / b1Rhs ρ lam z
 
 lemma b1Rhs_pos {ρ lam : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hlam : 0 < lam) (z : J → ℝ) :
@@ -48,7 +56,7 @@ lemma sLam_pos {m ρ lam : ℝ} (hm : 0 < m) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (
     (z : J → ℝ) : 0 < sLam m ρ lam z :=
   div_pos hm (b1Rhs_pos hρ0 hρ1 hlam z)
 
-/-- 式 (B.1)：`m/s_λ = 1/λ + ρ/(1−ρ)·Σ_j max(z_j + 1/λ, 0)`。 -/
+/-- Eq. (B.1): `m/s_λ = 1/λ + ρ/(1−ρ)·Σ_j max(z_j + 1/λ, 0)`. -/
 theorem b1_eq {m ρ lam : ℝ} (hm : 0 < m) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hlam : 0 < lam)
     (z : J → ℝ) : m / sLam m ρ lam z = 1 / lam + ρ / (1 - ρ) * ∑ j, max (z j + 1 / lam) 0 := by
   have hR := b1Rhs_pos hρ0 hρ1 hlam z
@@ -58,7 +66,8 @@ theorem b1_eq {m ρ lam : ℝ} (hm : 0 < m) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (h
   rw [h]
   rfl
 
-/-- `s > 0`、`λ > 0` 时 `max(s·z_j + s/λ, 0) = s·max(z_j + 1/λ, 0) = (s/λ)·max(1 + λz_j, 0)`。 -/
+/-- If `s > 0` and `λ > 0`, then
+`max(s·z_j + s/λ, 0) = s·max(z_j + 1/λ, 0) = (s/λ)·max(1 + λz_j, 0)`. -/
 lemma max_scale {s lam : ℝ} (hs : 0 < s) (hlam : 0 < lam) (x : ℝ) :
     max (s * x + s / lam) 0 = s * max (x + 1 / lam) 0
       ∧ max (s * x + s / lam) 0 = s / lam * max (1 + lam * x) 0 := by
@@ -71,7 +80,8 @@ lemma max_scale {s lam : ℝ} (hs : 0 < s) (hlam : 0 < lam) (x : ℝ) :
     field_simp
     ring
 
-/-- 按式 (B.1) 取 `s_λ`，则 `θ = m − s_λ/λ` 满足均值 `m·1 + s_λ·z` 的截断方程。 -/
+/-- With `s_λ` taken from Eq. (B.1), `θ = m − s_λ/λ` satisfies the cutoff equation for the mean
+`m·1 + s_λ·z`. -/
 theorem b1_cutoff {m ρ lam : ℝ} (hm : 0 < m) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hlam : 0 < lam)
     (z : J → ℝ) :
     IsCutoffCC ρ (fun j => m + sLam m ρ lam z * z j) (m - sLam m ρ lam z / lam) := by
@@ -88,7 +98,8 @@ theorem b1_cutoff {m ρ lam : ℝ} (hm : 0 < m) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1
   simp only [b1Rhs] at hsR
   linear_combination -hsR
 
-/-- 反过来：`s > 0` 且 `θ = m − s/λ` 满足均值 `m·1 + s·z` 的截断方程，则 `m/s` 等于式 (B.1) 的右端。 -/
+/-- Conversely: if `s > 0` and `θ = m − s/λ` satisfies the cutoff equation for the mean
+`m·1 + s·z`, then `m/s` equals the right-hand side of Eq. (B.1). -/
 theorem b1_necessary {m s ρ lam : ℝ} (hs : 0 < s) (hlam : 0 < lam) (z : J → ℝ)
     (h : IsCutoffCC ρ (fun j => m + s * z j) (m - s / lam)) :
     m / s = 1 / lam + ρ / (1 - ρ) * ∑ j, max (z j + 1 / lam) 0 := by
@@ -102,7 +113,7 @@ theorem b1_necessary {m s ρ lam : ℝ} (hs : 0 < s) (hlam : 0 < lam) (z : J →
   have : s / lam = 1 / lam * s := by ring
   linear_combination h + this
 
-/-- 截断后的权重归一化后就是式 (13)。 -/
+/-- The truncated weights, once normalized, are exactly Eq. (13). -/
 lemma nrm_cut_eq_truncTilt {m ρ lam : ℝ} (hm : 0 < m) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
     (hlam : 0 < lam) (z : J → ℝ) :
     nrm (fun j => max (m + sLam m ρ lam z * z j - (m - sLam m ρ lam z / lam)) 0)
@@ -117,7 +128,7 @@ lemma nrm_cut_eq_truncTilt {m ρ lam : ℝ} (hm : 0 < m) (hρ0 : 0 ≤ ρ) (hρ1
     ring
   rw [h, nrm_smul (div_pos hs hlam).ne']
 
-/-- `Σ_j z_j = 0`、`m > 0` 时至少一个判官的均值为正。 -/
+/-- If `Σ_j z_j = 0` and `m > 0`, then at least one judge has a positive mean. -/
 lemma exists_pos_of_mean_pos [Nonempty J] {m s : ℝ} (hm : 0 < m) {z : J → ℝ}
     (hz : ∑ j, z j = 0) : ∃ j, 0 < m + s * z j := by
   by_contra hall
@@ -128,8 +139,9 @@ lemma exists_pos_of_mean_pos [Nonempty J] {m s : ℝ} (hm : 0 < m) {z : J → �
   have := mul_pos (card_pos_real (ι := J)) hm
   linarith
 
-/-- 式 (13) 的权重 `max(1 + λz_j, 0)/Σ_l max(1 + λz_l, 0)` 是均值 `m·1 + s_λ·z`、
-等方差等相关协方差下的只做多切点组合；对每个 `ρ ∈ [0, 1)` 都成立，权重不含 `ρ`。 -/
+/-- The weights of Eq. (13), `max(1 + λz_j, 0)/Σ_l max(1 + λz_l, 0)`, are the long-only tangency
+portfolio under the mean `m·1 + s_λ·z` and the equal-variance, equal-correlation covariance; this
+holds for every `ρ ∈ [0, 1)`, and the weights do not involve `ρ`. -/
 theorem eq13_isTangency [Nonempty J] {σ2 m ρ lam : ℝ} (hσ : 0 < σ2) (hm : 0 < m)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hlam : 0 < lam) {z : J → ℝ} (hz : ∑ j, z j = 0) :
     IsTangency (fun j => m + sLam m ρ lam z * z j) (ccov σ2 ρ) (nrm (truncTilt lam z)) := by
@@ -137,7 +149,7 @@ theorem eq13_isTangency [Nonempty J] {σ2 m ρ lam : ℝ} (hσ : 0 < σ2) (hm : 
   rw [nrm_cut_eq_truncTilt hm hρ0 hρ1 hlam z] at h
   exact h
 
-/-- 它是唯一的只做多切点组合。 -/
+/-- It is the unique long-only tangency portfolio. -/
 theorem eq13_unique [Nonempty J] {σ2 m ρ lam : ℝ} (hσ : 0 < σ2) (hm : 0 < m)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hlam : 0 < lam) {z : J → ℝ} (hz : ∑ j, z j = 0) {w : J → ℝ}
     (hw : IsTangency (fun j => m + sLam m ρ lam z * z j) (ccov σ2 ρ) w) :

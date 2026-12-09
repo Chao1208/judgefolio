@@ -1,17 +1,26 @@
 /-
-JudgeFolio 形式化证明 · 不揭开题时的信息边界（附录 A.5，式 (A.10)；正文 §3.7）
-对应论文：JudgeFolio，附录 A.5。
+JudgeFolio formalization: the information boundary with no labeled items (Appendix A.5,
+Eq. (A.10); §3.7 of the main text)
+Paper: JudgeFolio, Appendix A.5.
 
-构造：判官分成 A、B 两组（`g j = true` 为 A 组）。每道题上 A 组都投 `VA i`，B 组都投 `VB i`，全有效。
-模型 1 的金标是 `VA`，模型 2 的金标是 `VB`。投票矩阵在两个模型下是同一个，
-只依赖投票的配权规则在两个模型下给出同一组权重 `w`，所以定理对固定的投票矩阵与任意 `w` 陈述。
-`q` 是两组投票一致的题所占比例，`σ_q = √(q(1−q))`。
+Construction: the judges are split into two groups A and B (`g j = true` means group A). On
+every item all judges of group A vote `VA i` and all judges of group B vote `VB i`; all votes
+are valid. The gold label of model 1 is `VA` and the gold label of model 2 is `VB`. The vote
+matrix is the same under both models, so a weighting rule that depends only on the votes gives
+the same weights `w` under both models; the theorems are therefore stated for a fixed vote
+matrix and an arbitrary `w`. `q` is the fraction of items on which the two groups vote the
+same, and `σ_q = √(q(1−q))`.
 
-相对论文的陈述：论文说「存在两个投票分布相同的模型」，并带概率设定（`V^A`、`V^B` 独立均匀）。这里两个模型
-是同一个投票矩阵配两种金标，概率层没有形式化；存在形式见 `info_boundary_exists`。
-`info_boundary` 假设 `W_A, W_B > 0`（论文的证明里有，陈述里没有写）：一组权重为 0 时另一组的组合收益
-在一个模型下是常数，Lean 的 `sharpe` 按 `x / 0 = 0` 取 0。
-文件末尾：`portRet_eq_port` 把 `Lemma1.lean` 里带分母的式 (1) 接到这里不带分母的 `port (ret V y) w`。
+Compared with the statement in the paper: the paper says "there exist two models with identical
+vote distributions" and has a probabilistic setting (`V^A`, `V^B` independent and uniform).
+Here the two models are the same vote matrix paired with two sets of gold labels, and the
+probabilistic layer is not formalized; the existential form is `info_boundary_exists`.
+`info_boundary` assumes `W_A, W_B > 0` (the current version of the paper writes this in the
+statement; earlier versions have it only in the proof): when one group has weight 0, the
+portfolio return of the other group is constant under one of the models, and the `sharpe` of
+Lean is 0 by `x / 0 = 0`.
+End of the file: `portRet_eq_port` links Eq. (1) with its denominator, as in `Lemma1.lean`, to
+the `port (ret V y) w` used here, which has no denominator.
 
 -/
 import JudgeFolio.Lemma1
@@ -28,33 +37,36 @@ section InfoBoundary
 
 variable {I J L : Type*} [Fintype I] [Nonempty I] [Fintype J] [Fintype L]
 
-/-- 全有效时判官 `j` 在题 `i` 上的超额收益 `𝟙[V_ij = y_i] − 1/K`。 -/
+/-- The excess return of judge `j` on item `i` when all votes are valid,
+`𝟙[V_ij = y_i] − 1/K`. -/
 def ret (V : I → J → L) (y : I → L) : I → J → ℝ :=
   fun i j => (if V i j = y i then (1 : ℝ) else 0) - 1 / (Fintype.card L : ℝ)
 
-/-- 两组判官的投票矩阵：A 组都投 `VA`，B 组都投 `VB`。 -/
+/-- The vote matrix of the two groups: every judge in group A votes `VA`, every judge in
+group B votes `VB`. -/
 def twoGroupVotes (g : J → Bool) (VA VB : I → L) : I → J → L :=
   fun i j => if g j then VA i else VB i
 
-/-- A 组的权重和 `W_A`。 -/
+/-- The total weight `W_A` of group A. -/
 def WA (g : J → Bool) (w : J → ℝ) : ℝ := ∑ j, if g j then w j else 0
 
-/-- B 组的权重和 `W_B`。 -/
+/-- The total weight `W_B` of group B. -/
 def WB (g : J → Bool) (w : J → ℝ) : ℝ := ∑ j, if g j then 0 else w j
 
-/-- 两组投票一致的题所占比例 `q`。 -/
+/-- The fraction `q` of items on which the two groups vote the same. -/
 def agreeFrac (VA VB : I → L) : ℝ := mean fun i => if VA i = VB i then (1 : ℝ) else 0
 
-/-! ### 辅助引理 -/
+/-! ### Auxiliary lemmas -/
 
 omit [Fintype J] [Fintype L] in
-/-- 逐题收益是示性量 `a_i ∈ {0,1}` 的仿射函数 `c + d·a_i` 时的平均。 -/
+/-- The mean when the per-item return is an affine function `c + d·a_i` of an indicator
+`a_i ∈ {0,1}`. -/
 lemma mean_affine_ind (a : I → ℝ) (c d : ℝ) :
     mean (fun i => c + d * a i) = c + d * mean a := by
   rw [mean_add, mean_const, mean_const_mul]
 
 omit [Fintype J] [Fintype L] in
-/-- `c + d·a_i`（`a_i ∈ {0,1}`）的方差是 `d²·(ā − ā²)`。 -/
+/-- The variance of `c + d·a_i` (`a_i ∈ {0,1}`) is `d²·(ā − ā²)`. -/
 lemma var_affine_ind {a : I → ℝ} (ha : ∀ i, a i = 0 ∨ a i = 1) (c d : ℝ) :
     var (fun i => c + d * a i) = d ^ 2 * (mean a - mean a ^ 2) := by
   have h : (fun i => (c + d * a i) ^ 2) = fun i => (c ^ 2 + (2 * c * d) * a i) + d ^ 2 * a i := by
@@ -64,26 +76,28 @@ lemma var_affine_ind {a : I → ℝ} (ha : ∀ i, a i = 0 ∨ a i = 1) (c d : �
   ring
 
 omit [Fintype J] [Fintype L] in
-/-- `c + d·a_i`（`a_i ∈ {0,1}`、`d ≥ 0`）的标准差是 `d·√(ā(1 − ā))`。 -/
+/-- The standard deviation of `c + d·a_i` (`a_i ∈ {0,1}`, `d ≥ 0`) is
+`d·√(ā(1 − ā))`. -/
 lemma sd_affine_ind {a : I → ℝ} (ha : ∀ i, a i = 0 ∨ a i = 1) (c : ℝ) {d : ℝ} (hd : 0 ≤ d) :
     sd (fun i => c + d * a i) = d * Real.sqrt (mean a * (1 - mean a)) := by
   rw [sd, var_affine_ind ha, show mean a - mean a ^ 2 = mean a * (1 - mean a) by ring,
     Real.sqrt_mul (sq_nonneg d), Real.sqrt_sq hd]
 
 omit [Fintype J] [Fintype L] in
-/-- `c + d·a_i`（`a_i ∈ {0,1}`、`d ≥ 0`）的 Sharpe。 -/
+/-- The Sharpe of `c + d·a_i` (`a_i ∈ {0,1}`, `d ≥ 0`). -/
 lemma sharpe_affine_ind {a : I → ℝ} (ha : ∀ i, a i = 0 ∨ a i = 1) (c : ℝ) {d : ℝ} (hd : 0 ≤ d) :
     sharpe (fun i => c + d * a i) = (c + d * mean a) / (d * Real.sqrt (mean a * (1 - mean a))) := by
   rw [sharpe, mean_affine_ind, sd_affine_ind ha c hd]
 
 omit [Fintype I] [Nonempty I] [Fintype J] [Fintype L] in
-/-- 两组投票一致的示性量只取 0、1。 -/
+/-- The indicator that the two groups vote the same takes only the values 0 and 1. -/
 lemma agree_ind (VA VB : I → L) (i : I) :
     (if VA i = VB i then (1 : ℝ) else 0) = 0 ∨ (if VA i = VB i then (1 : ℝ) else 0) = 1 := by
   by_cases h : VA i = VB i <;> simp [h]
 
 omit [Fintype I] [Nonempty I] in
-/-- 模型 1 下组合的逐题收益：`[W_A(1−1/K) − W_B/K] + W_B·𝟙[V^A_i = V^B_i]`。 -/
+/-- The per-item return of the portfolio under model 1:
+`[W_A(1−1/K) − W_B/K] + W_B·𝟙[V^A_i = V^B_i]`. -/
 lemma port_model1 (g : J → Bool) (VA VB : I → L) (w : J → ℝ) :
     port (ret (twoGroupVotes g VA VB) VA) w
       = fun i => (WA g w * (1 - 1 / (Fintype.card L : ℝ)) - WB g w / (Fintype.card L : ℝ))
@@ -99,7 +113,8 @@ lemma port_model1 (g : J → Bool) (VA VB : I → L) (w : J → ℝ) :
     ring
 
 omit [Fintype I] [Nonempty I] in
-/-- 模型 2 下组合的逐题收益：`[W_B(1−1/K) − W_A/K] + W_A·𝟙[V^A_i = V^B_i]`。 -/
+/-- The per-item return of the portfolio under model 2:
+`[W_B(1−1/K) − W_A/K] + W_A·𝟙[V^A_i = V^B_i]`. -/
 lemma port_model2 (g : J → Bool) (VA VB : I → L) (w : J → ℝ) :
     port (ret (twoGroupVotes g VA VB) VB) w
       = fun i => (WB g w * (1 - 1 / (Fintype.card L : ℝ)) - WA g w / (Fintype.card L : ℝ))
@@ -114,12 +129,14 @@ lemma port_model2 (g : J → Bool) (VA VB : I → L) (w : J → ℝ) :
   · simp only [hg, Bool.false_eq_true, ite_false, ite_true]
     ring
 
-/-! ### 式 (A.10) -/
+/-! ### Eq. (A.10) -/
 
-/-- 式 (A.10) 第一行：模型 1（金标 = `VA`）下的 Sharpe。
+/-- The first line of Eq. (A.10): the Sharpe under model 1 (gold label = `VA`).
 
-相对论文的陈述去掉了三条用不到的假设：`w ∈ simplex J`（Sharpe 对权重的整体缩放不变，公式只经
-`W_A`、`W_B` 依赖 `w`）与 `0 < q < 1`（`σ_q = 0` 时两边都按 Lean 的约定 `x / 0 = 0` 取 0）。 -/
+Compared with the statement in the paper, three hypotheses that are not needed are dropped:
+`w ∈ simplex J` (the Sharpe is invariant under rescaling of the weights, and the formula
+depends on `w` only through `W_A` and `W_B`) and `0 < q < 1` (when `σ_q = 0` both sides are 0
+by the Lean convention `x / 0 = 0`). -/
 theorem sr_model1 (g : J → Bool) (VA VB : I → L) {w : J → ℝ} (hWB : 0 < WB g w) :
     sharpe (port (ret (twoGroupVotes g VA VB) VA) w)
       = (WA g w * (1 - 1 / (Fintype.card L : ℝ))
@@ -129,9 +146,10 @@ theorem sr_model1 (g : J → Bool) (VA VB : I → L) {w : J → ℝ} (hWB : 0 < 
   congr 1
   ring
 
-/-- 式 (A.10) 第二行：模型 2（金标 = `VB`）下的 Sharpe。
+/-- The second line of Eq. (A.10): the Sharpe under model 2 (gold label = `VB`).
 
-相对论文的陈述去掉了三条用不到的假设：`w ∈ simplex J` 与 `0 < q < 1`（理由同 `sr_model1`）。 -/
+Compared with the statement in the paper, three hypotheses that are not needed are dropped:
+`w ∈ simplex J` and `0 < q < 1` (for the same reasons as in `sr_model1`). -/
 theorem sr_model2 (g : J → Bool) (VA VB : I → L) {w : J → ℝ} (hWA : 0 < WA g w) :
     sharpe (port (ret (twoGroupVotes g VA VB) VB) w)
       = (WB g w * (1 - 1 / (Fintype.card L : ℝ))
@@ -142,7 +160,7 @@ theorem sr_model2 (g : J → Bool) (VA VB : I → L) {w : J → ℝ} (hWA : 0 < 
   ring
 
 omit [Fintype I] [Nonempty I] [Fintype L] in
-/-- 两组人数相等时，等权的 `W_A = W_B = 1/2`。 -/
+/-- When the two groups have the same size, equal weights give `W_A = W_B = 1/2`. -/
 theorem WA_wEQ (g : J → Bool) [Nonempty J]
     (hbal : (univ.filter fun j => g j = true).card = (univ.filter fun j => g j = false).card) :
     WA g (wEQ J) = 1 / 2 ∧ WB g (wEQ J) = 1 / 2 := by
@@ -168,10 +186,11 @@ theorem WA_wEQ (g : J → Bool) [Nonempty J]
   · rw [hB, div_eq_iff hp.ne']
     linarith
 
-/-- 式 (A.10) 第三行：两组人数相等时，等权在两个模型下的 Sharpe 相同，都等于
-`[(1 − 1/K) + (q − 1/K)] / σ_q`。
+/-- The third line of Eq. (A.10): when the two groups have the same size, equal weights have
+the same Sharpe under both models, equal to `[(1 − 1/K) + (q − 1/K)] / σ_q`.
 
-相对论文的陈述去掉了用不到的假设 `0 < q < 1`（`σ_q = 0` 时两边都取 0）。 -/
+Compared with the statement in the paper, the hypothesis `0 < q < 1`, which is not needed, is
+dropped (when `σ_q = 0` both sides are 0). -/
 theorem sr_eq_both (g : J → Bool) (VA VB : I → L) [Nonempty J]
     (hbal : (univ.filter fun j => g j = true).card = (univ.filter fun j => g j = false).card) :
     sharpe (port (ret (twoGroupVotes g VA VB) VA) (wEQ J))
@@ -191,10 +210,12 @@ theorem sr_eq_both (g : J → Bool) (VA VB : I → L) [Nonempty J]
   · rw [sr_model2 g VA VB (by rw [hA]; norm_num), hA, hB]
     exact key _ _
 
-/-- 两个模型下相对等权的 Sharpe 差：
-`SR_1(w) − SR(w_EQ) = (1−1/K)/σ_q · (W_A/W_B − 1)`，`SR_2(w) − SR(w_EQ) = (1−1/K)/σ_q · (W_B/W_A − 1)`。
+/-- The Sharpe difference relative to equal weights under the two models:
+`SR_1(w) − SR(w_EQ) = (1−1/K)/σ_q · (W_A/W_B − 1)` and
+`SR_2(w) − SR(w_EQ) = (1−1/K)/σ_q · (W_B/W_A − 1)`.
 
-相对论文的陈述去掉了用不到的假设 `w ∈ simplex J` 与 `0 < q < 1`（理由同 `sr_model1`）。 -/
+Compared with the statement in the paper, the hypotheses `w ∈ simplex J` and `0 < q < 1`, which
+are not needed, are dropped (for the same reasons as in `sr_model1`). -/
 theorem sr_diff (g : J → Bool) (VA VB : I → L) [Nonempty J] {w : J → ℝ}
     (hWA : 0 < WA g w) (hWB : 0 < WB g w)
     (hbal : (univ.filter fun j => g j = true).card = (univ.filter fun j => g j = false).card) :
@@ -214,12 +235,14 @@ theorem sr_diff (g : J → Bool) (VA VB : I → L) [Nonempty J] {w : J → ℝ}
   · simp [hs]
   · constructor <;> (field_simp; ring)
 
-/-- 信息边界：`K ≥ 2`、两组人数相等、`0 < q < 1`、`W_A, W_B > 0`。
-任一组权重至多在一个模型下严格优于等权；在一个模型下严格优于等权，则在另一个模型下严格劣于等权；
-`W_A = W_B` 时两个模型下都等于等权。
+/-- The information boundary: `K ≥ 2`, the two groups have the same size, `0 < q < 1`,
+`W_A, W_B > 0`. Any weight vector is strictly better than equal weights under at most one model;
+if it is strictly better than equal weights under one model, it is strictly worse than equal
+weights under the other; when `W_A = W_B` it equals equal weights under both models.
 
-相对论文的陈述去掉了用不到的假设 `w ∈ simplex J`（结论只经 `W_A`、`W_B` 依赖 `w`，
-权重是否非负、和是否为 1 都不影响）。 -/
+Compared with the statement in the paper, the hypothesis `w ∈ simplex J`, which is not needed,
+is dropped (the conclusion depends on `w` only through `W_A` and `W_B`; whether the weights are
+nonnegative or sum to 1 does not matter). -/
 theorem info_boundary (g : J → Bool) (VA VB : I → L) [Nonempty J] {w : J → ℝ}
     (hWA : 0 < WA g w) (hWB : 0 < WB g w)
     (hbal : (univ.filter fun j => g j = true).card = (univ.filter fun j => g j = false).card)
@@ -248,7 +271,7 @@ theorem info_boundary (g : J → Bool) (VA VB : I → L) [Nonempty J] {w : J →
     linarith
   have hc : 0 < (1 - 1 / (Fintype.card L : ℝ))
       / Real.sqrt (agreeFrac VA VB * (1 - agreeFrac VA VB)) := div_pos hK' hs
-  -- 两个差的符号分别由 `W_A − W_B` 与 `W_B − W_A` 决定
+  -- the signs of the two differences are determined by `W_A − W_B` and `W_B − W_A`
   have hAB : 0 < WA g w / WB g w - 1 ↔ WB g w < WA g w := by
     rw [sub_pos, one_lt_div hWB]
   have hBA : 0 < WB g w / WA g w - 1 ↔ WA g w < WB g w := by
@@ -282,10 +305,13 @@ theorem info_boundary (g : J → Bool) (VA VB : I → L) [Nonempty J] {w : J →
     rw [e2, mul_zero] at h2
     exact ⟨by linarith, by linarith⟩
 
-/-- 对只依赖投票矩阵的配权规则 `rule` 的陈述：同一个投票矩阵下它在两个模型里用同一组权重，
-所以不可能在两个模型下都严格优于等权。
+/-- The statement for a weighting rule `rule` that depends only on the vote matrix: on the
+same vote matrix it uses the same weights in both models, so it cannot be strictly better than
+equal weights under both models.
 
-相对论文的陈述去掉了用不到的假设 `rule (twoGroupVotes g VA VB) ∈ simplex J`（理由同 `info_boundary`）。 -/
+Compared with the statement in the paper, the hypothesis
+`rule (twoGroupVotes g VA VB) ∈ simplex J`, which is not needed, is dropped (for the same reason
+as in `info_boundary`). -/
 theorem no_vote_only_rule_beats_both (rule : (I → J → L) → J → ℝ) (g : J → Bool)
     (VA VB : I → L) [Nonempty J]
     (hWA : 0 < WA g (rule (twoGroupVotes g VA VB)))
@@ -302,13 +328,13 @@ theorem no_vote_only_rule_beats_both (rule : (I → J → L) → J → ℝ) (g :
 
 end InfoBoundary
 
-/-! ## 与论文陈述的衔接 -/
+/-! ## Link to the statement in the paper -/
 
 section Link
 
 variable {I J L : Type*} [Fintype I] [Fintype J] [Fintype L]
 
-/-- 全有效时式 (1) 的分母是 `Σ_j w_j = 1`。 -/
+/-- When all votes are valid, the denominator of Eq. (1) is `Σ_j w_j = 1`. -/
 theorem portRet_full (w : J → ℝ) (V : J → L) (y : L) (hw : ∑ j, w j = 1) :
     portRet w (fun _ => 1) V y = ∑ j, w j * judgeRet (fun _ => 1) V y j := by
   simp [portRet, hw]
@@ -319,7 +345,8 @@ theorem ret_eq_judgeRet (V : I → J → L) (y : I → L) (i : I) (j : J) :
   simp [ret, judgeRet]
 
 omit [Fintype I] in
-/-- 全有效、`w ∈ Δ` 时论文的 `R_i(w)` 就是 `port (ret V y) w i`。 -/
+/-- When all votes are valid and `w ∈ Δ`, the `R_i(w)` of the paper is
+`port (ret V y) w i`. -/
 theorem portRet_eq_port (w : J → ℝ) (V : I → J → L) (y : I → L) (hw : w ∈ simplex J) (i : I) :
     portRet w (fun _ => 1) (V i) (y i) = port (ret V y) w i := by
   rw [portRet_full w (V i) (y i) hw.2]
@@ -329,7 +356,8 @@ end Link
 
 section Existence
 
-/-- `q < 1` 已经推出 `K ≥ 2`，所以 `info_boundary` 的 `hK` 可由 `hq1` 推出；保留它是为了与论文的「`K ≥ 2`」字面对应。 -/
+/-- `q < 1` already implies `K ≥ 2`, so the `hK` of `info_boundary` follows from `hq1`; it is
+kept to match the "`K ≥ 2`" of the paper literally. -/
 theorem two_le_card_of_agreeFrac_lt_one {I L : Type*} [Fintype I] [Nonempty I] [Fintype L] (VA VB : I → L)
     (hq1 : agreeFrac VA VB < 1) : 2 ≤ Fintype.card L := by
   by_contra h
@@ -366,10 +394,14 @@ private lemma ibBal : (univ.filter fun j => ibG j = true).card = (univ.filter fu
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_singleton.mp hj⟩
   rw [h1, h2, Finset.card_singleton, Finset.card_singleton]
 
-/-- 论文陈述的存在形式（确定性版本）：存在判官集、题集、标签集与一个投票矩阵（两组各投 `VA`、`VB`），
-使得两个模型（金标 `= VA` 与金标 `= VB`）共用这一个投票矩阵，并且对任何两组权重和都为正的 `w`：
-在一个模型下严格优于等权，就在另一个模型下严格劣于等权（因而至多在一个模型下严格优于等权）。
-见证：两个判官各成一组，两道题，两个标签，`q = 1/2`。论文陈述里的概率层（`V^A`、`V^B` 独立均匀）没有形式化。 -/
+/-- The existential form of the statement in the paper (deterministic version): there exist
+a set of judges, a set of items, a set of labels and a vote matrix (the two groups vote `VA` and
+`VB`) such that the two models (gold label `= VA` and gold label `= VB`) share this one vote
+matrix, and for every `w` whose two group weights are both positive: if it is strictly better
+than equal weights under one model, it is strictly worse than equal weights under the other
+(hence it is strictly better than equal weights under at most one model).
+Witness: two judges, one in each group, two items, two labels, `q = 1/2`. The probabilistic
+layer of the statement in the paper (`V^A`, `V^B` independent and uniform) is not formalized. -/
 theorem info_boundary_exists :
     ∃ (g : Bool → Bool) (VA VB : Bool → Bool),
       ∀ w : Bool → ℝ, 0 < WA g w → 0 < WB g w →

@@ -1,29 +1,40 @@
 /-
-JudgeFolio 形式化证明 · 命题 4（后验均值下的切点组合；附录 A.4，式 (A.7)、(A.8)、(A.9)）
-对应论文：JudgeFolio。
+JudgeFolio formalization: Proposition 4 (tangency portfolio under the posterior mean;
+Appendix A.4, Eqs. (A.7), (A.8), (A.9))
+Paper: JudgeFolio.
 
-论文陈述（全有效，`μ̄ > 0`）：
-(i) `Σ` 给定时，对任意 `w ∈ Δ`，`E[SR(w) | μ̂, ĝ] = wᵀE[μ | μ̂, ĝ] / √(wᵀΣw)`；
-    所以式 (10) 取 `Σ̃ = Σ` 时的权重在 `Δ` 上使后验期望 Sharpe 最大。
-(ii) `Σ` 等方差等相关，`z` 已标准化，`IC(z) = a > 0`。在直线 `w(λ) = (1 + λz)/p` 上 Sharpe 在
-    `λ_opt = a·λ*` 处最大，`SR(w(λ_opt))² − SR(w_EQ)² = a²·pσ_μ²/[σ²(1−ρ)]`。
-    对 `z = zs(μ̃)`、`a = IC(μ̃)`，`(μ̃, Σ)` 下无约束的切点组合正是这一点；
-    `a·λ* ≤ λ_c = 1/max_j(−z_j)` 时它也是只做多切点组合。
+Statement in the paper (all votes valid, `μ̄ > 0`):
+(i) Let `Σ` be given. For any `w ∈ Δ`, `E[SR(w) | μ̂, ĝ] = wᵀE[μ | μ̂, ĝ] / √(wᵀΣw)`;
+    so the weights of Eq. (10) with `Σ̃ = Σ` maximize the posterior expected Sharpe over `Δ`.
+(ii) Let `Σ` have equal variances and a constant correlation, let `z` be standardized, and let
+    `IC(z) = a > 0`. On the line `w(λ) = (1 + λz)/p` the Sharpe is maximal at `λ_opt = a·λ*`,
+    and `SR(w(λ_opt))² − SR(w_EQ)² = a²·pσ_μ²/[σ²(1−ρ)]`.
+    For `z = zs(μ̃)` and `a = IC(μ̃)`, the unconstrained tangency portfolio under `(μ̃, Σ)` is
+    exactly this point; when `a·λ* ≤ λ_c = 1/max_j(−z_j)` it is also the long-only tangency
+    portfolio.
 
-形式化的内容
-* `prop4_i`：条件期望对 `μ` 线性，`E[SR(w) | m] = SR(w; E[μ | m], Σ)` 几乎处处成立（对任意子 σ-代数 `m`）。
-  「后验期望 Sharpe 的最大点就是 `(E[μ | m], Σ)` 下的只做多切点组合」由此按 `IsTangency` 的定义直接得到。
-  单个判官的 `E[μ_j | μ̂_j, ĝ_j] = μ̃_j` 在 `Prop3.lean`（`NormalModel.condExp_mu`）；
-  多个判官、噪声相互独立时的 `E[μ_j | 全部判官的 μ̂, ĝ] = μ̃_j` 在 `Prop4Post.lean`。
-* `srSq_tilt`：式 (A.7)。`prop4_ii_opt`：`λ_opt = a·λ*` 处 Sharpe 最大。
-  `prop4_ii_gain`：式 (A.8)；`prop4_ii_gain_frac`：它是命题 1 增益的 `a²` 倍。
-* `prop4_ii_posterior`、`prop4_ii_longonly`：`μ̃` 的截面均值为 `μ̄`、标准差为 `a·σ_μ` 时（命题 3 (ii)），
-  `(μ̃, Σ)` 下无约束切点组合是沿 `zs(μ̃)` 强度 `a·λ*` 的倾斜；权重非负时它也是只做多切点组合。
-  `tilt_nonneg_of_le_lamC`：`λ ≤ λ_c` 时权重非负。`prop4_ii_combined`：把这几条拼成论文的那一句
-  （取 `z = zs(μ̃)`、`a = IC(z)`）。「`μ̃` 的截面均值、标准差」在这里是前提，不是结论。
-* `tilt_neg_ic_lt`：等相关下 `IC(z) < 0` 时，直线 `w(λ)` 上每个 `λ > 0` 处都严格劣于等权（正文 §3.7 末句）。
-* `sharpe_tilt_hasDerivAt`：式 (A.9)，一般协方差下 `SR(w(λ))` 在 `λ = 0` 处的导数
-  （一阶系数；余项是 `o(λ)`，论文写的 `O(λ²)` 没有证）。
+What is formalized
+* `prop4_i`: the conditional expectation is linear in `μ`, so
+  `E[SR(w) | m] = SR(w; E[μ | m], Σ)` holds almost surely (for any sub-σ-algebra `m`).
+  "The maximizer of the posterior expected Sharpe is the long-only tangency portfolio under
+  `(E[μ | m], Σ)`" follows directly from this by the definition of `IsTangency`.
+  For a single judge, `E[μ_j | μ̂_j, ĝ_j] = μ̃_j` is in `Prop3.lean` (`NormalModel.condExp_mu`);
+  for several mutually independent judges, `E[μ_j | μ̂, ĝ of all judges] = μ̃_j` is in
+  `Prop4Post.lean`.
+* `srSq_tilt`: Eq. (A.7). `prop4_ii_opt`: the Sharpe is maximal at `λ_opt = a·λ*`.
+  `prop4_ii_gain`: Eq. (A.8); `prop4_ii_gain_frac`: it is `a²` times the gain of Proposition 1.
+* `prop4_ii_posterior`, `prop4_ii_longonly`: when `μ̃` has cross-sectional mean `μ̄` and standard
+  deviation `a·σ_μ` (Proposition 3 (ii)), the unconstrained tangency portfolio under `(μ̃, Σ)`
+  is the tilt along `zs(μ̃)` with strength `a·λ*`; when its weights are nonnegative it is also
+  the long-only tangency portfolio.
+  `tilt_nonneg_of_le_lamC`: the weights are nonnegative when `λ ≤ λ_c`. `prop4_ii_combined`:
+  assembles these into the sentence of the paper (with `z = zs(μ̃)`, `a = IC(z)`). The
+  "cross-sectional mean and standard deviation of `μ̃`" are a hypothesis here, not a conclusion.
+* `tilt_neg_ic_lt`: under equicorrelation, when `IC(z) < 0`, every `λ > 0` on the line `w(λ)`
+  is strictly worse than equal weights (the last sentence of §3.7 in the main text).
+* `sharpe_tilt_hasDerivAt`: Eq. (A.9), the derivative of `SR(w(λ))` at `λ = 0` under a general
+  covariance (the first-order coefficient; the remainder is `o(λ)`, and the `O(λ²)` written in
+  the paper is not proved).
 
 -/
 import JudgeFolio.Prop2
@@ -36,7 +47,7 @@ noncomputable section
 
 namespace JudgeFolio
 
-/-! ## 命题 4 (i) -/
+/-! ## Proposition 4 (i) -/
 
 section PosteriorSharpe
 
@@ -44,8 +55,8 @@ open MeasureTheory
 
 variable {J : Type*} [Fintype J] {Ω : Type*} {m m0 : MeasurableSpace Ω} {P : Measure Ω}
 
-/-- 命题 4 (i)：`Σ` 给定时 Sharpe 对 `μ` 线性，所以
-`E[SR(w) | m] = wᵀE[μ | m] / √(wᵀΣw)` 几乎处处成立。 -/
+/-- Proposition 4 (i): when `Σ` is given the Sharpe is linear in `μ`, so
+`E[SR(w) | m] = wᵀE[μ | m] / √(wᵀΣw)` holds almost surely. -/
 theorem prop4_i (S : J → J → ℝ) (w : J → ℝ) (μ : Ω → J → ℝ)
     (hint : ∀ j, Integrable (fun ω => μ ω j) P) :
     P[fun ω => srOf (μ ω) S w | m]
@@ -69,24 +80,24 @@ theorem prop4_i (S : J → J → ℝ) (w : J → ℝ) (μ : Ω → J → ℝ)
 
 end PosteriorSharpe
 
-/-! ## 命题 4 (ii) -/
+/-! ## Proposition 4 (ii) -/
 
 section Prop4ii
 
 variable {J : Type*} [Fintype J] [Nonempty J]
 
-/-- 已标准化的方向：`Σ_j z_j = 0`，`‖z‖² = p`。 -/
+/-- A standardized direction: `Σ_j z_j = 0`, `‖z‖² = p`. -/
 def IsStd (z : J → ℝ) : Prop := ∑ j, z j = 0 ∧ mean (fun j => z j ^ 2) = 1
 
-/-- `zs(x)` 已标准化（`sd(x) ≠ 0`）。 -/
+/-- `zs(x)` is standardized (`sd(x) ≠ 0`). -/
 lemma isStd_zs {x : J → ℝ} (h : sd x ≠ 0) : IsStd (zs x) := ⟨sum_zs x, mean_zs_sq h⟩
 
-/-- `w(λ)ᵀμ = μ̄ + λ·σ_μ·IC(z)`。 -/
+/-- `w(λ)ᵀμ = μ̄ + λ·σ_μ·IC(z)`. -/
 lemma dot_tilt_ic (lam : ℝ) {z : J → ℝ} (hz : ∑ j, z j = 0) (μ : J → ℝ) :
     dot (tilt lam z) μ = mean μ + lam * (sd μ * ic z μ) := by
   rw [dot_tilt, mean_mul_eq_sd_mul_ic z μ hz]
 
-/-- 式 (A.7)：`SR(w(λ))² = (p/σ²)·(μ̄ + aσ_μλ)² / [(1−ρ+pρ) + (1−ρ)λ²]`。 -/
+/-- Eq. (A.7): `SR(w(λ))² = (p/σ²)·(μ̄ + aσ_μλ)² / [(1−ρ+pρ) + (1−ρ)λ²]`. -/
 theorem srSq_tilt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {z : J → ℝ}
     (hz : IsStd z) (μ : J → ℝ) (lam : ℝ) :
     srSq μ (ccov σ2 ρ) (tilt lam z)
@@ -102,7 +113,8 @@ theorem srSq_tilt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 
   rw [srSq, dot_tilt_ic _ hz.1, bil_ccov_tilt σ2 ρ lam hz.1, hz.2, mul_one]
   field_simp
 
-/-- 倾斜线上任一点的平方 Sharpe 不超过 `(p/σ²)[μ̄²/(1−ρ+pρ) + a²σ_μ²/(1−ρ)]`。 -/
+/-- The squared Sharpe at any point of the tilt line is at most
+`(p/σ²)[μ̄²/(1−ρ+pρ) + a²σ_μ²/(1−ρ)]`. -/
 lemma srSq_tilt_le {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {z : J → ℝ}
     (hz : IsStd z) (μ : J → ℝ) (lam : ℝ) :
     srSq μ (ccov σ2 ρ) (tilt lam z)
@@ -130,7 +142,8 @@ lemma srSq_tilt_le {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ <
     - ic z μ * sd μ * (1 - ρ + (Fintype.card J : ℝ) * ρ))) (mul_pos hD hE).le
   linarith
 
-/-- `λ_opt = a·λ*` 处的平方 Sharpe：`(p/σ²)[μ̄²/(1−ρ+pρ) + a²σ_μ²/(1−ρ)]`（式 (A.8) 的第一个等号）。 -/
+/-- The squared Sharpe at `λ_opt = a·λ*`: `(p/σ²)[μ̄²/(1−ρ+pρ) + a²σ_μ²/(1−ρ)]` (the first
+equality of Eq. (A.8)). -/
 theorem srSq_tilt_opt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {z : J → ℝ}
     (hz : IsStd z) {μ : J → ℝ} (hμ : 0 < mean μ) :
     srSq μ (ccov σ2 ρ) (tilt (ic z μ * lamStar μ ρ) z)
@@ -149,7 +162,8 @@ theorem srSq_tilt_opt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : �
   simp only [lamStar]
   field_simp
 
-/-- 命题 4 (ii)：直线 `w(λ) = (1 + λz)/p` 上 Sharpe 在 `λ_opt = a·λ*` 处最大。 -/
+/-- Proposition 4 (ii): on the line `w(λ) = (1 + λz)/p` the Sharpe is maximal at
+`λ_opt = a·λ*`. -/
 theorem prop4_ii_opt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {z : J → ℝ}
     (hz : IsStd z) {μ : J → ℝ} (hμ : 0 < mean μ) (ha : 0 < ic z μ) (lam : ℝ) :
     srOf μ (ccov σ2 ρ) (tilt lam z) ≤ srOf μ (ccov σ2 ρ) (tilt (ic z μ * lamStar μ ρ) z) := by
@@ -167,7 +181,7 @@ theorem prop4_ii_opt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ
     linarith
   exact (le_abs_self _).trans (abs_le_of_sq_le_sq h1 h2)
 
-/-- 式 (A.8)：`SR(w(λ_opt))² − SR(w_EQ)² = a²·pσ_μ²/[σ²(1−ρ)]`。 -/
+/-- Eq. (A.8): `SR(w(λ_opt))² − SR(w_EQ)² = a²·pσ_μ²/[σ²(1−ρ)]`. -/
 theorem prop4_ii_gain {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {z : J → ℝ}
     (hz : IsStd z) {μ : J → ℝ} (hμ : 0 < mean μ) :
     srSq μ (ccov σ2 ρ) (tilt (ic z μ * lamStar μ ρ) z) - srSq μ (ccov σ2 ρ) (wEQ J)
@@ -178,7 +192,8 @@ theorem prop4_ii_gain {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : �
   field_simp
   ring
 
-/-- 命题 4 (ii)：这一增益是命题 1 的切点组合相对等权增益的 `a²` 倍。 -/
+/-- Proposition 4 (ii): this gain is `a²` times the gain of the tangency portfolio of
+Proposition 1 over equal weights. -/
 theorem prop4_ii_gain_frac {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {z : J → ℝ}
     (hz : IsStd z) {μ : J → ℝ} (hμ : 0 < mean μ) :
     srSq μ (ccov σ2 ρ) (tilt (ic z μ * lamStar μ ρ) z) - srSq μ (ccov σ2 ρ) (wEQ J)
@@ -187,14 +202,16 @@ theorem prop4_ii_gain_frac {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ
   rw [prop4_ii_gain hσ hρ0 hρ1 hz hμ, prop1_gain hσ hρ0 hρ1 hμ]
 
 omit [Nonempty J] in
-/-- `μ̃` 的截面均值为 `μ̄`、标准差为 `a·σ_μ` 时，`λ*(μ̃) = a·λ*(μ)`。 -/
+/-- When `μ̃` has cross-sectional mean `μ̄` and standard deviation `a·σ_μ`,
+`λ*(μ̃) = a·λ*(μ)`. -/
 lemma lamStar_posterior {μ μt : J → ℝ} {a : ℝ} (hmean : mean μt = mean μ)
     (hsd : sd μt = a * sd μ) (ρ : ℝ) : lamStar μt ρ = a * lamStar μ ρ := by
   simp only [lamStar, hmean, hsd]
   ring
 
-/-- 命题 4 (ii)：`μ̃` 的截面均值为 `μ̄`、标准差为 `a·σ_μ`（命题 3 (ii)）时，
-`(μ̃, Σ)` 下无约束的切点组合是沿 `zs(μ̃)` 强度 `a·λ*` 的倾斜。 -/
+/-- Proposition 4 (ii): when `μ̃` has cross-sectional mean `μ̄` and standard deviation `a·σ_μ`
+(Proposition 3 (ii)), the unconstrained tangency portfolio under `(μ̃, Σ)` is the tilt along
+`zs(μ̃)` with strength `a·λ*`. -/
 theorem prop4_ii_posterior {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
     {μ μt : J → ℝ} {a : ℝ} (hμ : 0 < mean μ) (hmean : mean μt = mean μ)
     (hsd : sd μt = a * sd μ) (w : J → ℝ) :
@@ -202,7 +219,8 @@ theorem prop4_ii_posterior {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ
   rw [← lamStar_posterior hmean hsd]
   exact prop1_optimal hσ hρ0 hρ1 (by rw [hmean]; exact hμ) w
 
-/-- 命题 4 (ii)：这一点的权重非负时，它也是 `(μ̃, Σ)` 下的只做多切点组合。 -/
+/-- Proposition 4 (ii): when the weights of this point are nonnegative, it is also the
+long-only tangency portfolio under `(μ̃, Σ)`. -/
 theorem prop4_ii_longonly {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
     {μ μt : J → ℝ} {a : ℝ} (hμ : 0 < mean μ) (hmean : mean μt = mean μ)
     (hsd : sd μt = a * sd μ) (hnn : ∀ j, 0 ≤ 1 + a * lamStar μ ρ * zs μt j) :
@@ -210,10 +228,10 @@ theorem prop4_ii_longonly {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1
   refine ⟨⟨fun j => div_nonneg (hnn j) card_pos_real.le, sum_tilt _ (sum_zs μt)⟩, fun w _ => ?_⟩
   exact prop4_ii_posterior hσ hρ0 hρ1 hμ hmean hsd w
 
-/-- 截断开始处的倾斜强度 `λ_c = 1/max_j(−z_j)`。 -/
+/-- The tilt strength at which truncation starts, `λ_c = 1/max_j(−z_j)`. -/
 def lamC (z : J → ℝ) : ℝ := 1 / Finset.univ.sup' Finset.univ_nonempty (fun j => -z j)
 
-/-- 已标准化的方向至少有一个分量为负。 -/
+/-- A standardized direction has at least one negative component. -/
 lemma sup_neg_pos {z : J → ℝ} (hz : IsStd z) :
     0 < Finset.univ.sup' Finset.univ_nonempty (fun j => -z j) := by
   by_contra hneg
@@ -227,7 +245,8 @@ lemma sup_neg_pos {z : J → ℝ} (hz : IsStd z) :
   have h2 := hz.2
   simp [hall, mean] at h2
 
-/-- `0 ≤ λ ≤ λ_c` 时倾斜线上的权重非负（没有判官被截断）。 -/
+/-- When `0 ≤ λ ≤ λ_c` the weights on the tilt line are nonnegative (no judge is
+truncated). -/
 theorem tilt_nonneg_of_le_lamC {z : J → ℝ} (hz : IsStd z) {lam : ℝ} (h0 : 0 ≤ lam)
     (h : lam ≤ lamC z) (j : J) : 0 ≤ tilt lam z j := by
   have hM := sup_neg_pos hz
@@ -241,7 +260,7 @@ theorem tilt_nonneg_of_le_lamC {z : J → ℝ} (hz : IsStd z) {lam : ℝ} (h0 : 
   linarith
 
 omit [Nonempty J] in
-/-- `IC(z) ≠ 0` 时 `σ_μ > 0`。 -/
+/-- If `IC(z) ≠ 0`, then `σ_μ > 0`. -/
 lemma sd_pos_of_ic_ne_zero {z μ : J → ℝ} (h : ic z μ ≠ 0) : 0 < sd μ := by
   rcases (sd_nonneg μ).eq_or_lt with h0 | hpos
   · exfalso
@@ -250,9 +269,11 @@ lemma sd_pos_of_ic_ne_zero {z μ : J → ℝ} (h : ic z μ ≠ 0) : 0 < sd μ :=
     simp [ic, hz, mean]
   · exact hpos
 
-/-- **命题 4 (ii) 后半的合并陈述**（论文的写法）：取 `z = zs(μ̃)`、`a = IC(z) > 0`，`μ̃` 的截面均值为 `μ̄`、
-标准差为 `a·σ_μ`（命题 3 (ii) 的结论，这里是前提），且 `a·λ* ≤ λ_c`。则 `w(a·λ*)` 是 `(μ̃, Σ)` 下的
-只做多切点组合，并且是直线 `w(λ)` 上使真实 Sharpe 最大的那一点。 -/
+/-- **The combined statement of the second half of Proposition 4 (ii)** (as written in the
+paper): take `z = zs(μ̃)` and `a = IC(z) > 0`, let `μ̃` have cross-sectional mean `μ̄` and standard
+deviation `a·σ_μ` (the conclusion of Proposition 3 (ii), a hypothesis here), and let
+`a·λ* ≤ λ_c`. Then `w(a·λ*)` is the long-only tangency portfolio under `(μ̃, Σ)`, and it is the
+point of the line `w(λ)` that maximizes the true Sharpe. -/
 theorem prop4_ii_combined {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {μ μt : J → ℝ}
     (hμ : 0 < mean μ) (hmean : mean μt = mean μ) (ha : 0 < ic (zs μt) μ)
     (hsd : sd μt = ic (zs μt) μ * sd μ)
@@ -274,8 +295,9 @@ theorem prop4_ii_combined {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1
     div_neg_of_neg_of_pos (not_le.mp hneg) hp
   linarith
 
-/-- 附录 A.4 的说明与正文 §3.7：等相关下，沿与真实技能负相关的方向（`IC(z) < 0`）倾斜，
-直线 `w(λ)` 上每个 `λ > 0` 处的 Sharpe 都严格低于等权。 -/
+/-- The remark in Appendix A.4 and §3.7 of the main text: under equicorrelation, for a tilt
+along a direction negatively correlated with true skill (`IC(z) < 0`), the Sharpe at every
+`λ > 0` on the line `w(λ)` is strictly below that of equal weights. -/
 theorem tilt_neg_ic_lt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {z : J → ℝ}
     (hz : IsStd z) {μ : J → ℝ} (hμ : 0 < mean μ) (ha : ic z μ < 0) {lam : ℝ} (hlam : 0 < lam) :
     srOf μ (ccov σ2 ρ) (tilt lam z) < srOf μ (ccov σ2 ρ) (wEQ J) := by
@@ -284,14 +306,14 @@ theorem tilt_neg_ic_lt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : 
   have hE : 0 < 1 - ρ := by linarith
   have hsd := sd_pos_of_ic_ne_zero ha.ne
   have hc : 0 < σ2 / (Fintype.card J : ℝ) := div_pos hσ hp
-  -- 等权
+  -- equal weights
   have hEQ : srOf μ (ccov σ2 ρ) (wEQ J)
       = mean μ / Real.sqrt (σ2 / (Fintype.card J : ℝ) * (1 - ρ + (Fintype.card J : ℝ) * ρ)) := by
     rw [wEQ_eq_tilt]
     simp only [srOf]
     rw [dot_tilt, bil_ccov_tilt σ2 ρ 0 (z := fun _ : J => (0 : ℝ)) (by simp)]
     simp
-  -- 倾斜
+  -- the tilt
   have hT : srOf μ (ccov σ2 ρ) (tilt lam z)
       = (mean μ + lam * (sd μ * ic z μ))
         / Real.sqrt (σ2 / (Fintype.card J : ℝ)
@@ -330,14 +352,15 @@ theorem tilt_neg_ic_lt {σ2 ρ : ℝ} (hσ : 0 < σ2) (hρ0 : 0 ≤ ρ) (hρ1 : 
 
 end Prop4ii
 
-/-! ## 式 (A.9)：一般协方差下的一阶展开 -/
+/-! ## Eq. (A.9): first-order expansion under a general covariance -/
 
 section FirstOrder
 
 variable {J : Type*} [Fintype J] [Nonempty J]
 
 omit [Nonempty J] in
-/-- 一般协方差下 `w(λ)ᵀΣw(λ) = [1ᵀΣ1 + 2λ·1ᵀΣz + λ²·zᵀΣz]/p²`。 -/
+/-- Under a general covariance,
+`w(λ)ᵀΣw(λ) = [1ᵀΣ1 + 2λ·1ᵀΣz + λ²·zᵀΣz]/p²`. -/
 lemma bil_tilt {S : J → J → ℝ} (hS : IsSymm S) (lam : ℝ) (z : J → ℝ) :
     bil S (tilt lam z) (tilt lam z)
       = (bil S (fun _ => 1) (fun _ => 1) + 2 * lam * bil S (fun _ => 1) z
@@ -350,8 +373,9 @@ lemma bil_tilt {S : J → J → ℝ} (hS : IsSymm S) (lam : ℝ) (z : J → ℝ)
   rw [h, bil_lin_comb hS]
   ring
 
-/-- 式 (A.9)：`SR(w(λ))` 在 `λ = 0` 处的导数是
-`(1/σ_EQ)·[σ_μ·IC(z) − μ̄·1ᵀΣz/1ᵀΣ1]`，`σ_EQ² = 1ᵀΣ1/p²` 是等权组合收益的跨题方差。 -/
+/-- Eq. (A.9): the derivative of `SR(w(λ))` at `λ = 0` is
+`(1/σ_EQ)·[σ_μ·IC(z) − μ̄·1ᵀΣz/1ᵀΣ1]`, where `σ_EQ² = 1ᵀΣ1/p²` is the across-item variance of
+the return of the equal-weight portfolio. -/
 theorem sharpe_tilt_hasDerivAt {S : J → J → ℝ} (hS : IsSymm S)
     (hEQ : 0 < bil S (fun _ => 1) (fun _ => 1)) {z : J → ℝ} (hz : ∑ j, z j = 0) (μ : J → ℝ) :
     HasDerivAt (fun lam : ℝ => srOf μ S (tilt lam z))

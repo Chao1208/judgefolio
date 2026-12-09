@@ -1,15 +1,23 @@
 /-
-JudgeFolio 形式化证明 · 引理 1（Sharpe 与加权多数票错误率，附录 A.1，式 (A.1)）
-对应论文：JudgeFolio，附录 A.1。
+JudgeFolio formalization: Lemma 1 (Sharpe and the error rate of the weighted majority vote;
+Appendix A.1, Eq. (A.1))
+Paper: JudgeFolio, Appendix A.1.
 
-记号对应
-* 一道题上：`s c` 是标签 `c` 得到的加权有效票份额，`y` 是金标，`χ_i = s y`，
-  `itemRet s y = χ_i − 1/K_i` 是式 (1) 的组合逐题收益 `R_i(w)`（见 `portRet_eq_itemRet`）。
-* `errProb s y`：加权多数票在这道题上的错误概率 `ε_i`，并列时在最高票标签里均匀随机取一个。
-* 数据集上：`R i`、`ε i` 是各题的收益与错误概率，`mean ε` 是错误率 `ε`。
-* 文件末尾「引理 1 的整句」一节：`dataRet`、`dataErr` 是式 (1) 的 `R_i(w)` 与加权多数票的错误概率，
-  `lemma1_i_full`、`lemma1_ii_full`、`lemma1_ii_binary_full`、`lemma1_iii_eq_full`、`lemma1_iii_full` 是论文的整句。
-  相对论文多一条前提：每道题上有效票的权重和为正（否则式 (1) 的分母为 0）。
+Notation
+* On one item: `s c` is the weighted share of valid votes received by label `c`, `y` is the
+  gold label, `χ_i = s y`, and `itemRet s y = χ_i − 1/K_i` is the per-item return of the
+  portfolio `R_i(w)` of Eq. (1) (see `portRet_eq_itemRet`).
+* `errProb s y`: the error probability `ε_i` of the weighted majority vote on this item; ties
+  are broken uniformly at random among the labels with the highest share.
+* On a data set: `R i` and `ε i` are the return and the error probability of each item, and
+  `mean ε` is the error rate `ε`.
+* The section "The full statement of Lemma 1" at the end of the file: `dataRet` and `dataErr`
+  are the `R_i(w)` of Eq. (1) and the error probability of the weighted majority vote;
+  `lemma1_i_full`, `lemma1_ii_full`, `lemma1_ii_binary_full`, `lemma1_iii_eq_full`,
+  `lemma1_iii_full` are the full statements of the paper.
+  Hypothesis: on every item the weights of the valid votes have a positive sum (otherwise the
+  denominator of Eq. (1) is 0). The current version of the paper writes this condition in the
+  lemma; earlier versions omit it.
 
 -/
 import JudgeFolio.Basic
@@ -22,26 +30,27 @@ noncomputable section
 
 namespace JudgeFolio
 
-/-! ## 一道题：加权多数票 -/
+/-! ## One item: the weighted majority vote -/
 
 section Item
 
 variable {L : Type*} [Fintype L]
 
-/-- 份额向量：非负且和为 1。 -/
+/-- A share vector: nonnegative with sum 1. -/
 def IsShare (s : L → ℝ) : Prop := (∀ c, 0 ≤ s c) ∧ ∑ c, s c = 1
 
-/-- 得票份额最高的标签集合。 -/
+/-- The set of labels with the highest share. -/
 def topSet (s : L → ℝ) : Finset L := univ.filter fun c => ∀ c', s c' ≤ s c
 
-/-- 加权多数票的错误概率 `ε_i`：金标在最高票集合里时为 `1 − 1/|top|`（并列均匀随机），否则为 1。 -/
+/-- The error probability `ε_i` of the weighted majority vote: `1 − 1/|top|` when the gold
+label is in the top set (ties broken uniformly at random), and 1 otherwise. -/
 def errProb (s : L → ℝ) (y : L) : ℝ :=
   if y ∈ topSet s then 1 - 1 / ((topSet s).card : ℝ) else 1
 
-/-- 一道题的组合收益 `R_i = χ_i − 1/K_i`。 -/
+/-- The portfolio return on one item, `R_i = χ_i − 1/K_i`. -/
 def itemRet (s : L → ℝ) (y : L) : ℝ := s y - 1 / (Fintype.card L : ℝ)
 
-/-- `ε_i ≥ 0`。 -/
+/-- `ε_i ≥ 0`. -/
 private lemma errProb_nonneg (s : L → ℝ) (y : L) : 0 ≤ errProb s y := by
   unfold errProb
   split_ifs with hy
@@ -52,7 +61,7 @@ private lemma errProb_nonneg (s : L → ℝ) (y : L) : 0 ≤ errProb s y := by
     linarith
   · exact zero_le_one
 
-/-- `ε_i ≤ 1`。 -/
+/-- `ε_i ≤ 1`. -/
 private lemma errProb_le_one (s : L → ℝ) (y : L) : errProb s y ≤ 1 := by
   unfold errProb
   split_ifs with hy
@@ -60,11 +69,11 @@ private lemma errProb_le_one (s : L → ℝ) (y : L) : errProb s y ≤ 1 := by
     linarith
   · exact le_refl _
 
-/-- 引理 1 (i) 的下界：`𝟙[R_i < 0] ≤ ε_i`。 -/
+/-- The lower bound of Lemma 1 (i): `𝟙[R_i < 0] ≤ ε_i`. -/
 theorem lemma1_i_lower {s : L → ℝ} (hs : IsShare s) (y : L) :
     (if itemRet s y < 0 then (1 : ℝ) else 0) ≤ errProb s y := by
   split_ifs with h
-  · -- `χ_i < 1/K_i` 时金标不可能是最高票：否则各标签份额都不超过 `χ_i`，总和小于 1。
+  · -- If `χ_i < 1/K_i` the gold label cannot be a top label: else every share is ≤ `χ_i`, sum < 1.
     have hy : y ∉ topSet s := by
       intro hy
       have hy' : ∀ c', s c' ≤ s y := by simpa [topSet] using hy
@@ -81,12 +90,12 @@ theorem lemma1_i_lower {s : L → ℝ} (hs : IsShare s) (y : L) :
     rw [errProb, ite_eq_right hy]
   · exact errProb_nonneg s y
 
-/-- 引理 1 (i) 的上界：`ε_i ≤ 𝟙[R_i ≤ 1/2 − 1/K_i]`。 -/
+/-- The upper bound of Lemma 1 (i): `ε_i ≤ 𝟙[R_i ≤ 1/2 − 1/K_i]`. -/
 theorem lemma1_i_upper {s : L → ℝ} (hs : IsShare s) (y : L) :
     errProb s y ≤ if itemRet s y ≤ 1 / 2 - 1 / (Fintype.card L : ℝ) then (1 : ℝ) else 0 := by
   split_ifs with h
   · exact errProb_le_one s y
-  · -- `χ_i > 1/2` 时其余标签的份额都小于 `1/2`，最高票集合只有金标。
+  · -- If `χ_i > 1/2` every other label has share below `1/2`; the top set is the gold label alone.
     have hy : 1 / 2 < s y := by
       unfold itemRet at h
       linarith [not_le.mp h]
@@ -117,11 +126,12 @@ theorem lemma1_i_upper {s : L → ℝ} (hs : IsShare s) (y : L) :
     rw [errProb, ite_eq_left hyin, htop, Finset.card_singleton]
     norm_num
 
-/-- 二分类时 `ε_i = 𝟙[R_i < 0] + ½·𝟙[R_i = 0]`（引理 1 (iii) 证明的第一步）。 -/
+/-- In the binary case `ε_i = 𝟙[R_i < 0] + ½·𝟙[R_i = 0]` (the first step of the proof of
+Lemma 1 (iii)). -/
 theorem errProb_binary {s : L → ℝ} (hs : IsShare s) (hK : Fintype.card L = 2) (y : L) :
     errProb s y
       = (if itemRet s y < 0 then (1 : ℝ) else 0) + (if itemRet s y = 0 then 1 / 2 else 0) := by
-  -- 取出另一个标签 `y'`，`univ = {y, y'}`。
+  -- Take the other label `y'`; `univ = {y, y'}`.
   obtain ⟨y', hne, huniv⟩ : ∃ y', y' ≠ y ∧ (univ : Finset L) = {y, y'} := by
     rw [← Finset.card_univ] at hK
     obtain ⟨a, b, hab, hu⟩ := Finset.card_eq_two.mp hK
@@ -141,7 +151,7 @@ theorem errProb_binary {s : L → ℝ} (hs : IsShare s) (hK : Fintype.card L = 2
   unfold itemRet
   rw [hKr]
   rcases lt_trichotomy (s y) (1 / 2) with hlt | heq | hgt
-  · -- `χ_i < 1/2`：另一个标签份额更高，必错。
+  · -- `χ_i < 1/2`: the other label has the higher share; the vote is wrong.
     have hy : y ∉ topSet s := by
       intro hy
       have hy' : ∀ c', s c' ≤ s y := by simpa [topSet] using hy
@@ -150,7 +160,7 @@ theorem errProb_binary {s : L → ℝ} (hs : IsShare s) (hK : Fintype.card L = 2
     have h1 : s y - 1 / 2 < 0 := by linarith
     rw [errProb, ite_eq_right hy, ite_eq_left h1, ite_eq_right h1.ne]
     norm_num
-  · -- `χ_i = 1/2`：两个标签并列，错误概率 1/2。
+  · -- `χ_i = 1/2`: the two labels tie; the error probability is 1/2.
     have hy' : s y' = 1 / 2 := by linarith
     have htop : topSet s = {y, y'} := by
       ext c
@@ -166,7 +176,7 @@ theorem errProb_binary {s : L → ℝ} (hs : IsShare s) (hK : Fintype.card L = 2
     have h2 : s y - 1 / 2 = 0 := by linarith
     rw [errProb, ite_eq_left hyin, hcard, ite_eq_right h1, ite_eq_left h2]
     norm_num
-  · -- `χ_i > 1/2`：金标是唯一最高票，必对。
+  · -- `χ_i > 1/2`: the gold label is the unique top label; the vote is right.
     have htop : topSet s = {y} := by
       ext c
       simp only [topSet, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
@@ -190,25 +200,29 @@ theorem errProb_binary {s : L → ℝ} (hs : IsShare s) (hK : Fintype.card L = 2
 
 end Item
 
-/-! ## 份额与式 (1) 的对应 -/
+/-! ## Shares and Eq. (1) -/
 
 section Votes
 
 variable {L : Type*} [Fintype L] {J : Type*} [Fintype J]
 
-/-- 标签 `c` 的加权有效票份额：`Σ_j w_j M_j 𝟙[V_j = c] / Σ_j w_j M_j`。 -/
+/-- The weighted share of valid votes of label `c`:
+`Σ_j w_j M_j 𝟙[V_j = c] / Σ_j w_j M_j`. -/
 def share (w M : J → ℝ) (V : J → L) (c : L) : ℝ :=
   (∑ j, w j * M j * (if V j = c then (1 : ℝ) else 0)) / ∑ j, w j * M j
 
-/-- 式 (1)：判官 `j` 在这道题上的超额收益 `r_ij = M_ij (𝟙[V_ij = y_i] − 1/K_i)`。 -/
+/-- Eq. (1): the excess return of judge `j` on this item,
+`r_ij = M_ij (𝟙[V_ij = y_i] − 1/K_i)`. -/
 def judgeRet (M : J → ℝ) (V : J → L) (y : L) (j : J) : ℝ :=
   M j * ((if V j = y then (1 : ℝ) else 0) - 1 / (Fintype.card L : ℝ))
 
-/-- 式 (1)：组合的逐题收益 `R_i(w) = Σ_j w_j r_ij / Σ_j w_j M_ij`。 -/
+/-- Eq. (1): the per-item return of the portfolio,
+`R_i(w) = Σ_j w_j r_ij / Σ_j w_j M_ij`. -/
 def portRet (w M : J → ℝ) (V : J → L) (y : L) : ℝ :=
   (∑ j, w j * judgeRet M V y j) / ∑ j, w j * M j
 
-/-- 份额非负且和为 1（有效票的权重和为正时）。 -/
+/-- The shares are nonnegative and sum to 1 (when the weights of the valid votes have a
+positive sum). -/
 theorem share_isShare {w M : J → ℝ} (V : J → L) (hw : ∀ j, 0 ≤ w j) (hM : ∀ j, 0 ≤ M j)
     (hpos : 0 < ∑ j, w j * M j) : IsShare (share w M V) := by
   constructor
@@ -228,7 +242,7 @@ theorem share_isShare {w M : J → ℝ} (V : J → L) (hw : ∀ j, 0 ≤ w j) (h
     simp only [h1]
     exact div_self hpos.ne'
 
-/-- 式 (1) 的 `R_i(w)` 等于金标得票份额减去 `1/K_i`。 -/
+/-- The `R_i(w)` of Eq. (1) equals the share of the gold label minus `1/K_i`. -/
 theorem portRet_eq_itemRet {w M : J → ℝ} (V : J → L) (y : L) (hpos : 0 < ∑ j, w j * M j) :
     portRet w M V y = itemRet (share w M V) y := by
   unfold portRet itemRet share judgeRet
@@ -243,22 +257,23 @@ theorem portRet_eq_itemRet {w M : J → ℝ} (V : J → L) (y : L) (hpos : 0 < �
 
 end Votes
 
-/-! ## 数据集：引理 1 (ii)、(iii) -/
+/-! ## Data set: Lemma 1 (ii) and (iii) -/
 
 section Dataset
 
 variable {I : Type*} [Fintype I] [Nonempty I]
 
-/-- 满足 `P` 的题所占比例。 -/
+/-- The fraction of items that satisfy `P`. -/
 def frac (P : I → Prop) : ℝ := mean fun i => if P i then (1 : ℝ) else 0
 
 omit [Nonempty I] in
-/-- 平均的单调性：逐点不超过，则平均不超过。 -/
+/-- Monotonicity of the mean: a pointwise bound gives a bound on the means. -/
 private lemma mean_le_mean {x y : I → ℝ} (h : ∀ i, x i ≤ y i) : mean x ≤ mean y := by
   unfold mean
   exact div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ => h i) (Nat.cast_nonneg _)
 
-/-- 式 (A.1)：单侧 Chebyshev（Cantelli）不等式，对经验分布精确成立。 -/
+/-- Eq. (A.1): the one-sided Chebyshev (Cantelli) inequality, which holds exactly for the
+empirical distribution. -/
 theorem cantelli_empirical (x : I → ℝ) {h : ℝ} (hh : h < mean x) :
     frac (fun i => x i ≤ h) ≤ var x / (var x + (mean x - h) ^ 2) := by
   have hv : 0 ≤ var x := var_nonneg x
@@ -268,7 +283,7 @@ theorem cantelli_empirical (x : I → ℝ) {h : ℝ} (hh : h < mean x) :
   have htpos : 0 < t := by rw [← ht]; linarith
   have hD : 0 < t ^ 2 + v := by positivity
   have hD' : v + t ^ 2 ≠ 0 := by rw [add_comm]; exact hD.ne'
-  -- 逐点：`𝟙[x_i ≤ h] ≤ ((x̄ − x_i)·t + v)² / (t² + v)²`，右端按 `x_i − x̄` 的幂展开写出。
+  -- Pointwise: `𝟙[x_i ≤ h] ≤ ((x̄ − x_i)·t + v)² / (t² + v)²`, expanded in powers of `x_i − x̄`.
   have hmean : mean (fun i => ((t ^ 2 * (x i - mean x) ^ 2 - (2 * t * v) * (x i - mean x))
       + v ^ 2) * (1 / (t ^ 2 + v) ^ 2)) = v / (v + t ^ 2) := by
     rw [mean_mul_const, mean_add, mean_sub, mean_const_mul, mean_const_mul, mean_const,
@@ -288,8 +303,8 @@ theorem cantelli_empirical (x : I → ℝ) {h : ℝ} (hh : h < mean x) :
     exact pow_le_pow_left₀ hD.le h2 2
   · positivity
 
-/-- 引理 1 (ii)：`c i = 1/2 − 1/K_i`，`h` 是它们的任一上界（取 `max_i` 即论文的 `h`）。
-若 `μ_R > h`，则 `ε ≤ σ_R² / [σ_R² + (μ_R − h)²]`。 -/
+/-- Lemma 1 (ii): `c i = 1/2 − 1/K_i`, and `h` is any upper bound of them (taking `max_i`
+gives the `h` of the paper). If `μ_R > h`, then `ε ≤ σ_R² / [σ_R² + (μ_R − h)²]`. -/
 theorem lemma1_ii (R ε c : I → ℝ) (hub : ∀ i, ε i ≤ if R i ≤ c i then (1 : ℝ) else 0)
     {h : ℝ} (hc : ∀ i, c i ≤ h) (hh : h < mean R) :
     mean ε ≤ sd R ^ 2 / (sd R ^ 2 + (mean R - h) ^ 2) := by
@@ -305,15 +320,16 @@ theorem lemma1_ii (R ε c : I → ℝ) (hub : ∀ i, ε i ≤ if R i ≤ c i the
     · exact zero_le_one
     · exact le_refl _
 
-/-- 引理 1 (ii) 的二分类情形：`μ_R > 0` 时 `ε ≤ 1/(1 + SR²)`。
-`σ_R = 0` 时 Lean 的 `sharpe` 按 `x / 0 = 0` 取 0，右端是 1，本条是平凡的；
-这时论文要的 `ε = 0` 由一般情形 `lemma1_ii` 给出（右端为 0）。 -/
+/-- The binary case of Lemma 1 (ii): if `μ_R > 0`, then `ε ≤ 1/(1 + SR²)`.
+When `σ_R = 0`, the `sharpe` of Lean is 0 by `x / 0 = 0`, the right side is 1, and this
+statement is trivial; the `ε = 0` that the paper needs in that case is given by the general
+case `lemma1_ii` (whose right side is 0). -/
 theorem lemma1_ii_binary (R ε : I → ℝ) (hub : ∀ i, ε i ≤ if R i ≤ 0 then (1 : ℝ) else 0)
     (hpos : 0 < mean R) : mean ε ≤ 1 / (1 + sharpe R ^ 2) := by
   have h := lemma1_ii R ε (fun _ => 0) hub (h := 0) (fun _ => le_refl _) hpos
   rw [sub_zero] at h
   rcases (sd_nonneg R).eq_or_lt with h0 | h0
-  · -- `σ_R = 0`：左端不超过 0，右端为正。
+  · -- `σ_R = 0`: the left side is at most 0 and the right side is positive.
     rw [← h0] at h
     have h1 : (0 : ℝ) ^ 2 / (0 ^ 2 + mean R ^ 2) = 0 := by norm_num
     rw [h1] at h
@@ -326,12 +342,12 @@ theorem lemma1_ii_binary (R ε : I → ℝ) (hub : ∀ i, ε i ≤ if R i ≤ 0 
     rw [← e]
     exact h
 
-/-- `G(x) = Pr(Z < x) + ½·Pr(Z = x)`。 -/
+/-- `G(x) = Pr(Z < x) + ½·Pr(Z = x)`. -/
 def Gfun (Z : I → ℝ) (x : ℝ) : ℝ :=
   frac (fun i => Z i < x) + 1 / 2 * frac (fun i => Z i = x)
 
 omit [Nonempty I] in
-/-- `G` 单调不减。 -/
+/-- `G` is nondecreasing. -/
 theorem Gfun_mono (Z : I → ℝ) : Monotone (Gfun Z) := by
   intro x1 x2 hx
   rcases hx.eq_or_lt with heq | hlt
@@ -343,7 +359,8 @@ theorem Gfun_mono (Z : I → ℝ) : Monotone (Gfun Z) := by
     split_ifs <;> linarith
 
 omit [Nonempty I] in
-/-- 引理 1 (iii) 的等式：二分类时 `ε = Pr(Z < −SR) + ½·Pr(Z = −SR)`，`Z = zs(R)` 是标准化收益。 -/
+/-- The equality of Lemma 1 (iii): in the binary case
+`ε = Pr(Z < −SR) + ½·Pr(Z = −SR)`, where `Z = zs(R)` is the standardized return. -/
 theorem lemma1_iii_eq (R ε : I → ℝ)
     (hε : ∀ i, ε i = (if R i < 0 then (1 : ℝ) else 0) + (if R i = 0 then 1 / 2 else 0))
     (hsd : 0 < sd R) : mean ε = Gfun (zs R) (-sharpe R) := by
@@ -364,7 +381,8 @@ theorem lemma1_iii_eq (R ε : I → ℝ)
   split_ifs <;> norm_num
 
 omit [Nonempty I] in
-/-- 「小于 x」的比例等于各个小于 x 的取值的比例之和（`T` 是包含全部取值的有限集）。 -/
+/-- The fraction "less than x" equals the sum of the fractions of the values that are less
+than x (`T` is a finite set containing all the values). -/
 private lemma frac_lt_eq_sum (Z : I → ℝ) (T : Finset ℝ) (hT : ∀ i, Z i ∈ T) (x : ℝ) :
     frac (fun i => Z i < x) = ∑ v ∈ T.filter (fun v => v < x), frac (fun i => Z i = v) := by
   unfold frac mean
@@ -383,7 +401,8 @@ private lemma frac_lt_eq_sum (Z : I → ℝ) (T : Finset ℝ) (hT : ∀ i, Z i �
     exact hx (h ▸ (Finset.mem_filter.mp hv).2)
 
 omit [Nonempty I] in
-/-- 两个序列各取值的比例处处相同（经验分布相同），则「小于 x」的比例也相同。 -/
+/-- If two sequences have the same fraction at every value (the same empirical
+distribution), then they have the same fraction "less than x". -/
 theorem frac_lt_eq_of_pmf_eq {I' : Type*} [Fintype I'] (Z : I → ℝ) (Z' : I' → ℝ)
     (hpmf : ∀ v, frac (fun i => Z i = v) = frac (fun i => Z' i = v)) (x : ℝ) :
     frac (fun i => Z i < x) = frac (fun i => Z' i < x) := by
@@ -396,7 +415,9 @@ theorem frac_lt_eq_of_pmf_eq {I' : Type*} [Fintype I'] (Z : I → ℝ) (Z' : I' 
   exact Finset.sum_congr rfl fun v _ => hpmf v
 
 omit [Nonempty I] in
-/-- 引理 1 (iii)：二分类时，两组权重的标准化收益 `Z` 跨题分布相同，则 Sharpe 高的一组错误率不更高。 -/
+/-- Lemma 1 (iii): in the binary case, if the standardized returns `Z` of two weight vectors
+have the same distribution across items, then the one with the higher Sharpe has an error rate
+no larger. -/
 theorem lemma1_iii {I' : Type*} [Fintype I'] (R ε : I → ℝ) (R' ε' : I' → ℝ)
     (hε : ∀ i, ε i = (if R i < 0 then (1 : ℝ) else 0) + (if R i = 0 then 1 / 2 else 0))
     (hε' : ∀ i, ε' i = (if R' i < 0 then (1 : ℝ) else 0) + (if R' i = 0 then 1 / 2 else 0))
@@ -404,7 +425,7 @@ theorem lemma1_iii {I' : Type*} [Fintype I'] (R ε : I → ℝ) (R' ε' : I' →
     (hdist : ∀ v, frac (fun i => zs R i = v) = frac (fun i => zs R' i = v))
     (hSR : sharpe R ≤ sharpe R') : mean ε' ≤ mean ε := by
   rw [lemma1_iii_eq R ε hε hsd, lemma1_iii_eq R' ε' hε' hsd']
-  -- 分布相同，所以 `G` 相同；再用 `G` 的单调性。
+  -- The distributions agree, so `G` is the same; then use the monotonicity of `G`.
   have hG : Gfun (zs R) (-sharpe R) = Gfun (zs R') (-sharpe R) := by
     unfold Gfun
     rw [frac_lt_eq_of_pmf_eq (zs R) (zs R') hdist, hdist]
@@ -413,28 +434,32 @@ theorem lemma1_iii {I' : Type*} [Fintype I'] (R ε : I → ℝ) (R' ε' : I' →
 
 end Dataset
 
-/-! ## 引理 1 的整句：把「一道题」「份额」「数据集」三层接起来
+/-! ## The full statement of Lemma 1: joining the layers "one item", "shares", "data set"
 
-前面各条里 (ii)、(iii) 对任意序列 `R`、`ε` 陈述，(i) 的结论以假设的形式传入。这里对式 (1) 的
-`R_i(w)`（`dataRet`）与加权多数票的错误概率（`dataErr`）写出论文的整句；各题的标签集 `L i` 可以不同。
-除论文的条件外只要求每道题上有效票的权重和为正（否则式 (1) 的分母为 0），权重与有效指示只要求非负。 -/
+In the statements above, (ii) and (iii) are stated for arbitrary sequences `R` and `ε`, and the
+conclusion of (i) is passed in as a hypothesis. Here the full statements of the paper are written
+for the `R_i(w)` of Eq. (1) (`dataRet`) and the error probability of the weighted majority vote
+(`dataErr`); the label set `L i` may differ from item to item.
+Besides the conditions of the paper, the only requirement is that on every item the weights of
+the valid votes have a positive sum (otherwise the denominator of Eq. (1) is 0); the weights and
+the validity indicators are only required to be nonnegative. -/
 
 section Full
 
 variable {I : Type*} [Fintype I] [Nonempty I] {J : Type*} [Fintype J]
 variable (L : I → Type*) [∀ i, Fintype (L i)]
 
-/-- 论文式 (1) 的 `R_i(w)`（含无效票）。 -/
+/-- The `R_i(w)` of Eq. (1) of the paper (with invalid votes). -/
 def dataRet (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i) : I → ℝ :=
   fun i => portRet w (M i) (V i) (y i)
 
-/-- 加权多数票在题 `i` 上的错误概率。 -/
+/-- The error probability of the weighted majority vote on item `i`. -/
 def dataErr (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i) : I → ℝ :=
   fun i => errProb (share w (M i) (V i)) (y i)
 
 omit [Fintype I] [Nonempty I] in
-/-- **引理 1 (i) 整句**：对式 (1) 的 `R_i(w)` 与加权多数票的错误概率 `ε_i(w)`，
-`𝟙[R_i < 0] ≤ ε_i ≤ 𝟙[R_i ≤ 1/2 − 1/K_i]`。 -/
+/-- **Lemma 1 (i), full statement**: for the `R_i(w)` of Eq. (1) and the error probability
+`ε_i(w)` of the weighted majority vote, `𝟙[R_i < 0] ≤ ε_i ≤ 𝟙[R_i ≤ 1/2 − 1/K_i]`. -/
 theorem lemma1_i_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i)
     (hw : ∀ j, 0 ≤ w j) (hM : ∀ i j, 0 ≤ M i j) (hpos : ∀ i, 0 < ∑ j, w j * M i j) (i : I) :
     (if dataRet L w M V y i < 0 then (1 : ℝ) else 0) ≤ dataErr L w M V y i
@@ -445,8 +470,8 @@ theorem lemma1_i_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L 
   exact ⟨lemma1_i_lower (share_isShare (V i) hw (hM i) (hpos i)) (y i),
     lemma1_i_upper (share_isShare (V i) hw (hM i) (hpos i)) (y i)⟩
 
-/-- **引理 1 (ii) 整句**（一般情形）：`h ≥ max_i (1/2 − 1/K_i)`、`μ_R > h` 时
-`ε(w) ≤ σ_R²/(σ_R² + (μ_R − h)²)`。 -/
+/-- **Lemma 1 (ii), full statement** (general case): if `h ≥ max_i (1/2 − 1/K_i)` and
+`μ_R > h`, then `ε(w) ≤ σ_R²/(σ_R² + (μ_R − h)²)`. -/
 theorem lemma1_ii_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i)
     (hw : ∀ j, 0 ≤ w j) (hM : ∀ i j, 0 ≤ M i j) (hpos : ∀ i, 0 < ∑ j, w j * M i j)
     {h : ℝ} (hc : ∀ i, 1 / 2 - 1 / (Fintype.card (L i) : ℝ) ≤ h)
@@ -456,7 +481,8 @@ theorem lemma1_ii_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L
   lemma1_ii (dataRet L w M V y) (dataErr L w M V y) (fun i => 1 / 2 - 1 / (Fintype.card (L i) : ℝ))
     (fun i => (lemma1_i_full L w M V y hw hM hpos i).2) hc hh
 
-/-- **引理 1 (ii) 整句**（二分类）：`μ_R > 0` 时 `ε(w) ≤ 1/(1 + SR(w)²)`。 -/
+/-- **Lemma 1 (ii), full statement** (binary case): if `μ_R > 0`, then
+`ε(w) ≤ 1/(1 + SR(w)²)`. -/
 theorem lemma1_ii_binary_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i)
     (hw : ∀ j, 0 ≤ w j) (hM : ∀ i j, 0 ≤ M i j) (hpos : ∀ i, 0 < ∑ j, w j * M i j)
     (hK : ∀ i, Fintype.card (L i) = 2) (hmu : 0 < mean (dataRet L w M V y)) :
@@ -467,7 +493,8 @@ theorem lemma1_ii_binary_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, 
   rwa [e] at h
 
 omit [Nonempty I] in
-/-- **引理 1 (iii) 的等式整句**（二分类）：`ε(w) = G_w(−SR(w))`。 -/
+/-- **The equality of Lemma 1 (iii), full statement** (binary case):
+`ε(w) = G_w(−SR(w))`. -/
 theorem lemma1_iii_eq_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i)
     (hw : ∀ j, 0 ≤ w j) (hM : ∀ i j, 0 ≤ M i j) (hpos : ∀ i, 0 < ∑ j, w j * M i j)
     (hK : ∀ i, Fintype.card (L i) = 2) (hsd : 0 < sd (dataRet L w M V y)) :
@@ -478,7 +505,9 @@ theorem lemma1_iii_eq_full (w : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J �
   exact errProb_binary (share_isShare (V i) hw (hM i) (hpos i)) (hK i) (y i)
 
 omit [Nonempty I] in
-/-- **引理 1 (iii) 的比较整句**：同一数据集上的两组权重，标准化收益的分布相同时，Sharpe 高的错误率不高。 -/
+/-- **The comparison of Lemma 1 (iii), full statement**: for two weight vectors on the same
+data set whose standardized returns have the same distribution, the one with the higher Sharpe
+has an error rate no larger. -/
 theorem lemma1_iii_full (w w' : J → ℝ) (M : I → J → ℝ) (V : ∀ i, J → L i) (y : ∀ i, L i)
     (hw : ∀ j, 0 ≤ w j) (hw' : ∀ j, 0 ≤ w' j) (hM : ∀ i j, 0 ≤ M i j)
     (hpos : ∀ i, 0 < ∑ j, w j * M i j) (hpos' : ∀ i, 0 < ∑ j, w' j * M i j)

@@ -1,87 +1,144 @@
 /-
-JudgeFolio 形式化证明 · 总入口（论文陈述 ↔ Lean 定理对照表）
-对应论文：JudgeFolio 的 §3 与附录 A、B.1。
-工具链：Lean 4（`lean-toolchain`）+ Mathlib 提交 d90ff83d480759c4319cefcc1a1507caf3880f1d（`lakefile.toml`、`lake-manifest.json`）。
-检查方法（`sh check.sh` 一次跑完）：`lake build`，全部模块不含 `sorry`；`lake env lean AxiomCheck.lean`
-对全部常量收集公理，只出现 `propext`、`Classical.choice`、`Quot.sound`；`lake env leanchecker JudgeFolio.<模块>`
-逐模块做内核重放。`lakefile.toml` 里关掉了 `autoImplicit`，拼错的名字不会悄悄变成全称变量。
+JudgeFolio formalization: root file (table mapping statements in the paper to Lean theorems)
+Paper: JudgeFolio, §3 and Appendices A and B.1.
+Toolchain: Lean 4 (`lean-toolchain`) + Mathlib commit d90ff83d480759c4319cefcc1a1507caf3880f1d
+(`lakefile.toml`, `lake-manifest.json`).
+How to check (`sh check.sh` runs everything at once): `lake build`, with no `sorry` in any module;
+`lake env lean AxiomCheck.lean` collects the axioms of every constant, and only `propext`,
+`Classical.choice`, `Quot.sound` appear; `lake env leanchecker JudgeFolio.<module>` replays each
+module in the kernel. `autoImplicit` is turned off in `lakefile.toml`, so a misspelled name does
+not silently become a universally quantified variable.
 
-对照表（左：论文；右：文件与定理名）
+Table (left: paper; right: file and theorem names)
 
-* §3.1 组合 Sharpe 写成 `wᵀμ/√(wᵀΣw)` —— `Basic.lean`：`sharpe_port`。
-  式 (1)（带无效票与分母）在全有效、`w ∈ Δ` 时就是这里的 `port`：`InfoBoundary.lean` 的 `portRet_eq_port`。
-* 引理 1（Sharpe 与加权多数票错误率，A.1）—— `Lemma1.lean`
-  论文的整句（对式 (1) 的 `R_i(w)` 与加权多数票的错误概率陈述）：
-  (i) `lemma1_i_full`；(ii) `lemma1_ii_full`、`lemma1_ii_binary_full`；(iii) `lemma1_iii_eq_full`、`lemma1_iii_full`。
-  组成它们的各层：`lemma1_i_lower`、`lemma1_i_upper`、`share_isShare`、`portRet_eq_itemRet`、
-  `cantelli_empirical`（式 (A.1)）、`lemma1_ii`、`lemma1_ii_binary`、`errProb_binary`、`lemma1_iii_eq`、`lemma1_iii`。
-* 命题 1（等相关下切点组合 = 等权 + 线性倾斜，A.2）—— `Prop1.lean`
-  `prop1_mulV`、`prop1_scaled`（`Σw* = c·μ`，`c > 0`）、`prop1_optimal`（Sharpe 最大）；
-  字面形式 `w* = Σ⁻¹μ / (1ᵀΣ⁻¹μ)`：`prop1_nrm_eq`（在 `Prop2.lean`）、`prop1_sum_pos`、`mulV_ccov_injective`；
-  式 (A.2)：`prop1_quad`（第一行的 `μᵀΣ⁻¹μ`）、`srSq_tangency`、`srSq_wEQ`；增益 `prop1_gain`、`prop1_gain_le`。
-* 命题 2（权重非负 = 在零处截断，A.2）—— `Prop2.lean`
-  `prop2`（合并陈述）；单因子协方差 `prop2_sf`、`prop2_sf_unique`；等相关 `prop2_cc`、`prop2_cc_unique`；
-  截点 `cutoff_exists`、`cutoff_unique`、`cutoffCC_exists`、`cutoffCC_unique`；截断倾斜形式 `prop2_tilt`。
-  公共工具在 `Tangency.lean`：`srOf_le_of_kkt`（KKT 充分性）、`isTangency_nrm_of_kkt`、`tangency_unique`、
-  `exists_isTangency`（`Σ` 正定时只做多切点组合存在）。
-* 推论 1（重复判官不重复计数，A.5）—— `Cor1.lean`
-  `cor1`、`cor1_port`、`cor1_sharpe`、`cor1_symmetric`、`cor1_symmetric_unique`。
-* 命题 3（后验均值，A.3，式 (8)、(A.3)、(A.5)；式 (7) 以定义的形式进入 `μ̃`）—— `Prop3.lean`、`Cor2.lean`
-  (i) `NormalModel.condExp_mu`（`E[μ ∣ μ̂, ĝ] = μ̃`）、`NormalModel.mmse`、`NormalModel.mutilde_eq_weighted`；
-  (ii) 逐判官：`NormalModel.integral_mutilde`、`NormalModel.cov_mutilde_mu`、`NormalModel.sd_mutilde`；
-       跨判官的截面矩（各判官的 `v_j` 可以不同）：`MultiNormalModel.pooled_moments`（在 `Prop4Post.lean`）；
-  (iii) `NormalModel.corr_muhat_zstar`、`NormalModel.corr_ghat_zstar`、`NormalModel.prec_corr_mutilde`、
-        `NormalModel.corr_linComb_le`、`prior_weight_eq`、`prior_weight_strictAnti`；
-  式 (A.5)：`NormalModel.corr_zS_add_smul_ghat`；假设 (A1) 可实现：`exists_normalModel`。
-* 推论 2（合成方向与 `γ(k)`，A.3）—— `Cor2.lean`、`Prop3.lean`
-  (i) `cor2_i`（随机变量形式 `NormalModel.mutilde_eq_direction`；式 (A.4) 的内容由它覆盖）；
-  (ii) `cor2_ii`（`icComb_le`、`icComb_eq_iff`）；式 (A.6) 的比例式 `NormalModel.condExp_zstar`
-       （`E[z* ∣ μ̂, ĝ] ∝ z_S + γ*·ĝ`）与 `gammaStar_eq_gammaK`（`γ* = γ(k)`）；
-  (iii) `gammaK_abs_strictAnti`、`gammaK_elasticity`、`elasticity_mem`；比例关系
-        `gammaK_abs_mul_sqrt_tendsto`（小 `k`：`|γ|·√k` 有非零极限）、`gammaK_abs_mul_tendsto`（大 `k`：`|γ|·k`）；
-        弹性的极限 `psi_tendsto_zero`、`psi_tendsto_one`。
-* 命题 4（后验均值下的切点组合，A.4，式 (A.7)、(A.8)）—— `Prop4.lean`、`Prop4Post.lean`
-  (i) `prop4_i`（条件期望对 `μ` 线性）；`MultiNormalModel.condExp_mu_all`
-      （各判官的变量相互独立时 `E[μ_j ∣ 全部判官的 μ̂, ĝ] = μ̃_j`）、`MultiNormalModel.posterior_sharpe`；
-      最大性：`MultiNormalModel.posterior_sharpe_max_rule`（`w*` 是数据的可测函数时，任意固定 `w ∈ Δ` 的
-      后验期望 Sharpe 不超过规则 `w*` 的后验期望 Sharpe），由 `MultiNormalModel.posterior_sharpe_max` 与
-      `MultiNormalModel.posterior_sharpe_rule` 得到；模型可实现：`exists_multiNormalModel`；
-  (ii) `srSq_tilt`（式 (A.7)）、`prop4_ii_opt`、`prop4_ii_gain`（式 (A.8)）、`prop4_ii_gain_frac`；
-       后半的合并陈述 `prop4_ii_combined`（由 `prop4_ii_posterior`、`prop4_ii_longonly`、`tilt_nonneg_of_le_lamC` 拼成）。
-  命题后的说明（一般协方差，式 (A.9)）：`sharpe_tilt_hasDerivAt`（`λ = 0` 处的导数，即一阶系数）。
-  正文 §3.7 末句（IC 为负的方向劣于等权）：`tilt_neg_ic_lt`。
-* 不揭开题时的信息边界（A.5，式 (A.10)）—— `InfoBoundary.lean`
-  `sr_model1`、`sr_model2`、`sr_eq_both`（式 (A.10) 三行）、`sr_diff`、`info_boundary`、
-  `no_vote_only_rule_beats_both`；存在形式 `info_boundary_exists`。
-* 式 (B.1)（JudgeFolio-1 的截断倾斜与截点方程的对应）—— `B1.lean`
-  `b1_cutoff`、`b1_necessary`、`eq13_isTangency`、`eq13_unique`（`b1_eq` 只是 `s_λ` 定义的改写）。
+* §3.1, the portfolio Sharpe written as `wᵀμ/√(wᵀΣw)` -- `Basic.lean`: `sharpe_port`.
+  When all votes are valid and `w ∈ Δ`, Eq. (1) (with invalid votes and the denominator) is the
+  `port` used here: `portRet_eq_port` in `InfoBoundary.lean`.
+* Lemma 1 (Sharpe and the error rate of the weighted majority vote, A.1) -- `Lemma1.lean`
+  The full statement of the paper (stated for `R_i(w)` of Eq. (1) and the error probability of
+  the weighted majority vote):
+  (i) `lemma1_i_full`; (ii) `lemma1_ii_full`, `lemma1_ii_binary_full`;
+  (iii) `lemma1_iii_eq_full`, `lemma1_iii_full`.
+  The layers they are built from: `lemma1_i_lower`, `lemma1_i_upper`, `share_isShare`,
+  `portRet_eq_itemRet`, `cantelli_empirical` (Eq. (A.1)), `lemma1_ii`, `lemma1_ii_binary`,
+  `errProb_binary`, `lemma1_iii_eq`, `lemma1_iii`.
+* Proposition 1 (under equicorrelation, tangency portfolio = equal weights + linear tilt, A.2)
+  -- `Prop1.lean`
+  `prop1_mulV`, `prop1_scaled` (`Σw* = c·μ`, `c > 0`), `prop1_optimal` (maximal Sharpe);
+  the literal form `w* = Σ⁻¹μ / (1ᵀΣ⁻¹μ)`: `prop1_nrm_eq` (in `Prop2.lean`), `prop1_sum_pos`,
+  `mulV_ccov_injective`;
+  Eq. (A.2): `prop1_quad` (the `μᵀΣ⁻¹μ` in the first line), `srSq_tangency`, `srSq_wEQ`;
+  the gain: `prop1_gain`, `prop1_gain_le`.
+* Proposition 2 (nonnegative weights = truncation at zero, A.2) -- `Prop2.lean`
+  `prop2` (combined statement); single-factor covariance: `prop2_sf`, `prop2_sf_unique`;
+  equicorrelation: `prop2_cc`, `prop2_cc_unique`;
+  the cutoff: `cutoff_exists`, `cutoff_unique`, `cutoffCC_exists`, `cutoffCC_unique`;
+  the truncated-tilt form: `prop2_tilt`.
+  Shared tools are in `Tangency.lean`: `srOf_le_of_kkt` (sufficiency of the KKT conditions),
+  `isTangency_nrm_of_kkt`, `tangency_unique`, `exists_isTangency` (the long-only tangency
+  portfolio exists when `Σ` is positive definite).
+* Corollary 1 (duplicated judges are not counted twice, A.5) -- `Cor1.lean`
+  `cor1`, `cor1_port`, `cor1_sharpe`, `cor1_symmetric`, `cor1_symmetric_unique`.
+* Proposition 3 (posterior mean, A.3, Eqs. (8), (A.3), (A.5); Eq. (7) enters `μ̃` as a
+  definition) -- `Prop3.lean`, `Cor2.lean`
+  (i) `NormalModel.condExp_mu` (`E[μ ∣ μ̂, ĝ] = μ̃`), `NormalModel.mmse`,
+      `NormalModel.mutilde_eq_weighted`;
+  (ii) per judge: `NormalModel.integral_mutilde`, `NormalModel.cov_mutilde_mu`,
+       `NormalModel.sd_mutilde`;
+       cross-sectional moments across judges (the `v_j` may differ from judge to judge):
+       `MultiNormalModel.pooled_moments` (in `Prop4Post.lean`);
+  (iii) `NormalModel.corr_muhat_zstar`, `NormalModel.corr_ghat_zstar`,
+        `NormalModel.prec_corr_mutilde`, `NormalModel.corr_linComb_le`, `prior_weight_eq`,
+        `prior_weight_strictAnti`;
+  Eq. (A.5): `NormalModel.corr_zS_add_smul_ghat`; assumption (A1) is realizable:
+  `exists_normalModel`.
+* Corollary 2 (the combined direction and `γ(k)`, A.3) -- `Cor2.lean`, `Prop3.lean`
+  (i) `cor2_i` (random-variable form: `NormalModel.mutilde_eq_direction`; it covers the content
+      of Eq. (A.4));
+  (ii) `cor2_ii` (`icComb_le`, `icComb_eq_iff`); the proportionality in Eq. (A.6):
+       `NormalModel.condExp_zstar` (`E[z* ∣ μ̂, ĝ] ∝ z_S + γ*·ĝ`) and `gammaStar_eq_gammaK`
+       (`γ* = γ(k)`);
+  (iii) `gammaK_abs_strictAnti`, `gammaK_elasticity`, `elasticity_mem`; the proportionality
+        relations `gammaK_abs_mul_sqrt_tendsto` (small `k`: `|γ|·√k` has a nonzero limit) and
+        `gammaK_abs_mul_tendsto` (large `k`: `|γ|·k`);
+        the limits of the elasticity: `psi_tendsto_zero`, `psi_tendsto_one`.
+* Proposition 4 (tangency portfolio under the posterior mean, A.4, Eqs. (A.7), (A.8))
+  -- `Prop4.lean`, `Prop4Post.lean`
+  (i) `prop4_i` (the conditional expectation is linear in `μ`);
+      `MultiNormalModel.condExp_mu_all` (when the variables of the judges are mutually
+      independent, `E[μ_j ∣ μ̂, ĝ of all judges] = μ̃_j`), `MultiNormalModel.posterior_sharpe`;
+      maximality: `MultiNormalModel.posterior_sharpe_max_rule` (when `w*` is a measurable
+      function of the data, the posterior expected Sharpe of any fixed `w ∈ Δ` is at most the
+      posterior expected Sharpe of the rule `w*`), obtained from
+      `MultiNormalModel.posterior_sharpe_max` and `MultiNormalModel.posterior_sharpe_rule`;
+      the model is realizable: `exists_multiNormalModel`;
+  (ii) `srSq_tilt` (Eq. (A.7)), `prop4_ii_opt`, `prop4_ii_gain` (Eq. (A.8)),
+       `prop4_ii_gain_frac`;
+       the combined statement of the second half: `prop4_ii_combined` (assembled from
+       `prop4_ii_posterior`, `prop4_ii_longonly`, `tilt_nonneg_of_le_lamC`).
+  The remark after the proposition (general covariance, Eq. (A.9)): `sharpe_tilt_hasDerivAt`
+  (the derivative at `λ = 0`, i.e. the first-order coefficient).
+  The last sentence of §3.7 in the main text (a direction with negative IC is worse than equal
+  weights): `tilt_neg_ic_lt`.
+* Information boundary with no labeled items (A.5, Eq. (A.10)) -- `InfoBoundary.lean`
+  `sr_model1`, `sr_model2`, `sr_eq_both` (the three lines of Eq. (A.10)), `sr_diff`,
+  `info_boundary`, `no_vote_only_rule_beats_both`; existential form: `info_boundary_exists`.
+* Eq. (B.1) (correspondence between the truncated tilt of JudgeFolio-1 and the cutoff equation)
+  -- `B1.lean`
+  `b1_cutoff`, `b1_necessary`, `eq13_isTangency`, `eq13_unique` (`b1_eq` only rewrites the
+  definition of `s_λ`).
 
-与论文陈述的差别（详见各文件头）
-* 截面量一律取有限指标集上的总体矩（除以 `p`，不是 `p − 1`）。Lean 里 `x / 0 = 0`：标准差为 0 时
-  `sharpe`、`corr` 取 0（论文里无定义或为 `+∞`）；各定理的前提排除了这些情形，例外是 `lemma1_ii_binary`，
-  它在 `σ_R = 0` 时成为平凡的 `ε ≤ 1`（这时 `lemma1_ii` 给出 `ε ≤ 0`）。
-* 引理 1 多一条前提：每道题上有效票的权重和为正（否则式 (1) 的分母为 0；论文附录 B.3 把这种题排除在
-  Sharpe 之外，引理应读作「在有组合收益的题上」）。权重与有效指示只要求非负。
-* 工程不定义逆矩阵：`u = Σ⁻¹μ` 一律写成 `Σu = μ`。
-* 命题 1 的增益上界 `prop1_gain_le` 对任意权重成立，比论文要的「只做多」更强。
-  附录 A.2 证明里「等号成立当且仅当 `w ∝ Σ⁻¹μ`」的必要性方向没有形式化（命题 1、2 与推论 1 不依赖它）。
-* 命题 2 的备注「`θ ≥ μ̄` 的退化情形」没有形式化；`prop2_tilt` 只在 `θ < μ̄` 时陈述，与论文一致。
-* 命题 3 在概率空间上陈述，IC 定义为与 `z*` 的相关系数（总体值）。`NormalModel` 是一个判官；
-  论文 (ii) 说的跨判官截面矩是 `MultiNormalModel.pooled_moments`（把判官当作等概率抽取的截面）。
-  技术前提：`z*`、`u`、`ξ` 可测；`s > 0`、`v > 0`（论文隐含）；(A2) 写成 `κ₀ > 0`、`k > 0`（`k` 取实数）、
-  `v = κ₀s²/k`；`mmse` 的比较类是关于 `σ(μ̂, ĝ)` 可测且平方可积的函数。
-  (iii) 的「最大」写成 IC 的不等式 `corr(c₁μ̂ + c₂ĝ, z*) ≤ corr(μ̃, z*)`，没有再套一层 `P(·)`。
-* 式 (A.6) 只形式化了比例式；第一个等号（精度加权的写法）没有单独成条。
-* 命题 4 (i) 的「independent judge noise」形式化为：各判官的 `(z*_j, u_j, ξ_j)` 全体相互独立
-  （论文证明里的「mutually independent」）。只有噪声 `ξ_j` 跨判官独立是不够的。
-  `prop4_i` 要求各 `μ_j` 可积（模型里自动成立）；最大性要求 `Σ` 正定、`w*` 关于全部数据可测。
-* 命题 4 (ii) 后半以命题 3 (ii) 的结论为前提（有限截面上 `μ̃` 的均值为 `μ̄`、标准差为 `IC·σ_μ`）；
-  概率空间上的总体矩与有限截面矩之间没有形式化的联系，这是论文「截面矩取总体值」的理想化。
-* 式 (A.9) 形式化为导数，余项是 `o(λ)`；论文写的 `O(λ²)` 没有证。
-* 信息边界对固定的投票矩阵陈述：两个模型是同一个矩阵配两种金标，论文陈述里「投票分布相同」的概率层
-  （`V^A`、`V^B` 独立均匀）没有形式化。式 (A.10) 三行与差的公式不需要 `w ∈ Δ` 与 `0 < q < 1`；
-  `info_boundary` 假设 `W_A, W_B > 0`（在论文的证明里，陈述里没有写）。
-* 推论 1 的重复判官用指标集 `Option J` 表示（`none` 是 `j₀` 的副本）。
+Differences from the statement in the paper (details are in the header of each file)
+* Cross-sectional quantities are always population moments over a finite index set (divided by
+  `p`, not `p − 1`). In Lean `x / 0 = 0`: when the standard deviation is 0, `sharpe` and `corr`
+  take the value 0 (in the paper they are undefined or `+∞`); the hypotheses of the theorems
+  exclude these cases. The exception is `lemma1_ii_binary`, which becomes the trivial `ε ≤ 1`
+  when `σ_R = 0` (in that case `lemma1_ii` gives `ε ≤ 0`).
+* Lemma 1 assumes that on every item the weights of the valid votes have a positive sum
+  (`Σ_j w_j M_ij > 0`; otherwise the denominator of Eq. (1) is 0). The current version of the
+  paper writes this condition in the lemma; earlier versions omit it.
+  The weights and the validity indicators are only required to be nonnegative.
+* The project does not define the inverse matrix: `u = Σ⁻¹μ` is always written as `Σu = μ`.
+* The upper bound on the gain in Proposition 1, `prop1_gain_le`, holds for arbitrary weights,
+  which is stronger than the "long-only" case the paper needs.
+  The necessity direction of "equality holds if and only if `w ∝ Σ⁻¹μ`" in the proof in
+  Appendix A.2 is not formalized (Propositions 1, 2 and Corollary 1 do not depend on it).
+* The remark of Proposition 2 on "the degenerate case `θ ≥ μ̄`" is not formalized; `prop2_tilt`
+  is stated only for `θ < μ̄`, in agreement with the paper.
+* Proposition 3 is stated on a probability space, and the IC is defined as the correlation
+  coefficient with `z*` (population value). `NormalModel` is a single judge; the cross-sectional
+  moments across judges in part (ii) of the paper are `MultiNormalModel.pooled_moments` (the
+  judges are treated as a cross-section drawn with equal probabilities).
+  Technical hypotheses: `z*`, `u`, `ξ` are measurable; `s > 0`, `v > 0` (implicit in the paper);
+  (A2) is written as `κ₀ > 0`, `k > 0` (`k` is a real number), `v = κ₀s²/k`; the comparison class
+  of `mmse` consists of the functions that are measurable with respect to `σ(μ̂, ĝ)` and square
+  integrable.
+  The "maximal" in (iii) is written as the inequality of ICs
+  `corr(c₁μ̂ + c₂ĝ, z*) ≤ corr(μ̃, z*)`, without a further layer of `P(·)` around it.
+* Only the proportionality in Eq. (A.6) is formalized; the first equality (the
+  precision-weighted form) is not a separate theorem.
+* Independence in Proposition 4 (i): all the variables `(z*_j, u_j, ξ_j)` of all judges are
+  mutually independent. The current version of the paper states this as "the triples
+  `(z*_j, u_j, ξ_j)` independent across judges"; earlier versions say "independent judge noise"
+  in the statement and "mutually independent" in the proof. Independence across judges of the
+  noise `ξ_j` alone is not enough.
+  `prop4_i` requires each `μ_j` to be integrable (automatic in the model); maximality requires
+  `Σ` to be positive definite and `w*` to be measurable with respect to all the data.
+* The second half of Proposition 4 (ii) takes the conclusion of Proposition 3 (ii) as a
+  hypothesis (on the finite cross-section, `μ̃` has mean `μ̄` and standard deviation `IC·σ_μ`);
+  there is no formalized link between the population moments on the probability space and the
+  moments of the finite cross-section. This is the idealization "cross-sectional moments take
+  their population values" of the paper.
+* Eq. (A.9) is formalized as a derivative, with remainder `o(λ)`; the `O(λ²)` written in the
+  paper is not proved.
+* The information boundary is stated for a fixed vote matrix: the two models are the same matrix
+  paired with two sets of gold labels, and the probabilistic layer of "the votes have the same
+  distribution" in the statement of the paper (`V^A`, `V^B` independent and uniform) is not
+  formalized. The three lines of Eq. (A.10) and the formula for the difference do not need
+  `w ∈ Δ` or `0 < q < 1`; `info_boundary` assumes `W_A, W_B > 0` (the current version of the
+  paper writes this in the statement; earlier versions have it only in the proof).
+* The duplicated judge of Corollary 1 is represented by the index set `Option J` (`none` is the
+  copy of `j₀`).
 -/
 import JudgeFolio.Basic
 import JudgeFolio.Tangency

@@ -1,14 +1,17 @@
 /-
-JudgeFolio 形式化证明 · 公理检查脚本
-用法：先在本目录 `lake build`，再 `lake env lean AxiomCheck.lean`。
-对 `JudgeFolio.*` 各模块里的每个常量（定义与定理，含 private 与自动生成的辅助常量）收集它依赖的公理，
-除 `propext`、`Classical.choice`、`Quot.sound` 之外的（包括 `sorryAx`、自定义公理、`native_decide`
-引入的公理）都列在 violations 里；有违规时本文件报错，`lean` 的退出码非 0。
-本文件不属于 `JudgeFolio` 库，`lake build` 不编译它。
+JudgeFolio formalization: axiom check script
+Usage: first run `lake build` in this directory, then `lake env lean AxiomCheck.lean`.
+For every constant in the modules `JudgeFolio.*` (definitions and theorems, including private
+and auto-generated auxiliary constants), the script collects the axioms it depends on. Any axiom
+other than `propext`, `Classical.choice`, `Quot.sound` (including `sorryAx`, user-defined axioms,
+and the axioms introduced by `native_decide`) is listed under violations; if there is a
+violation, this file raises an error and `lean` exits with a nonzero code.
+This file is not part of the `JudgeFolio` library, and `lake build` does not compile it.
 
-这个脚本只查公理。绕过内核检查放进环境的声明（例如 `debug.skipKernelTC`）不依赖任何公理，
-这里看不出来；那一类由内核重放来查：`lake env leanchecker JudgeFolio.<模块>`（逐模块跑）。
-三步一起跑见 `check.sh`。
+This script checks axioms only. A declaration added to the environment without the kernel check
+(for example with `debug.skipKernelTC`) depends on no axiom and cannot be seen here; that kind is
+checked by kernel replay: `lake env leanchecker JudgeFolio.<module>` (run module by module).
+To run the three steps together, see `check.sh`.
 -/
 import JudgeFolio
 open Lean Elab Command
@@ -30,7 +33,7 @@ run_cmd do
         for a in axs do
           used := used.insert a
           unless allowed.contains a do bad := bad.push (name, a)
-        -- 常量自身是公理而 `collectAxioms` 没有把它列出时，单独记一条
+        -- if the constant is itself an axiom and `collectAxioms` does not list it, record it
         if ci matches .axiomInfo _ then
           unless axs.contains name do bad := bad.push (name, name)
     | none => pure ()

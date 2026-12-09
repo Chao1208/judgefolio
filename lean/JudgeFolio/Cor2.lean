@@ -1,10 +1,13 @@
 /-
-JudgeFolio 形式化证明 · 推论 2 与命题 3 (iii) 的代数部分（附录 A.3，式 (A.4)、(A.5) 右端、(A.6) 的系数比）
-对应论文：JudgeFolio，附录 A.3。
+JudgeFolio formalization: the algebraic part of Corollary 2 and Proposition 3 (iii)
+(Appendix A.3: Eq. (A.4), the right side of Eq. (A.5), the ratio of coefficients in Eq. (A.6))
+Paper: JudgeFolio, Appendix A.3.
 
-这里只有实数上的恒等式与不等式；「合成方向的 IC 等于 `icComb a b γ`」这一步（式 (A.5) 的左端）
-是随机变量的二阶矩计算，在 `Prop3.lean`。
-推论 2 (iii) 的比例关系直接陈述为 `gammaK_abs_mul_sqrt_tendsto`、`gammaK_abs_mul_tendsto`。
+This file contains only identities and inequalities over the reals. The step "the IC of the
+combined direction equals `icComb a b γ`" (the left side of Eq. (A.5)) is a second-moment
+computation for random variables and is in `Prop3.lean`.
+The proportionality relations of Corollary 2 (iii) are stated directly as
+`gammaK_abs_mul_sqrt_tendsto` and `gammaK_abs_mul_tendsto`.
 
 -/
 import JudgeFolio.PostDefs
@@ -13,45 +16,48 @@ noncomputable section
 
 namespace JudgeFolio
 
-/-! ## 辅助引理（均为 `private`，不对外导出，避免与其他文件重名） -/
+/-! ## Auxiliary lemmas (all `private`, not exported, to avoid name clashes with other
+files) -/
 
-/-- `0 < ψ_k`。 -/
+/-- `0 < ψ_k`. -/
 private lemma psi_pos {κ0 k : ℝ} (hκ : 0 < κ0) (hk : 0 < k) : 0 < psi k κ0 :=
   div_pos hk (by linarith)
 
-/-- `ψ_k < 1`。 -/
+/-- `ψ_k < 1`. -/
 private lemma psi_lt_one {κ0 k : ℝ} (hκ : 0 < κ0) (hk : 0 < k) : psi k κ0 < 1 := by
   unfold psi
   rw [div_lt_one (by linarith)]
   linarith
 
-/-- `0 < √ψ_k`。 -/
+/-- `0 < √ψ_k`. -/
 private lemma sqrt_psi_pos {κ0 k : ℝ} (hκ : 0 < κ0) (hk : 0 < k) : 0 < Real.sqrt (psi k κ0) :=
   Real.sqrt_pos.2 (psi_pos hκ hk)
 
-/-- `√ψ_k < 1`。 -/
+/-- `√ψ_k < 1`. -/
 private lemma sqrt_psi_lt_one {κ0 k : ℝ} (hκ : 0 < κ0) (hk : 0 < k) : Real.sqrt (psi k κ0) < 1 := by
   have h := Real.sqrt_lt_sqrt (psi_pos hκ hk).le (psi_lt_one hκ hk)
   rwa [Real.sqrt_one] at h
 
-/-- `0 < a < 1`、`b² < 1` 时 `1 − a²b² > 0`。 -/
+/-- If `0 < a < 1` and `b² < 1`, then `1 − a²b² > 0`. -/
 private lemma one_sub_sq_mul_sq_pos {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) :
     0 < 1 - a ^ 2 * b ^ 2 := by
   have ha2 : a ^ 2 < 1 := by nlinarith
   nlinarith [mul_nonneg (sq_nonneg a) (sub_nonneg.2 hb.le)]
 
-/-- `icComb` 根号下的量为正：`1 + γ² + 2γab = (γ + ab)² + (1 − a²b²)`。 -/
+/-- The quantity under the square root in `icComb` is positive:
+`1 + γ² + 2γab = (γ + ab)² + (1 − a²b²)`. -/
 private lemma icComb_den_pos {a b : ℝ} (hQ : 0 < 1 - a ^ 2 * b ^ 2) (γ : ℝ) :
     0 < 1 + γ ^ 2 + 2 * γ * a * b := by
   nlinarith [sq_nonneg (γ + a * b)]
 
-/-- `IC(z(γ))² = (a + γb)² / (1 + γ² + 2γab)`。 -/
+/-- `IC(z(γ))² = (a + γb)² / (1 + γ² + 2γab)`. -/
 private lemma icComb_sq {a b γ : ℝ} (hD : 0 < 1 + γ ^ 2 + 2 * γ * a * b) :
     icComb a b γ ^ 2 = (a + γ * b) ^ 2 / (1 + γ ^ 2 + 2 * γ * a * b) := by
   unfold icComb
   rw [div_pow, Real.sq_sqrt hD.le]
 
-/-- 关键恒等式：最大值的平方减去 `IC(z(γ))²` 是一个完全平方除以正数。 -/
+/-- The key identity: the square of the maximum minus `IC(z(γ))²` is a perfect square divided
+by a positive number. -/
 private lemma icComb_sq_gap {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) (γ : ℝ) :
     (a ^ 2 + b ^ 2 - 2 * a ^ 2 * b ^ 2) / (1 - a ^ 2 * b ^ 2) - icComb a b γ ^ 2
       = (γ * (a * (1 - b ^ 2)) - b * (1 - a ^ 2)) ^ 2
@@ -62,7 +68,7 @@ private lemma icComb_sq_gap {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 
   congr 1
   ring
 
-/-- `γ*·a(1−b²) = b(1−a²)`。 -/
+/-- `γ*·a(1−b²) = b(1−a²)`. -/
 private lemma gammaStar_mul {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) :
     gammaStar a b * (a * (1 - b ^ 2)) = b * (1 - a ^ 2) := by
   have h1b : 0 < 1 - b ^ 2 := by linarith
@@ -70,7 +76,7 @@ private lemma gammaStar_mul {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 
   unfold gammaStar
   field_simp
 
-/-- `IC(z(γ*))² = (a² + b² − 2a²b²)/(1 − a²b²)`。 -/
+/-- `IC(z(γ*))² = (a² + b² − 2a²b²)/(1 − a²b²)`. -/
 private lemma icComb_gammaStar_sq {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) :
     icComb a b (gammaStar a b) ^ 2
       = (a ^ 2 + b ^ 2 - 2 * a ^ 2 * b ^ 2) / (1 - a ^ 2 * b ^ 2) := by
@@ -78,7 +84,8 @@ private lemma icComb_gammaStar_sq {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : 
   rw [gammaStar_mul ha0 ha1 hb, sub_self, zero_pow two_ne_zero, zero_div] at h
   linarith
 
-/-- 最优合成方向的 IC 为正（`icComb_gammaStar_pos` 的证明，放在前面供 `icComb_le` 使用）。 -/
+/-- The IC of the optimal combined direction is positive (the proof of
+`icComb_gammaStar_pos`, placed here so that `icComb_le` can use it). -/
 private lemma icComb_gammaStar_pos_aux {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) :
     0 < icComb a b (gammaStar a b) := by
   have hQ := one_sub_sq_mul_sq_pos ha0 ha1 hb
@@ -94,7 +101,7 @@ private lemma icComb_gammaStar_pos_aux {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (
   unfold icComb
   exact div_pos (by linarith) (Real.sqrt_pos.2 hD)
 
-/-- (A2) 下先验权重 `v/(v + v₀) = κ₀/(κ₀ + k(1−b²))`。 -/
+/-- Under (A2) the prior weight is `v/(v + v₀) = κ₀/(κ₀ + k(1−b²))`. -/
 private lemma prior_weight_aux {s b κ0 k : ℝ} (hs : 0 < s) (hb : b ^ 2 < 1) (hκ : 0 < κ0) (hk : 0 < k) :
     (κ0 * s ^ 2 / k) / (κ0 * s ^ 2 / k + s ^ 2 * (1 - b ^ 2))
       = κ0 / (κ0 + k * (1 - b ^ 2)) := by
@@ -105,15 +112,15 @@ private lemma prior_weight_aux {s b κ0 k : ℝ} (hs : 0 < s) (hb : b ^ 2 < 1) (
   rw [h]
   field_simp
 
-/-- `k > 0` 时 `|γ(k)| = |b/(1−b²)| · κ₀/√(k(k+κ₀))`。 -/
+/-- When `k > 0`, `|γ(k)| = |b/(1−b²)| · κ₀/√(k(k+κ₀))`. -/
 private lemma abs_gammaK {b κ0 k : ℝ} (hκ : 0 < κ0) (hk : 0 < k) :
     |gammaK b κ0 k| = |b / (1 - b ^ 2)| * (κ0 / Real.sqrt (k * (k + κ0))) := by
   unfold gammaK
   rw [abs_mul, abs_of_pos (div_pos hκ (Real.sqrt_pos.2 (mul_pos hk (by linarith))))]
 
-/-! ## 命题 3 (i)：先验权重 -/
+/-! ## Proposition 3 (i): the prior weight -/
 
-/-- 式 (8) 写成加权平均：先验均值的权重是 `v/(v + v₀)`。 -/
+/-- Eq. (8) written as a weighted average: the weight of the prior mean is `v/(v + v₀)`. -/
 theorem postMean_eq_weighted {v v0 : ℝ} (hv : 0 < v) (hv0 : 0 < v0) (muhat mu0 : ℝ) :
     postMean muhat mu0 v v0 = (1 - v / (v + v0)) * muhat + v / (v + v0) * mu0 := by
   unfold postMean
@@ -121,10 +128,11 @@ theorem postMean_eq_weighted {v v0 : ℝ} (hv : 0 < v) (hv0 : 0 < v0) (muhat mu0
   field_simp
   ring
 
-/-! ## 推论 2 (i)：后验均值的方向，式 (A.4) -/
+/-! ## Corollary 2 (i): the direction of the posterior mean, Eq. (A.4) -/
 
-/-- 推论 2 (i)：(A2) 下 `v = κ₀s²/k`，`μ̂_j − m = s√(1+κ₀/k)·z_S,j`，`μ⁰_j = m + s·b·ĝ_j`，
-则 `μ̃_j − m = C·(z_S,j + γ(k)·ĝ_j)`，比例常数 `C > 0` 对所有判官相同。 -/
+/-- Corollary 2 (i): under (A2), with `v = κ₀s²/k`, `μ̂_j − m = s√(1+κ₀/k)·z_S,j` and
+`μ⁰_j = m + s·b·ĝ_j`, we have `μ̃_j − m = C·(z_S,j + γ(k)·ĝ_j)`, where the constant `C > 0` is
+the same for all judges. -/
 theorem cor2_i {m s b κ0 k : ℝ} (hs : 0 < s) (hb : b ^ 2 < 1) (hκ : 0 < κ0) (hk : 0 < k) :
     ∃ C : ℝ, 0 < C ∧ ∀ zS g : ℝ,
       postMean (m + s * Real.sqrt (1 + κ0 / k) * zS) (m + s * b * g)
@@ -153,9 +161,10 @@ theorem cor2_i {m s b κ0 k : ℝ} (hs : 0 < s) (hb : b ^ 2 < 1) (hκ : 0 < κ0)
   field_simp
   ring
 
-/-! ## 推论 2 (ii)：`γ(k)` 使合成方向的 IC 最大，且唯一 -/
+/-! ## Corollary 2 (ii): `γ(k)` maximizes the IC of the combined direction, and it is the
+unique maximizer -/
 
-/-- `a = √ψ_k` 时 `γ* = γ(k)`。 -/
+/-- When `a = √ψ_k`, `γ* = γ(k)`. -/
 theorem gammaStar_eq_gammaK {b κ0 k : ℝ} (hκ : 0 < κ0) (hk : 0 < k) :
     gammaStar (Real.sqrt (psi k κ0)) b = gammaK b κ0 k := by
   have hkk : 0 < k + κ0 := by linarith
@@ -179,7 +188,7 @@ theorem gammaStar_eq_gammaK {b κ0 k : ℝ} (hκ : 0 < κ0) (hk : 0 < k) :
     field_simp
   rw [h1, h2, div_div_eq_mul_div, mul_div_assoc]
 
-/-- 推论 2 (ii)：`IC(z(γ)) ≤ IC(z(γ*))`。 -/
+/-- Corollary 2 (ii): `IC(z(γ)) ≤ IC(z(γ*))`. -/
 theorem icComb_le {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) (γ : ℝ) :
     icComb a b γ ≤ icComb a b (gammaStar a b) := by
   have hQ := one_sub_sq_mul_sq_pos ha0 ha1 hb
@@ -193,7 +202,7 @@ theorem icComb_le {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) (γ :
     linarith
   exact (le_abs_self _).trans (abs_le_of_sq_le_sq hsq (icComb_gammaStar_pos_aux ha0 ha1 hb).le)
 
-/-- 推论 2 (ii)：最大值点唯一。 -/
+/-- Corollary 2 (ii): the maximizer is unique. -/
 theorem icComb_eq_iff {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) (γ : ℝ) :
     icComb a b γ = icComb a b (gammaStar a b) ↔ γ = gammaStar a b := by
   have hQ := one_sub_sq_mul_sq_pos ha0 ha1 hb
@@ -215,7 +224,8 @@ theorem icComb_eq_iff {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) (
   · intro h
     rw [h]
 
-/-- 推论 2 (ii) 用揭开题数写出：`γ(k)` 是唯一的最大值点。 -/
+/-- Corollary 2 (ii) written in terms of the number of labeled items: `γ(k)` is the unique
+maximizer. -/
 theorem cor2_ii {b κ0 k : ℝ} (hb : b ^ 2 < 1) (hκ : 0 < κ0) (hk : 0 < k) (γ : ℝ) :
     icComb (Real.sqrt (psi k κ0)) b γ ≤ icComb (Real.sqrt (psi k κ0)) b (gammaK b κ0 k)
       ∧ (icComb (Real.sqrt (psi k κ0)) b γ = icComb (Real.sqrt (psi k κ0)) b (gammaK b κ0 k)
@@ -225,14 +235,15 @@ theorem cor2_ii {b κ0 k : ℝ} (hb : b ^ 2 < 1) (hκ : 0 < κ0) (hk : 0 < k) (�
   rw [← gammaStar_eq_gammaK hκ hk]
   exact ⟨icComb_le ha0 ha1 hb γ, icComb_eq_iff ha0 ha1 hb γ⟩
 
-/-! ## 命题 3 (iii)：精度相加，且是全部线性组合里的最大值 -/
+/-! ## Proposition 3 (iii): precisions add, and the IC is the maximum over all linear
+combinations -/
 
-/-- 最优合成方向的 IC 为正。 -/
+/-- The IC of the optimal combined direction is positive. -/
 theorem icComb_gammaStar_pos {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) :
     0 < icComb a b (gammaStar a b) :=
   icComb_gammaStar_pos_aux ha0 ha1 hb
 
-/-- 命题 3 (iii)：`P(IC(μ̃)) = P(a) + P(b)`。 -/
+/-- Proposition 3 (iii): `P(IC(μ̃)) = P(a) + P(b)`. -/
 theorem prec_icComb_gammaStar {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) :
     prec (icComb a b (gammaStar a b)) = prec a + prec b := by
   have hQ := one_sub_sq_mul_sq_pos ha0 ha1 hb
@@ -248,7 +259,8 @@ theorem prec_icComb_gammaStar {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 
   field_simp
   ring
 
-/-- 命题 3 (iii)：在 `μ̂` 与 `ĝ` 的全部线性组合里，最优合成方向的 IC 最大。 -/
+/-- Proposition 3 (iii): among all linear combinations of `μ̂` and `ĝ`, the optimal combined
+direction has the largest IC. -/
 theorem icLin_le {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) (c1 c2 : ℝ) :
     icLin a b c1 c2 ≤ icComb a b (gammaStar a b) := by
   have hQ := one_sub_sq_mul_sq_pos ha0 ha1 hb
@@ -264,7 +276,7 @@ theorem icLin_le {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb : b ^ 2 < 1) (c1 c2
     rw [Real.sqrt_eq_zero_of_nonpos (not_lt.1 hD), div_zero]
     exact hpos.le
 
-/-- 命题 3 (iii)：(A2) 下先验权重 `v/(v + v₀) = κ_m/(k + κ_m)`。 -/
+/-- Proposition 3 (iii): under (A2) the prior weight is `v/(v + v₀) = κ_m/(k + κ_m)`. -/
 theorem prior_weight_eq {s b κ0 k : ℝ} (hs : 0 < s) (hb : b ^ 2 < 1) (hκ : 0 < κ0) (hk : 0 < k) :
     (κ0 * s ^ 2 / k) / (κ0 * s ^ 2 / k + s ^ 2 * (1 - b ^ 2))
       = kappaM κ0 b / (k + kappaM κ0 b) := by
@@ -278,7 +290,7 @@ theorem prior_weight_eq {s b κ0 k : ℝ} (hs : 0 < s) (hb : b ^ 2 < 1) (hκ : 0
   unfold kappaM
   field_simp
 
-/-- 命题 3 (iii)：先验权重随 `k` 递减。 -/
+/-- Proposition 3 (iii): the prior weight is decreasing in `k`. -/
 theorem prior_weight_strictAnti {b κ0 : ℝ} (hb : b ^ 2 < 1) (hκ : 0 < κ0) :
     StrictAntiOn (fun k : ℝ => kappaM κ0 b / (k + kappaM κ0 b)) (Set.Ioi 0) := by
   have hκm : 0 < kappaM κ0 b := div_pos hκ (by linarith)
@@ -286,9 +298,9 @@ theorem prior_weight_strictAnti {b κ0 : ℝ} (hb : b ^ 2 < 1) (hκ : 0 < κ0) :
   simp only [Set.mem_Ioi] at hx hy
   exact div_lt_div_of_pos_left hκm (by linarith) (by linarith)
 
-/-! ## 推论 2 (iii)：`|γ(k)|` 递减及其弹性 -/
+/-! ## Corollary 2 (iii): `|γ(k)|` is decreasing, and its elasticity -/
 
-/-- 推论 2 (iii)：`b ≠ 0` 时 `|γ(k)|` 随 `k` 严格递减。 -/
+/-- Corollary 2 (iii): when `b ≠ 0`, `|γ(k)|` is strictly decreasing in `k`. -/
 theorem gammaK_abs_strictAnti {b κ0 : ℝ} (hb0 : b ≠ 0) (hb : b ^ 2 < 1) (hκ : 0 < κ0) :
     StrictAntiOn (fun k : ℝ => |gammaK b κ0 k|) (Set.Ioi 0) := by
   have h1b : 0 < 1 - b ^ 2 := by linarith
@@ -303,7 +315,8 @@ theorem gammaK_abs_strictAnti {b κ0 : ℝ} (hb0 : b ≠ 0) (hb : b ^ 2 < 1) (h�
   refine Real.sqrt_lt_sqrt hx'.le ?_
   nlinarith [mul_pos (sub_pos.2 hxy) (add_pos hx hy), mul_pos (sub_pos.2 hxy) hκ]
 
-/-- 推论 2 (iii)：弹性 `−d ln|γ| / d ln k = (1 + ψ_k)/2`（对 `t = ln k` 求导）。 -/
+/-- Corollary 2 (iii): the elasticity `−d ln|γ| / d ln k = (1 + ψ_k)/2` (the derivative is
+taken with respect to `t = ln k`). -/
 theorem gammaK_elasticity {b κ0 k : ℝ} (hb0 : b ≠ 0) (hb : b ^ 2 < 1) (hκ : 0 < κ0) (hk : 0 < k) :
     HasDerivAt (fun t : ℝ => Real.log |gammaK b κ0 (Real.exp t)|)
       (-((1 + psi k κ0) / 2)) (Real.log k) := by
@@ -347,14 +360,15 @@ theorem gammaK_elasticity {b κ0 k : ℝ} (hb0 : b ≠ 0) (hb : b ^ 2 < 1) (hκ 
   rw [hd]
   exact h5
 
-/-- 推论 2 (iii)：弹性在 `(1/2, 1)` 内。 -/
+/-- Corollary 2 (iii): the elasticity lies in `(1/2, 1)`. -/
 theorem elasticity_mem {κ0 k : ℝ} (hκ : 0 < κ0) (hk : 0 < k) :
     1 / 2 < (1 + psi k κ0) / 2 ∧ (1 + psi k κ0) / 2 < 1 := by
   have h0 := psi_pos hκ hk
   have h1 := psi_lt_one hκ hk
   constructor <;> linarith
 
-/-- 推论 2 (iii)：`k → 0⁺` 时 `ψ_k → 0`（弹性趋于 1/2，`|γ| ∝ k^{-1/2}`）。 -/
+/-- Corollary 2 (iii): `ψ_k → 0` as `k → 0⁺` (the elasticity tends to 1/2,
+`|γ| ∝ k^{-1/2}`). -/
 theorem psi_tendsto_zero {κ0 : ℝ} (hκ : 0 < κ0) :
     Filter.Tendsto (fun k : ℝ => psi k κ0) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   have hc : ContinuousAt (fun k : ℝ => psi k κ0) 0 := by
@@ -366,7 +380,7 @@ theorem psi_tendsto_zero {κ0 : ℝ} (hκ : 0 < κ0) :
   rw [h0] at ht
   exact ht.mono_left nhdsWithin_le_nhds
 
-/-- 推论 2 (iii)：`k → ∞` 时 `ψ_k → 1`（弹性趋于 1，`|γ| ∝ k^{-1}`）。 -/
+/-- Corollary 2 (iii): `ψ_k → 1` as `k → ∞` (the elasticity tends to 1, `|γ| ∝ k^{-1}`). -/
 theorem psi_tendsto_one {κ0 : ℝ} (hκ : 0 < κ0) :
     Filter.Tendsto (fun k : ℝ => psi k κ0) Filter.atTop (nhds 1) := by
   have h1 : Filter.Tendsto (fun k : ℝ => κ0 / (k + κ0)) Filter.atTop (nhds 0) :=
@@ -380,7 +394,8 @@ theorem psi_tendsto_one {κ0 : ℝ} (hκ : 0 < κ0) :
   field_simp
   ring
 
-/-- 推论 2 (iii)「小 `k` 时 `|γ| ∝ k^{-1/2}`」：`k → 0⁺` 时 `|γ(k)|·√k → |b/(1−b²)|·√κ₀`。 -/
+/-- Corollary 2 (iii), "`|γ| ∝ k^{-1/2}` for small `k`": `|γ(k)|·√k → |b/(1−b²)|·√κ₀` as
+`k → 0⁺`. -/
 theorem gammaK_abs_mul_sqrt_tendsto (b : ℝ) {κ0 : ℝ} (hκ : 0 < κ0) :
     Filter.Tendsto (fun k : ℝ => |gammaK b κ0 k| * Real.sqrt k) (nhdsWithin 0 (Set.Ioi 0))
       (nhds (|b / (1 - b ^ 2)| * Real.sqrt κ0)) := by
@@ -406,7 +421,8 @@ theorem gammaK_abs_mul_sqrt_tendsto (b : ℝ) {κ0 : ℝ} (hκ : 0 < κ0) :
   have h2 := (Real.sqrt_pos.2 hkk).ne'
   field_simp
 
-/-- 推论 2 (iii)「大 `k` 时 `|γ| ∝ k^{-1}`」：`k → ∞` 时 `|γ(k)|·k → |b/(1−b²)|·κ₀`。 -/
+/-- Corollary 2 (iii), "`|γ| ∝ k^{-1}` for large `k`": `|γ(k)|·k → |b/(1−b²)|·κ₀` as
+`k → ∞`. -/
 theorem gammaK_abs_mul_tendsto (b : ℝ) {κ0 : ℝ} (hκ : 0 < κ0) :
     Filter.Tendsto (fun k : ℝ => |gammaK b κ0 k| * k) Filter.atTop
       (nhds (|b / (1 - b ^ 2)| * κ0)) := by

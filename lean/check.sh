@@ -1,9 +1,12 @@
 #!/bin/sh
-# JudgeFolio 形式化证明 · 一次跑完三步检查
-# 用法：在本目录 `sh check.sh`。任何一步失败，退出码非 0。
-#   1. lake build                      全部模块从源码编译（不含 sorry 才能无警告通过）
-#   2. lake env lean AxiomCheck.lean   全部常量只依赖 propext、Classical.choice、Quot.sound
-#   3. lake env leanchecker <模块>      逐模块把已编译的声明交给内核重放
+# JudgeFolio formalization: run the three checks in one go
+# Usage: run `sh check.sh` in this directory. If any step fails, the exit code is nonzero.
+#   1. lake build                      compiles all modules from source (it passes without
+#                                      warnings only if there is no sorry)
+#   2. lake env lean AxiomCheck.lean   all constants depend only on propext, Classical.choice,
+#                                      Quot.sound
+#   3. lake env leanchecker <module>   the kernel replays the compiled declarations, module by
+#                                      module
 set -e
 cd "$(dirname "$0")"
 lake build
