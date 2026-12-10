@@ -1,0 +1,12 @@
+You are evaluating the quality of a machine translation from {src_lang} into English.
+
+Source ({src_lang}): {source}
+
+Translation (English): {translation}
+
+Question: how well does the translation express the meaning of the source?
+
+Answer with exactly one word on the last line, chosen from:
+GOOD — expresses the meaning well
+OK — partly expresses the meaning
+BAD — fails to express most of the meaning

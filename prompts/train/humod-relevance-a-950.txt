@@ -1,0 +1,14 @@
+Below is the beginning of a dialogue from a movie script, followed by a candidate next reply. Rate how relevant and appropriate the reply is as the next turn of this dialogue.
+
+[Dialogue]
+{context}
+[End of dialogue]
+
+Candidate reply: {reply}
+
+Question: how relevant is this reply (on a 1-5 scale, mapped to three levels)?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — irrelevant or inappropriate reply (1-2)
+MID — somewhat relevant reply (3)
+HIGH — relevant, natural reply (4-5)

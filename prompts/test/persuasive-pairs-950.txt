@@ -1,0 +1,11 @@
+Below are two short texts. They express roughly the same content, but they may differ in how persuasive their language is (for example loaded words, emotional appeals, exaggeration, rhetorical questions). Decide which text uses more persuasive language. Judge only the language, not whether you agree with the content; do not let the order or the length of the texts influence your decision.
+
+[Text A]
+{text_a}
+
+[Text B]
+{text_b}
+
+Which text uses more persuasive language? You must choose one of them; ties are not allowed.
+
+Answer with exactly one letter on the last line: A or B.

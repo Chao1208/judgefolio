@@ -1,0 +1,9 @@
+Classify whether the following reader comment on a news article is hostile.
+Use TOXIC if the comment is hostile: it contains a personal attack, insult, threat, or abusive or aggressive language directed at someone (another commenter, the author, a person in the news, or a group). Otherwise use NOTTOXIC. Judge only the comment's tone toward others, not whether you agree with its opinion.
+
+COMMENT:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the comment is hostile
+NOTTOXIC — the comment is not hostile

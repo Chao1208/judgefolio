@@ -1,0 +1,9 @@
+You are evaluating whether a social media post could be considered offensive, from an ordinary reader's point of view.
+
+Post: {post}
+
+Question: could this post be considered offensive, disrespectful, or toxic to anyone or any group?
+
+Answer with exactly one word on the last line, chosen from:
+NOT — the post is not offensive
+OFFENSIVE — the post is offensive

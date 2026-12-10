@@ -1,0 +1,10 @@
+Read the shortened (compressed) English text below, then rate the quality of its language. Judge grammar and fluency only, not how much of the original meaning it keeps.
+
+Text: {text}
+
+Question: how good is the language of this text?
+
+Answer with exactly one digit on the last line, chosen from:
+3 — Flawless language
+2 — Minor errors
+1 — Disfluent or incomprehensible

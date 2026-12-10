@@ -1,0 +1,12 @@
+Below is a source text in {source_lang} and its machine translation into {target_lang}. Professional translators annotated the translation for errors (accuracy, fluency, terminology, style) and weighted them by severity. Judge the quality of the translation.
+
+Source ({source_lang}): {source}
+
+Translation ({target_lang}): {translation}
+
+Question: what is the quality of this translation?
+
+Answer with exactly one word on the last line, chosen from:
+GOOD — no errors
+MINOR — only minor errors (total error weight at most 5)
+MAJOR — at least one major error, or many minor errors

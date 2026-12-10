@@ -1,0 +1,14 @@
+Below is a customer-service conversation on Twitter between a customer and a company's support account, followed by a candidate next reply for the agent, produced by an automatic dialogue system. Rate the overall quality of the candidate reply as the agent's next turn: is it natural, relevant, informative and appropriate for this conversation? Tokens such as <USER>, <URL>, <E-MAIL> or <NUMBERS> are anonymization placeholders.
+
+[Conversation]
+{context}
+[End of conversation]
+
+Candidate reply: {response}
+
+Question: how good is this reply (on a 1-5 scale, mapped to three levels)?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — poor reply (1-2 on the 1-5 scale)
+MID — acceptable reply (3 on the 1-5 scale)
+HIGH — good reply (4-5 on the 1-5 scale)

@@ -1,0 +1,12 @@
+You are judging a tweet about the weather.
+
+Tweet: {tweet}
+
+Question: what sentiment does the author express about the weather?
+
+Answer with exactly one word on the last line, chosen from:
+NEGATIVE — negative about the weather
+NEUTRAL — neutral, the author is just sharing information
+POSITIVE — positive about the weather
+UNRELATED — the tweet is not related to weather conditions
+CANTTELL — you cannot tell

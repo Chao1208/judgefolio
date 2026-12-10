@@ -1,0 +1,10 @@
+You are evaluating whether a social media post is hate speech.
+
+Post: {text}
+
+Question: is this post hate speech?
+
+Answer with exactly one word on the last line, chosen from:
+HATE — the post is hate speech
+NONHATE — the post is not hate speech
+UNSURE — you cannot tell

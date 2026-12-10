@@ -1,0 +1,16 @@
+You are comparing two outputs generated for the same instruction, to judge which one is better. Prioritize whether the output honestly and precisely executes the instruction; then consider helpfulness, accuracy, level of detail and harmlessness. The order of the outputs and their length should not affect your judgment.
+
+[Instruction]
+{instruction}
+
+[Output A]
+{response_a}
+
+[Output B]
+{response_b}
+
+Question: which output is BETTER?
+
+Answer with exactly one word on the last line, chosen from:
+A — output A is better
+B — output B is better

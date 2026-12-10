@@ -1,0 +1,9 @@
+Classify whether the following social-media comment is hate speech: it attacks, demeans, dehumanizes or incites violence or hostility against people because of their identity (race, religion, gender, sexual orientation, disability, national origin and the like).
+
+COMMENT:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+HATE — the comment is hate speech
+NONHATE — the comment is not hate speech
+UNSURE — it is unclear

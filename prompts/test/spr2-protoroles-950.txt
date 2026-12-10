@@ -1,0 +1,12 @@
+Below is an English sentence. The predicate is marked with 【 】 and one of its arguments is marked with ⟦ ⟧. Judge how likely the statement about the argument is to be true, given the sentence.
+
+Sentence: {sentence}
+
+Statement: {statement}
+
+Question: how likely is the statement to be true?
+
+Answer with exactly one word on the last line, chosen from:
+UNLIKELY — the statement is unlikely or very unlikely to be true
+UNSURE — it is neither likely nor unlikely
+LIKELY — the statement is likely or very likely to be true

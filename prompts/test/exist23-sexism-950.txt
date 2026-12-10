@@ -1,0 +1,8 @@
+Below is a tweet in {language}. Decide whether it is sexist: it is itself sexist, describes or reports a sexist situation, or criticises sexist behaviour (i.e. it concerns sexism against women in any of these ways). Tweets that have nothing to do with sexism are not sexist.
+
+TWEET:
+{tweet}
+
+Answer with exactly one word on the last line, chosen from:
+SEXIST — the tweet is sexist in the sense above
+NOTSEXIST — the tweet is not sexist

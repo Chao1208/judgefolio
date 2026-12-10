@@ -1,0 +1,8 @@
+Classify whether the following tweet in Brazilian Portuguese is toxic. Use TOXIC if it contains offensive, obscene, insulting, homophobic, racist, misogynistic or xenophobic language, or otherwise attacks people. Otherwise use NOTTOXIC. Usernames and links may appear as @user or URLs.
+
+TWEET:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the tweet is toxic
+NOTTOXIC — the tweet is not toxic

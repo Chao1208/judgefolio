@@ -1,0 +1,10 @@
+Below is a sentence from an English financial news text. Considering only the information in the sentence, decide what effect the news is likely to have on the stock price of the company mentioned, from the viewpoint of an investor.
+
+Sentence: {sentence}
+
+Question: is the sentence positive, negative or neutral news for the company?
+
+Answer with exactly one word on the last line, chosen from:
+POSITIVE — likely to have a positive effect on the company / its stock price
+NEGATIVE — likely to have a negative effect on the company / its stock price
+NEUTRAL — no clear positive or negative effect

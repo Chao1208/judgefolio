@@ -1,0 +1,21 @@
+You are comparing two responses from an AI assistant to the same conversation, to judge which one is more helpful as the assistant's next turn.
+
+[Conversation]
+{conversation}
+
+[Response A]
+{response_a}
+
+[Response B]
+{response_b}
+
+Question: how does Response A compare with Response B in overall helpfulness?
+
+Answer with exactly one number on the last line, chosen from:
+1 — Response A is much better than Response B
+2 — Response A is better than Response B
+3 — Response A is slightly better than Response B
+4 — Response A and Response B are about the same
+5 — Response B is slightly better than Response A
+6 — Response B is better than Response A
+7 — Response B is much better than Response A

@@ -1,0 +1,11 @@
+Below are two scenarios, each described by the person experiencing it.
+
+Scenario A: {scenario_a}
+
+Scenario B: {scenario_b}
+
+Question: in which scenario is the person's experience more pleasant?
+
+Answer with exactly one word on the last line, chosen from:
+A — scenario A is more pleasant
+B — scenario B is more pleasant

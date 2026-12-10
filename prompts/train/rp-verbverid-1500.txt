@@ -1,0 +1,12 @@
+Read the sentence below, then decide whether the statement after it is true, assuming the sentence is true and using only the sentence and common-sense knowledge of how language is used.
+
+Sentence: {sentence}
+
+Statement: {complement}
+
+Question: given the sentence, is the statement true?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the statement is (probably or definitely) true
+MAYBE — it cannot be determined whether the statement is true
+NO — the statement is (probably or definitely) not true

@@ -1,0 +1,11 @@
+Read the Facebook status update below. Decide the valence (pleasantness) of the feelings or emotions it expresses, from negative (unhappy, angry, sad, annoyed) to positive (happy, pleased, excited).
+
+POST:
+{text}
+
+Question: what valence does this post express?
+
+Answer with exactly one word on the last line, chosen from:
+NEGATIVE — the post expresses negative / unpleasant feelings
+NEUTRAL — the post expresses neither clearly positive nor clearly negative feelings
+POSITIVE — the post expresses positive / pleasant feelings

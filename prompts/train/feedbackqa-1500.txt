@@ -1,0 +1,15 @@
+A user asked a question about COVID-19 to an information-seeking assistant, which answered by returning a passage from a government or health-organization website. Rate how well the returned passage answers the question.
+
+Question: {question}
+
+[Returned passage]
+{answer}
+[End of passage]
+
+Question: how good is this answer?
+
+Answer with exactly one word on the last line, chosen from:
+EXCELLENT — answers the question fully and precisely
+ACCEPTABLE — answers the question, but not perfectly
+IMPROVABLE — partly relevant, but does not really answer the question
+BAD — irrelevant or wrong

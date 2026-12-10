@@ -1,0 +1,13 @@
+Read the short passage below, then answer the question about its last sentence.
+
+Context: {context}
+
+Last sentence: {target}
+
+Question: does the speaker of the last sentence take the following to be true?
+"{complement}"
+
+Answer with exactly one word on the last line, chosen from:
+YES — the speaker takes it to be true
+MAYBE — the speaker is not committed either way
+NO — the speaker takes it to be false

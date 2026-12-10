@@ -1,0 +1,10 @@
+Choose the most plausible continuation of the text below.
+
+Activity: {activity_label}
+
+Text: {ctx}
+
+Endings:
+{options}
+
+Answer with exactly one letter on the last line, chosen from: {letters}

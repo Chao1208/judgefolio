@@ -1,0 +1,16 @@
+You are comparing two chatbot responses to the same user prompt, as a user of a chatbot arena would.
+
+[User prompt]
+{prompt}
+
+[Response A]
+{response_a}
+
+[Response B]
+{response_b}
+
+Question: which response is better? You must pick one of the two, even if they seem about equally good or both seem bad: choose the one that is better overall.
+
+Answer with exactly one letter on the last line, chosen from:
+A — response A is better
+B — response B is better

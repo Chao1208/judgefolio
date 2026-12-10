@@ -1,0 +1,9 @@
+Rate how offensive the following Reddit comment is.
+
+COMMENT:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+NOT — not offensive at all
+SLIGHT — slightly or moderately offensive
+VERY — very or extremely offensive

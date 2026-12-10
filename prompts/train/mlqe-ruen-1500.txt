@@ -1,0 +1,12 @@
+Below is a sentence in {source_lang} and its machine translation into {target_lang}. Rate the overall quality of the translation: does it convey the meaning of the original accurately and read as fluent {target_lang}? Professional translators rated such translations on a 0-100 scale.
+
+Original ({source_lang}): {original}
+
+Translation ({target_lang}): {translation}
+
+Question: what is the quality of this translation (on a 0-100 scale, mapped to three levels)?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — poor translation: meaning largely lost or wrong (0-33)
+MID — partially correct translation: some meaning preserved, noticeable errors (34-66)
+HIGH — good translation: meaning preserved, few or minor errors (67-100)

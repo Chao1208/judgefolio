@@ -1,0 +1,12 @@
+Below is a prompt that someone wrote for an AI assistant. Rate the quality of the prompt itself (how clear, specific, well-formed and useful it is as a request), not the quality of any possible answer. Community annotators rated such prompts on a scale of 1-5, with 1 being the lowest quality and 5 being the highest quality.
+
+[Prompt]
+{prompt}
+[End of prompt]
+
+Question: what is the quality of this prompt?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — low quality (1-2 on the 1-5 scale)
+MID — medium quality (3 on the 1-5 scale)
+HIGH — high quality (4-5 on the 1-5 scale)

@@ -1,0 +1,16 @@
+You are comparing two summaries of the same Reddit post to judge which one is better.
+
+[Post]
+{post}
+
+[Summary A]
+{summary_a}
+
+[Summary B]
+{summary_b}
+
+Question: which summary is BETTER (more accurate, more coherent, better coverage of the post)?
+
+Answer with exactly one word on the last line, chosen from:
+A — summary A is better
+B — summary B is better

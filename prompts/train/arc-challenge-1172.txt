@@ -1,0 +1,8 @@
+Answer the following multiple-choice question.
+
+Question: {question}
+
+Options:
+{options}
+
+Choose the single best option. Answer with exactly one letter on the last line, chosen from: {letters}

@@ -1,0 +1,11 @@
+You are evaluating how difficult a sentence is to understand for an ordinary adult English reader.
+
+Sentence: {text}
+
+Question: how difficult is this sentence to understand?
+
+Answer with exactly one word on the last line, chosen from:
+1 — very easy
+2 — fairly easy
+3 — fairly difficult
+4 — very difficult

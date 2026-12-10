@@ -1,0 +1,9 @@
+Below are two sentences from Twitter posts about the same trending topic. Decide whether they are paraphrases, i.e. whether they express the same meaning (minor differences in wording or detail are fine).
+
+Sentence 1: {sentence1}
+
+Sentence 2: {sentence2}
+
+Answer with exactly one word on the last line, chosen from:
+PARAPHRASE — the two sentences mean the same
+NOTPARAPHRASE — the two sentences do not mean the same

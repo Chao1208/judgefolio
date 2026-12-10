@@ -1,0 +1,17 @@
+You are rating the final assistant response in a conversation on one attribute.
+
+[Conversation]
+{conversation}
+
+[Response to rate]
+{response}
+
+Attribute: {attribute}
+Definition: {definition}
+
+Rate the response on this attribute on a 0–4 scale (higher means more of the attribute), then report the band.
+
+Answer with exactly one word on the last line, chosen from:
+LOW — score 0 or 1
+MID — score 2
+HIGH — score 3 or 4

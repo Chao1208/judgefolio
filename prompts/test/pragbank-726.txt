@@ -1,0 +1,12 @@
+Below is a sentence from a news article and a statement about an event mentioned in it. Reading the sentence as an ordinary reader would, decide whether the event in the statement happened (or is happening / will happen).
+
+SENTENCE: {sentence}
+
+STATEMENT: {statement}
+
+Question: did it happen?
+
+Answer with exactly one word on the last line, chosen from:
+YES — it certainly or probably happened
+MAYBE — it possibly happened, possibly not, or you cannot tell
+NO — it certainly or probably did not happen

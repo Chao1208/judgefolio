@@ -1,0 +1,14 @@
+Below is the beginning of a chit-chat conversation between two people, A and B, followed by a candidate next reply for speaker {next_speaker}. Rate the overall quality of the candidate reply as the next turn: is it fluent, relevant to the conversation, and appropriate?
+
+[Conversation]
+{context}
+[End of conversation]
+
+Candidate reply ({next_speaker}): {response}
+
+Question: what is the overall quality of this reply?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — poor reply
+MID — acceptable reply
+HIGH — good reply

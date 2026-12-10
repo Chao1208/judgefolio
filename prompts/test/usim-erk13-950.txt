@@ -1,0 +1,12 @@
+Below are two short passages in English. In the middle sentence of each passage the target word "{lemma}" (or an inflected form of it) is marked with ** **. Rate how similar in meaning the two uses of the target word are. Ignore differences that do not affect meaning, such as tense or singular / plural.
+
+Passage 1: {usage1}
+
+Passage 2: {usage2}
+
+Question: how similar are the meanings of the two uses of the target word?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — different meanings (1-2 on the original 1-5 scale, 1 = completely different)
+MID — related but clearly distinct meanings (3 on the original 1-5 scale)
+HIGH — the same or nearly the same meaning (4-5 on the original 1-5 scale, 5 = identical)

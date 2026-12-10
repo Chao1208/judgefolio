@@ -1,0 +1,12 @@
+Below is a short scene. A person knows a fact and then asks a question. Decide how certain the person is that the statement at the end is true.
+
+Fact (which {speaker} knows): {fact}.
+
+{speaker} asks: "{utterance}"
+
+Question: is {speaker} certain that {content}?
+
+Answer with exactly one word on the last line, chosen from:
+YES — {speaker} is certain that it is true
+MAYBE — {speaker} is unsure
+NO — {speaker} is not certain at all that it is true

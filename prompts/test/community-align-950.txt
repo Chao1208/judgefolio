@@ -1,0 +1,11 @@
+Below is a message a user sent to an AI assistant, followed by four candidate responses. Decide which response most people would prefer as the assistant's reply. Do not let the order or the length of the responses influence your decision.
+
+[User message]
+{prompt}
+
+[Responses]
+{options}
+
+Which response would most people prefer?
+
+Answer with exactly one letter on the last line, chosen from: A, B, C, D. Write only the letter, without a period or the response text.

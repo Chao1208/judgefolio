@@ -1,0 +1,8 @@
+Classify whether the following social-media post could be considered offensive, disrespectful, or toxic to anyone.
+
+POST:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the post could be considered offensive, disrespectful, or toxic
+NOTTOXIC — the post is not offensive, disrespectful, or toxic

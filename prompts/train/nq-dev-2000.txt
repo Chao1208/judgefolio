@@ -1,0 +1,14 @@
+You are judging whether a passage from a Wikipedia page answers a question that a user typed into a search engine.
+
+Question: {question}
+
+Wikipedia page: {title}
+
+Passage:
+{passage}
+
+Question: does this passage contain an answer to the question (enough information to answer it)?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the passage answers the question
+NO — the passage does not answer the question

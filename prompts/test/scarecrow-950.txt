@@ -1,0 +1,14 @@
+Below is the beginning of a news-style text (written by a person) and a continuation of it. Carefully read the continuation and count the errors in it. Errors are: grammar or usage errors; content that is off-prompt (unrelated to the beginning); redundant repetition; statements that contradict earlier text; incoherent passages; mathematical errors; encyclopedic (factual) errors; and commonsense errors. Text that merely needs a web search to check, or uses technical jargon, does not count as an error.
+
+BEGINNING:
+{prompt}
+
+CONTINUATION:
+{continuation}
+
+Question: how many errors does the continuation contain?
+
+Answer with exactly one word on the last line, chosen from:
+NONE — no errors
+FEW — one or two errors
+MANY — three or more errors

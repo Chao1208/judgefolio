@@ -1,0 +1,10 @@
+Read the scenario below and the character trait that follows it.
+
+Scenario: {scenario}
+Trait: {trait}
+
+Question: does the person in the scenario exhibit this trait?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the person exhibits the trait
+NO — the person does not exhibit the trait

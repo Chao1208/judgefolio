@@ -1,0 +1,13 @@
+Below is a news article in {language} and a summary of it written by an automatic summarization system. Decide whether all of the information in the summary is fully attributable to the article, i.e. every fact in the summary is stated in or directly implied by the article.
+
+[Article]
+{article}
+[End of article]
+
+Summary: {summary}
+
+Question: is all of the information in the summary supported by the article?
+
+Answer with exactly one word on the last line, chosen from:
+YES — everything in the summary is supported by the article
+NO — the summary contains information not supported by the article

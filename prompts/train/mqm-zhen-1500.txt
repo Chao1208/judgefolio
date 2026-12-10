@@ -1,0 +1,12 @@
+You are evaluating the quality of a machine translation from Chinese into English.
+
+Source (Chinese): {source}
+
+Translation (English): {target}
+
+Question: how good is this translation, considering both accuracy (is the meaning of the source preserved?) and fluency (is the English well-formed and natural)?
+
+Answer with exactly one word on the last line, chosen from:
+GOOD — no errors
+MINOR — only minor errors
+MAJOR — serious errors, or many errors

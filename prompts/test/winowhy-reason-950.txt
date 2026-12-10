@@ -1,0 +1,13 @@
+Below is a sentence from the Winograd Schema Challenge, the correct referent of a pronoun in it, and a reason someone gave for why the pronoun refers to that referent. Decide whether the reason is a plausible, valid justification: it states commonsense knowledge that actually supports this resolution of the pronoun. Reasons that are false, irrelevant, circular, or would support the other candidate are not plausible.
+
+SENTENCE:
+{sentence}
+
+PRONOUN: "{pronoun}" refers to: {referent} (the other candidate was: {other})
+
+REASON:
+{reason}
+
+Answer with exactly one word on the last line, chosen from:
+PLAUSIBLE — the reason is a valid justification
+IMPLAUSIBLE — the reason is not a valid justification

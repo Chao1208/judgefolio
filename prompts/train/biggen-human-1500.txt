@@ -1,0 +1,23 @@
+You are evaluating a language model's response against a score rubric.
+
+[System prompt given to the model]
+{system_prompt}
+
+[Instruction given to the model]
+{instruction}
+
+[Response to evaluate]
+{response}
+
+[Reference answer (an example of a score-5 response)]
+{reference_answer}
+
+[Score rubric]
+{rubric}
+
+Score the response from 1 to 5 strictly according to the rubric, then report the band.
+
+Answer with exactly one word on the last line, chosen from:
+LOW — score 1 or 2
+MID — score 3
+HIGH — score 4 or 5

@@ -1,0 +1,9 @@
+Below is a workplace email. Rate how polite and considerate its overall tone is toward the recipient.
+
+EMAIL:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+LOW — impolite or inconsiderate tone
+MID — neither clearly polite nor clearly impolite
+HIGH — polite and considerate tone

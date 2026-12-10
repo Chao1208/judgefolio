@@ -1,0 +1,13 @@
+Below is a news article and one sentence from a machine-generated summary of it. Decide whether the sentence is fully supported by the article (every fact in it is stated in or directly implied by the article).
+
+[Article]
+{article}
+[End of article]
+
+Summary sentence: {sentence}
+
+Question: is the sentence supported by the article?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the sentence is supported
+NO — the sentence is not supported

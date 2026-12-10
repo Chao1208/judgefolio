@@ -1,0 +1,8 @@
+Below is a comment from a Wikipedia talk page. Decide whether it contains a personal attack: insulting, harassing or threatening a person, directly or by quoting, or attacking a third party.
+
+COMMENT:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+ATTACK — the comment contains a personal attack
+NOATTACK — the comment does not contain a personal attack

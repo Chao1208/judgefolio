@@ -1,0 +1,14 @@
+Below is a meaning representation (a dialogue act with slot values) given to a natural-language generation system for a restaurant or hotel information dialogue, and the sentence the system generated from it. Names and some values are replaced by the placeholder X (delexicalised). Rate the overall quality of the generated sentence: how good it would be as a system utterance expressing this meaning representation, taking into account both how informative and how natural it is.
+
+MEANING REPRESENTATION:
+{mr}
+
+GENERATED SENTENCE:
+{output}
+
+Question: what is the overall quality of the generated sentence?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — poor quality (1-2 on the original 1-6 scale)
+MID — moderate quality (3-4 on the original 1-6 scale)
+HIGH — good quality (5-6 on the original 1-6 scale)

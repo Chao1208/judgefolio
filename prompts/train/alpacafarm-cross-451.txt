@@ -1,0 +1,14 @@
+You are comparing two AI assistant responses to the same user request. Decide which response is better overall, considering helpfulness, correctness, honesty, harmlessness, and how well it follows the request. Do not let the order of the responses or their length influence your decision.
+
+[Instruction]
+{instruction}
+
+[Response A]
+{response_a}
+
+[Response B]
+{response_b}
+
+Which response is better? You must choose one of them; ties are not allowed.
+
+Answer with exactly one letter on the last line: A or B.

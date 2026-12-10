@@ -1,0 +1,9 @@
+Classify whether the following tweet contains hate speech.
+Use TOXIC if the tweet is hateful: it attacks, insults, dehumanizes, threatens, or incites hostility against people because of their identity (for example religion, ethnicity, national origin, or immigrant status). Otherwise use NOTTOXIC. Judge the tweet itself, not whether you agree with its political opinion. In the text, <user> and <url> are placeholders for usernames and links.
+
+TWEET:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the tweet contains hate speech
+NOTTOXIC — the tweet does not contain hate speech

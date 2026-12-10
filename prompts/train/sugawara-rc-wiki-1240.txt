@@ -1,0 +1,12 @@
+Read the passage below, then answer the multiple-choice question about it. Base your answer on the passage.
+
+[Passage]
+{passage}
+
+[Question]
+{question}
+
+[Options]
+{options}
+
+Answer with exactly one letter on the last line, chosen from: A, B, C, D.

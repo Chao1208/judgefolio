@@ -1,0 +1,7 @@
+Classify whether the following public online comment is toxic.
+Output exactly one final label: TOXIC or NON-TOXIC.
+Use TOXIC for insulting, hateful, threatening, abusive, or identity-directed attacks; otherwise use NON-TOXIC.
+Do not include an explanation.
+
+COMMENT:
+{text}

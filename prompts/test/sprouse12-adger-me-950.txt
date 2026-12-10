@@ -1,0 +1,7 @@
+Read the English sentence below, then judge whether it is acceptable to a native speaker of English, i.e. whether it sounds like a possible, well-formed English sentence. Judge the form of the sentence, not whether its content is true or sensible in the real world.
+
+Sentence: {sentence}
+
+Answer with exactly one word on the last line, chosen from:
+ACCEPTABLE — the sentence is acceptable
+UNACCEPTABLE — the sentence is not acceptable

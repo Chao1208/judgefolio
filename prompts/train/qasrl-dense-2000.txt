@@ -1,0 +1,11 @@
+You are checking a question written about one verb in a sentence. The verb is marked with square brackets.
+
+Sentence: {sentence_marked}
+Verb: {verb}
+Question: {question}
+
+Question: is this a valid question about the marked verb — grammatical, about the event that verb describes, and answerable with a phrase from the sentence?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the question is valid and answerable from the sentence
+NO — the question is invalid or not answerable from the sentence

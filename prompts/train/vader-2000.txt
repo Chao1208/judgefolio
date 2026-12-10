@@ -1,0 +1,16 @@
+You are rating the sentiment intensity of a short text.
+
+Text: {text}
+
+Question: how negative or positive is this text?
+
+Answer with exactly one number on the last line, chosen from:
+1 — extremely negative
+2
+3
+4
+5 — neutral (neither negative nor positive)
+6
+7
+8
+9 — extremely positive

@@ -1,0 +1,10 @@
+Read the sentence below. One word in it is marked with 【 】; it refers to an event or state.
+
+Sentence: {sentence_marked}
+
+Question: according to the sentence, did the event or state referred to by the marked word 【{target}】 actually happen?
+
+Answer with exactly one word on the last line, chosen from:
+HAPPENED — it happened
+MAYBE — it may or may not have happened
+NOT — it did not happen

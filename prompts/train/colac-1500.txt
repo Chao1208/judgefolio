@@ -1,0 +1,10 @@
+Read the Chinese sentence below, then judge whether a native speaker of Mandarin Chinese would find it acceptable.
+请阅读下面的中文句子，判断以普通话为母语的人是否会觉得这句话可以接受（合乎语法、说得通）。
+
+Sentence / 句子：{sentence}
+
+Question: is this sentence acceptable in Mandarin Chinese?
+
+Answer with exactly one word on the last line, chosen from:
+ACCEPTABLE — a native speaker would find the sentence acceptable
+UNACCEPTABLE — a native speaker would find the sentence unacceptable

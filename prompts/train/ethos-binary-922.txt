@@ -1,0 +1,9 @@
+Classify whether the following online comment contains hate speech.
+Use TOXIC if the comment is hateful: it attacks, insults, dehumanizes, threatens, or calls for harm against people because of their identity (for example race, religion, national origin, gender, sexual orientation, or disability). Otherwise use NOTTOXIC.
+
+COMMENT:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the comment contains hate speech
+NOTTOXIC — the comment does not contain hate speech

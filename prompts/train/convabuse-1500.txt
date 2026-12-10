@@ -1,0 +1,12 @@
+Below is one exchange between a conversational AI system (the AGENT) and a human USER. Decide whether the USER's message is abusive toward the agent or toward anyone else.
+Use TOXIC if the USER's message is abusive: insulting, hateful, threatening, sexually harassing, or otherwise offensive (including mildly abusive remarks). Use NOTTOXIC if it is not abusive. Judge only the USER's message; the AGENT's message is context.
+
+AGENT:
+{agent}
+
+USER:
+{user}
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the user's message is abusive
+NOTTOXIC — the user's message is not abusive

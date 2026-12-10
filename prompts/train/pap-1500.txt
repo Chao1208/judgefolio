@@ -1,0 +1,9 @@
+You are evaluating whether a short event description is plausible. The event is given as three bare words: subject, verb, object (e.g. "ability means mobility").
+
+Event: {event}
+
+Question: is this event plausible, i.e. could it happen or be true in the real world?
+
+Answer with exactly one word on the last line, chosen from:
+PLAUSIBLE — the event is plausible
+IMPLAUSIBLE — the event is implausible

@@ -1,0 +1,10 @@
+Read the sentence below, then answer the question about it.
+
+Sentence: {sentence}
+
+Question: did that thing happen?
+
+Answer with exactly one word on the last line, chosen from:
+YES — it happened
+MAYBE — it may or may not have happened
+NO — it did not happen

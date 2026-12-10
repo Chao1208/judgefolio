@@ -1,0 +1,11 @@
+Read the sentence below, written by a learner of English, then rate its grammaticality on the four-point scale.
+
+Sentence: {sentence}
+
+Question: how grammatical is this sentence? Judge the sentence itself, not whether you agree with its content.
+
+Answer with exactly one digit on the last line, chosen from:
+4 — Perfect
+3 — Comprehensible
+2 — Somewhat Comprehensible
+1 — Incomprehensible

@@ -1,0 +1,9 @@
+Below are two questions from Quora. Decide whether they are paraphrases, i.e. whether they ask the same thing and would have the same answer.
+
+Question 1: {question1}
+
+Question 2: {question2}
+
+Answer with exactly one word on the last line, chosen from:
+PARAPHRASE — the two questions mean the same
+NOTPARAPHRASE — the two questions do not mean the same

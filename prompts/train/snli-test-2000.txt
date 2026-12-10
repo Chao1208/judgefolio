@@ -1,0 +1,6 @@
+Given the following premise and hypothesis, determine the relationship between them.
+
+Premise: {premise}
+Hypothesis: {hypothesis}
+
+What is the relationship? Reply with ONLY one word: "entailment", "neutral", or "contradiction".

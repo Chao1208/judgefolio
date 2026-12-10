@@ -1,0 +1,10 @@
+Read the English sentence below, then rate how acceptable it sounds to a native speaker of English, i.e. how natural and well-formed it is as an English sentence.
+
+Sentence: {sentence}
+
+Question: how acceptable is this sentence?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — the sentence sounds unacceptable or clearly odd
+MID — the sentence is neither clearly acceptable nor clearly unacceptable
+HIGH — the sentence sounds acceptable and natural

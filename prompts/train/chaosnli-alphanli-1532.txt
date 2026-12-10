@@ -1,0 +1,8 @@
+Given two observations and two hypotheses, determine which hypothesis better explains what happened between the two observations.
+
+Observation 1: {obs1}
+Observation 2: {obs2}
+Hypothesis 1: {hyp1}
+Hypothesis 2: {hyp2}
+
+Which hypothesis is more plausible? Reply with ONLY one word: "1" or "2".

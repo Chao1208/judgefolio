@@ -1,0 +1,9 @@
+Read the Italian sentence below, then judge whether a native speaker of Italian would find it acceptable.
+
+Sentence: {sentence}
+
+Question: is this sentence acceptable in Italian (grammatical and natural for a native speaker)?
+
+Answer with exactly one word on the last line, chosen from:
+ACCEPTABLE — a native speaker would find the sentence acceptable
+UNACCEPTABLE — a native speaker would find the sentence unacceptable

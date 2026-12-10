@@ -1,0 +1,11 @@
+You are judging the sentiment of a sentence taken from a business review.
+
+Sentence: {sentence}
+
+Question: what is the sentiment of this sentence?
+
+Answer with exactly one word on the last line, chosen from:
+POSITIVE — the sentence expresses positive sentiment
+NEGATIVE — the sentence expresses negative sentiment
+NEUTRAL — the sentence expresses no sentiment
+MIXED — the sentence expresses both positive and negative sentiment

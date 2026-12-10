@@ -1,0 +1,9 @@
+You are evaluating a sentence from a news article for media bias.
+
+Sentence: {sentence}
+
+Question: does this sentence show bias (e.g. slanted language, loaded terms, unfair framing), rather than being neutral reporting?
+
+Answer with exactly one word on the last line, chosen from:
+BIASED — the sentence shows bias
+NONBIASED — the sentence is neutral

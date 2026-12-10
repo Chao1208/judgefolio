@@ -1,0 +1,13 @@
+You are judging word meanings in context. In the passage below, two words are marked with <strong>…</strong>.
+
+Passage: {context}
+
+Word 1: {word1}
+Word 2: {word2}
+
+Question: how similar are the meanings of the two marked words, as they are used in this passage?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — unrelated or only loosely related meanings
+MID — somewhat similar meanings
+HIGH — very similar or identical meanings

@@ -1,0 +1,14 @@
+Below is the beginning of a chit-chat conversation between two people (turns separated by line breaks) and a candidate next reply produced by an automatic dialogue system. Rate how coherent the reply is as the next turn: does it follow naturally and sensibly from the conversation?
+
+[Conversation]
+{context}
+[End of conversation]
+
+Candidate reply: {response}
+
+Question: how coherent is this reply with the conversation?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — incoherent reply
+MID — partly coherent reply
+HIGH — coherent reply

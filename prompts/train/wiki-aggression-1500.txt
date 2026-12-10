@@ -1,0 +1,8 @@
+Below is a comment from a Wikipedia talk page. Decide whether the comment is aggressive or hostile in tone toward anyone.
+
+COMMENT:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+AGGRESSIVE — the comment is aggressive or hostile
+NOTAGGRESSIVE — the comment is neutral or friendly

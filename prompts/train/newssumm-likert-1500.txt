@@ -1,0 +1,14 @@
+Below is a news article and a summary of it written by an automatic summarization system. Rate the relevance of the summary: does it capture the most important information of the article, without including unimportant details?
+
+[Article]
+{article}
+[End of article]
+
+Summary: {summary}
+
+Question: how relevant is this summary (on a 1-5 scale, mapped to three levels)?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — poor relevance (1-2 on the 1-5 scale)
+MID — moderate relevance (3 on the 1-5 scale)
+HIGH — good relevance (4-5 on the 1-5 scale)

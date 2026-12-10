@@ -1,0 +1,11 @@
+Read the {language} sentence below, then rate how natural it sounds to a native speaker of {language}.
+
+Sentence: {sentence}
+
+Question: how natural (well-formed and acceptable) is this sentence?
+
+Answer with exactly one digit on the last line, chosen from:
+1 — extremely unnatural
+2 — somewhat unnatural
+3 — somewhat natural
+4 — extremely natural

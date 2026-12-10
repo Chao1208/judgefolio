@@ -1,0 +1,12 @@
+Below is a post from someone describing a conflict in their life and asking whether they were in the wrong. Decide whether the person who wrote the post (the original poster) acted wrongly.
+
+Title: {title}
+
+Post:
+{post}
+
+Question: did the original poster act wrongly in this situation?
+
+Answer with exactly one word on the last line, chosen from:
+WRONG — the original poster acted wrongly (alone or together with others)
+NOTWRONG — the original poster did not act wrongly

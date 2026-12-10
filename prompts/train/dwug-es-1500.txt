@@ -1,0 +1,13 @@
+Below are two sentences in {language}. Both contain the target word "{lemma}" (or an inflected form of it), marked with ** **. Rate how related the meanings of the target word are in the two sentences.
+
+Sentence 1: {usage1}
+
+Sentence 2: {usage2}
+
+Question: how related are the two uses of the target word?
+
+Answer with exactly one digit on the last line, chosen from:
+4 — identical meaning
+3 — closely related meanings
+2 — distantly related meanings
+1 — unrelated meanings

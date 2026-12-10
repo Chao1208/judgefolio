@@ -1,0 +1,11 @@
+Below is a short social-media exchange in {language}: a post and a reply to it. Decide whether the reply is ironic, i.e. whether it means something different from (often the opposite of) what it literally says, for example sarcasm.
+
+Post: {post}
+
+Reply: {reply}
+
+Question: is the reply ironic?
+
+Answer with exactly one word on the last line, chosen from:
+IRONIC — the reply is ironic
+NOTIRONIC — the reply is not ironic

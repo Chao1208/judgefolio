@@ -1,0 +1,10 @@
+Below is a sentence from a Brazilian news article (in Portuguese), with the sentence before it. Classify the sentence itself.
+
+Previous sentence: {previous}
+
+Sentence: {sentence}
+
+Answer with exactly one word on the last line, chosen from:
+QUOTE — the sentence is mainly a direct quotation of someone's words
+FACTUAL — the sentence reports facts neutrally, without the journalist's opinion or slant
+BIASED — the sentence is biased: it contains the journalist's opinion, loaded wording, or a one-sided slant

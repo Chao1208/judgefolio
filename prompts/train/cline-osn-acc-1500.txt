@@ -1,0 +1,12 @@
+Below is a sentence from social media that mixes Hindi (written in Latin script) and English, as bilingual Hindi-English speakers often do. Rate how acceptable / natural this code-mixed sentence would be to a fluent Hindi-English bilingual speaker: would such a speaker naturally say or write it this way?
+
+Sentence: {sentence}
+
+Question: how acceptable is this code-mixed sentence?
+
+Answer with exactly one digit on the last line, chosen from:
+1 — not acceptable at all
+2 — barely acceptable
+3 — somewhat acceptable
+4 — acceptable
+5 — fully acceptable and natural

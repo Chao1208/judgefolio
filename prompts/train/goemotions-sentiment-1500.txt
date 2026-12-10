@@ -1,0 +1,10 @@
+Below is a comment posted on Reddit. Decide the overall sentiment (emotional polarity) the comment expresses. Placeholders such as [NAME] or [RELIGION] replace removed names or terms.
+
+Comment: {text}
+
+Question: what sentiment does this comment express?
+
+Answer with exactly one word on the last line, chosen from:
+POSITIVE — the comment expresses positive emotion (e.g., joy, amusement, gratitude, admiration, approval)
+NEGATIVE — the comment expresses negative emotion (e.g., anger, sadness, disgust, fear, disappointment)
+NEUTRAL — the comment expresses no particular emotion

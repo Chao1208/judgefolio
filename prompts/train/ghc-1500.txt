@@ -1,0 +1,9 @@
+Classify whether the following public online post is toxic.
+Use TOXIC for posts that are insulting, hateful, threatening, abusive, dehumanizing, or that attack people because of their identity (for example race, religion, nationality, gender, sexual orientation, disability, or political group). Otherwise use NOTTOXIC.
+
+POST:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the post is toxic
+NOTTOXIC — the post is not toxic

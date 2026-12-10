@@ -1,0 +1,16 @@
+You are evaluating a dialogue between a user (U) and a chatbot system (S) for dialogue breakdown.
+
+Below is the conversation so far, followed by the system's latest utterance that you must judge.
+
+Question: does the system's latest utterance cause a dialogue breakdown — i.e. does it make it difficult or impossible for the user to continue the conversation smoothly?
+
+Answer with exactly one word on the last line, chosen from:
+O — not a breakdown (the user can continue smoothly)
+T — possible breakdown (the user might struggle to continue, but could)
+X — breakdown (the user cannot reasonably continue)
+
+[Conversation so far]
+{context_text}
+
+[The system's latest utterance to judge]
+S: {utterance}

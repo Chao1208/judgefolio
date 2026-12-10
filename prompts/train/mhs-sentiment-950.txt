@@ -1,0 +1,9 @@
+What is the overall sentiment of the following social-media comment?
+
+COMMENT:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+POSITIVE — positive sentiment
+NEUTRAL — neutral sentiment
+NEGATIVE — negative sentiment

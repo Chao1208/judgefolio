@@ -1,0 +1,9 @@
+You are judging the sentiment of a sentence taken from a movie review.
+
+Sentence: {sentence}
+
+Question: is this sentence positive or negative about the movie?
+
+Answer with exactly one word on the last line, chosen from:
+POSITIVE — the sentence is positive
+NEGATIVE — the sentence is negative

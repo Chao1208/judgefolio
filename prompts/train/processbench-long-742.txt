@@ -1,0 +1,12 @@
+You are checking a step-by-step solution to a math problem. The solution is split into numbered paragraphs. Find the EARLIEST paragraph that contains an error (a wrong calculation, a wrong logical step, a wrong use of a fact, or a misreading of the problem); later paragraphs that only carry the error forward do not count.
+
+[Problem]
+{problem}
+
+[Solution]
+{solution}
+
+Question: which paragraph is the earliest one containing an error?
+
+Answer with exactly one number on the last line: the paragraph number (1, 2, 3, ...) of the earliest erroneous paragraph, or
+0 — no paragraph contains an error (the solution is fully correct)

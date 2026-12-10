@@ -1,0 +1,17 @@
+Below is a reading passage, a question about it, a reference answer written by a person, and a candidate answer produced by an automatic system. Rate how correct the candidate answer is, judging its meaning against the passage and the reference answer (wording may differ).
+
+PASSAGE:
+{context}
+
+QUESTION: {question}
+
+REFERENCE ANSWER: {reference}
+
+CANDIDATE ANSWER: {candidate}
+
+Question: how correct is the candidate answer?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — wrong or mostly wrong answer
+MID — partly correct answer
+HIGH — correct or mostly correct answer

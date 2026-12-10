@@ -1,0 +1,17 @@
+Below is a chat conversation, the background knowledge one speaker was given ({knowledge_kind}), and a candidate next reply. Rate the overall quality of the candidate reply as the next turn: is it understandable, natural, consistent with the conversation, engaging, and does it make good use of the background knowledge?
+
+[Background knowledge]
+{fact}
+
+[Conversation]
+{context}
+[End of conversation]
+
+Candidate reply: {response}
+
+Question: what is the overall quality of this reply?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — poor reply
+MID — acceptable reply
+HIGH — good reply

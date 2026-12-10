@@ -1,0 +1,11 @@
+You are evaluating how natural a sentence sounds to a fluent English speaker.
+
+Sentence: {text}
+
+Question: how natural does this sentence sound?
+
+Answer with exactly one word on the last line, chosen from:
+1 — completely unnatural
+2 — somewhat unnatural
+3 — somewhat natural
+4 — completely natural

@@ -1,0 +1,10 @@
+Given the following text and hypothesis, determine whether the hypothesis can be inferred from the text (textual entailment).
+
+Text: {text}
+Hypothesis: {hypothesis}
+
+Question: can the hypothesis be inferred from the text?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the hypothesis can be inferred from the text
+NO — the hypothesis cannot be inferred from the text

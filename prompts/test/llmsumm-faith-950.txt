@@ -1,0 +1,13 @@
+Below is a news article and a summary of it written by an automatic summarization system. Decide whether the summary is faithful to the article, i.e. every piece of information in the summary is supported by the article.
+
+[Article]
+{article}
+[End of article]
+
+Summary: {summary}
+
+Question: is the summary faithful to the article?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the summary is faithful to the article
+NO — the summary contains information not supported by the article

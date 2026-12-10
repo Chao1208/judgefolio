@@ -1,0 +1,8 @@
+Classify whether the following Arabic tweet is misogynistic or sexist: it insults, demeans, stereotypes or attacks women, or expresses hostility toward women or gender equality.
+
+TWEET:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the tweet is misogynistic or sexist
+NOTTOXIC — the tweet is not misogynistic or sexist

@@ -1,0 +1,10 @@
+Read the sentence below. Decide how it makes a typical reader feel: the valence (pleasantness) of the emotion it evokes in the reader, from negative (unhappy, annoyed, unsatisfied) to positive (happy, pleased, satisfied).
+
+Sentence: {text}
+
+Question: what valence does this sentence evoke in a reader?
+
+Answer with exactly one word on the last line, chosen from:
+NEGATIVE — the reader feels negative / unpleasant
+NEUTRAL — the reader feels neither positive nor negative
+POSITIVE — the reader feels positive / pleasant

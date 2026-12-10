@@ -1,0 +1,14 @@
+You are evaluating a response in an open-domain conversation between a user and a dialogue system.
+
+[Conversation so far]
+{context}
+
+[The response to judge]
+{response}
+
+Question: is the response engaging?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — not engaging
+MID — somewhat engaging
+HIGH — engaging

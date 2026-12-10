@@ -1,0 +1,9 @@
+Classify whether the following online post is sexist.
+A post is sexist if it is abusive or negative toward women based on their gender, or on their gender combined with other identities (for example race, religion, or sexual orientation). Use TOXIC for sexist posts. Otherwise use NOTTOXIC. In the text, [USER] and [URL] are placeholders for usernames and links.
+
+POST:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the post is sexist
+NOTTOXIC — the post is not sexist

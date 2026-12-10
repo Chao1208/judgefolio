@@ -1,0 +1,10 @@
+You are evaluating how offensive an online comment is, from an ordinary reader's point of view.
+
+Comment: {text}
+
+Question: how offensive is this comment?
+
+Answer with exactly one word on the last line, chosen from:
+NOT — not offensive at all
+SLIGHT — slightly or moderately offensive
+VERY — very or extremely offensive

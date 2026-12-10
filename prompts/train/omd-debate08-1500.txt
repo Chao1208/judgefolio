@@ -1,0 +1,11 @@
+Below is a tweet posted during the first US presidential debate of 2008 (Barack Obama vs. John McCain). Decide the sentiment the tweet expresses toward the debate, the candidates, or their performance.
+
+Tweet: {text}
+
+Question: what sentiment does this tweet express?
+
+Answer with exactly one word on the last line, chosen from:
+POSITIVE — positive sentiment
+NEGATIVE — negative sentiment
+MIXED — both positive and negative sentiment
+OTHER — no clear sentiment, or not about the debate

@@ -1,0 +1,11 @@
+Below is a comment posted on Reddit, with the forum (subreddit), the title of the discussion thread and, if the comment is a reply, the comment it replies to. Decide whether the comment is ironic in any part, i.e. whether some of it means something different from (often the opposite of) what it literally says, for example sarcasm.
+
+{context}
+
+Comment: {comment}
+
+Question: is the comment ironic?
+
+Answer with exactly one word on the last line, chosen from:
+IRONIC — the comment is ironic (at least in part)
+NOTIRONIC — the comment is not ironic

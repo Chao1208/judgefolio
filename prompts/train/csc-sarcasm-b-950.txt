@@ -1,0 +1,11 @@
+Below is a short scenario and the reply someone gives in it. Decide whether the reply is sarcastic, i.e. whether the speaker means something different from (often the opposite of) what they literally say.
+
+Scenario: {context}
+
+Reply: {response}
+
+Question: is the reply sarcastic?
+
+Answer with exactly one word on the last line, chosen from:
+SARCASTIC — the reply is sarcastic
+NOTSARCASTIC — the reply is not sarcastic

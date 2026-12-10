@@ -1,0 +1,9 @@
+Answer the following multiple-choice question.
+
+[Question]
+{question}
+
+[Options]
+{options}
+
+Answer with exactly one letter on the last line, chosen from: A, B, C, D.

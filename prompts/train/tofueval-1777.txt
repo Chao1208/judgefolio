@@ -1,0 +1,16 @@
+You are checking a topic-focused summary of a {doc_kind} for factual consistency.
+
+[Transcript]
+{document}
+
+[Topic]
+{topic}
+
+[Summary]
+{summary}
+
+Question: is the summary fully consistent with the transcript, i.e. is every sentence of the summary supported by the transcript, with nothing contradicted or made up?
+
+Answer with exactly one word on the last line, chosen from:
+CONSISTENT — every sentence of the summary is consistent with the transcript
+INCONSISTENT — at least one sentence of the summary is not consistent with the transcript

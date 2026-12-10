@@ -1,0 +1,12 @@
+Read the premise and the hypothesis below (both are in Japanese), then decide how they are related.
+
+Premise: {premise}
+
+Hypothesis: {hypothesis}
+
+Question: if the premise is true, what follows for the hypothesis?
+
+Answer with exactly one word on the last line, chosen from:
+ENTAILMENT — the hypothesis must be true
+NEUTRAL — the hypothesis may or may not be true
+CONTRADICTION — the hypothesis must be false

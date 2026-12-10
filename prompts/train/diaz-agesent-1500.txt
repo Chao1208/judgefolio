@@ -1,0 +1,10 @@
+Below is a tweet. Decide the overall sentiment it expresses. Usernames are shown as @name.
+
+Tweet: {text}
+
+Question: what sentiment does this tweet express?
+
+Answer with exactly one word on the last line, chosen from:
+POSITIVE — the tweet expresses positive sentiment
+NEGATIVE — the tweet expresses negative sentiment
+NEUTRAL — the tweet expresses neither positive nor negative sentiment

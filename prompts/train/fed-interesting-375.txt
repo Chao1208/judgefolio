@@ -1,0 +1,14 @@
+You are evaluating a response in an open-domain conversation between a user and a dialogue system.
+
+[Conversation so far]
+{context}
+
+[The response to judge]
+{response}
+
+Question: to the average person, is the response interesting?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — not interesting (dull)
+MID — somewhat interesting
+HIGH — interesting

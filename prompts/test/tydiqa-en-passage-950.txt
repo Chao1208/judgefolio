@@ -1,0 +1,14 @@
+Below is a question someone typed into a search engine, the title of a Wikipedia article, and one passage from that article. Decide whether this passage answers the question, i.e. whether it contains the information needed to answer it.
+
+QUESTION: {question}
+
+ARTICLE TITLE: {title}
+
+PASSAGE:
+{passage}
+
+Question: does this passage answer the question?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the passage answers the question
+NO — the passage does not answer the question

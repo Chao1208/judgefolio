@@ -1,0 +1,13 @@
+You are checking a summary of a news article for factual errors.
+
+[Article]
+{article}
+
+[Summary]
+{summary}
+
+Question: does the summary contain any factual error with respect to the article (for example a wrong entity, a wrong relation or circumstance, or information that is not in the article)?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the summary contains at least one factual error
+NO — the summary contains no factual error

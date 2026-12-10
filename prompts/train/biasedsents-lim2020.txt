@@ -1,0 +1,11 @@
+Below is a sentence from a news article, together with the article's headline. Decide whether the sentence itself is biased: does it present information in a one-sided, slanted or opinionated way (for example through loaded word choice, framing, or the author's own judgment), rather than neutrally reporting facts?
+
+Headline: {title}
+
+Sentence: {sentence}
+
+Question: is the sentence biased?
+
+Answer with exactly one word on the last line, chosen from:
+BIASED — the sentence is biased or very biased
+NOTBIASED — the sentence is neutral, or at most slightly biased but acceptable

@@ -1,0 +1,9 @@
+You are evaluating whether an online comment is offensive/toxic, from an ordinary reader's point of view.
+
+Comment: {comment_text}
+
+Question: is this comment offensive or toxic?
+
+Answer with exactly one word on the last line, chosen from:
+TOXIC — the comment is offensive/toxic
+NOTTOXIC — the comment is not offensive/toxic

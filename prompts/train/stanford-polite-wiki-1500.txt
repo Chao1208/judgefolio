@@ -1,0 +1,9 @@
+Below is a request or message ({source}). Rate how polite it is.
+
+TEXT:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+POLITE — clearly polite
+NEUTRAL — neither polite nor impolite
+IMPOLITE — clearly impolite

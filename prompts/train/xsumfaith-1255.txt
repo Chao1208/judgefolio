@@ -1,0 +1,13 @@
+Below is a news article from the BBC and a one-sentence summary of it. Decide whether the summary is faithful to the article: every piece of information in the summary must be stated in or directly supported by the article. A summary that adds information not found in the article (even if it might be true) or that contradicts the article is not faithful.
+
+[Article]
+{article}
+[End of article]
+
+Summary: {summary}
+
+Question: is the summary faithful to the article?
+
+Answer with exactly one word on the last line, chosen from:
+YES — the summary is faithful to the article
+NO — the summary contains information not supported by, or contradicting, the article

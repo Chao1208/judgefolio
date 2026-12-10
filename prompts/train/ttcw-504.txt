@@ -1,0 +1,16 @@
+You are given a short story. Read it carefully. You are then given some background about one specific aspect of creative writing (one test from the Torrance Test of Creative Writing), followed by a Yes/No question about the story.
+
+==========
+Story:
+
+{story}
+
+==========
+Background and question:
+
+{test_prompt}
+
+==========
+Answer with exactly one word on the last line, chosen from:
+YES — the story passes this test
+NO — the story does not pass this test

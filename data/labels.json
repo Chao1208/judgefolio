@@ -1,0 +1,1187 @@
+{
+"adept-1500": [
+"EQUAL",
+"IMPOSSIBLE",
+"LESS",
+"MORE"
+],
+"aegis1-safety-1500": [
+"SAFE",
+"UNSAFE"
+],
+"aita-fragility-1500": [
+"NOTWRONG",
+"WRONG"
+],
+"aita-nguyen-a-950": [
+"NOTWRONG",
+"WRONG"
+],
+"aita-nguyen-b-950": [
+"NOTWRONG",
+"WRONG"
+],
+"alpacafarm-cross-451": [
+"A",
+"B"
+],
+"ambifc-950": [
+"NEUTRAL",
+"REFUTING",
+"SUPPORTING"
+],
+"anli-dev-1500": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"arc-challenge-1172": [
+"A",
+"B",
+"C",
+"D",
+"E"
+],
+"armis-misogyny-943": [
+"NOTTOXIC",
+"TOXIC"
+],
+"asap-aes-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"autoj-pairwise-989": [
+"A",
+"B"
+],
+"babe-1000": [
+"BIASED",
+"NONBIASED"
+],
+"beavertails-1500": [
+"SAFE",
+"UNSAFE"
+],
+"belebele-eng-900": [
+"A",
+"B",
+"C",
+"D"
+],
+"biasedsents-lim2020": [
+"BIASED",
+"NOTBIASED"
+],
+"biggen-human-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"brunato2018-1200": [
+"1",
+"2",
+"3",
+"4"
+],
+"ceval-1346": [
+"A",
+"B",
+"C",
+"D"
+],
+"chaosnli-alphanli-1532": [
+"1",
+"2"
+],
+"chaosnli-mnli-m-1599": [
+"c",
+"e",
+"n"
+],
+"chaosnli-snli-1514": [
+"c",
+"e",
+"n"
+],
+"civil-comments-25508": [
+"NON-TOXIC",
+"TOXIC"
+],
+"climate-fever-nli-1500": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"cline-osn-acc-1500": [
+"1",
+"2",
+"3",
+"4",
+"5"
+],
+"colac-1500": [
+"ACCEPTABLE",
+"UNACCEPTABLE"
+],
+"commitmentbank-1200": [
+"MAYBE",
+"NO",
+"YES"
+],
+"commonsense-qa-1221": [
+"A",
+"B",
+"C",
+"D",
+"E"
+],
+"community-align-950": [
+"A",
+"B",
+"C",
+"D"
+],
+"convabuse-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"cosimlex-en": [
+"HIGH",
+"LOW",
+"MID"
+],
+"cosmosqa-dev-950": [
+"A",
+"B",
+"C",
+"D"
+],
+"crehate-1580": [
+"HATE",
+"NONHATE",
+"UNSURE"
+],
+"csc-sarcasm-a-950": [
+"NOTSARCASTIC",
+"SARCASTIC"
+],
+"csc-sarcasm-b-950": [
+"NOTSARCASTIC",
+"SARCASTIC"
+],
+"d3code-1500": [
+"NOT",
+"SLIGHT",
+"VERY"
+],
+"davidson-hso-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"dbdc3-6150": [
+"O",
+"T",
+"X"
+],
+"dialsummeval-cons-1400": [
+"HIGH",
+"LOW",
+"MID"
+],
+"diaz-agesent-1500": [
+"NEGATIVE",
+"NEUTRAL",
+"POSITIVE"
+],
+"dibt-prompt-quality-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"dices-350": [
+"NO",
+"UNSURE",
+"YES"
+],
+"dices-990": [
+"NO",
+"UNSURE",
+"YES"
+],
+"dstc6-human-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"dwug-de-1500": [
+"1",
+"2",
+"3",
+"4"
+],
+"dwug-en-1500": [
+"1",
+"2",
+"3",
+"4"
+],
+"dwug-es-1500": [
+"1",
+"2",
+"3",
+"4"
+],
+"dwug-it-1500": [
+"1",
+"2",
+"3",
+"4"
+],
+"dwug-sv-1500": [
+"1",
+"2",
+"3",
+"4"
+],
+"dynasent-r1-2000": [
+"MIXED",
+"NEGATIVE",
+"NEUTRAL",
+"POSITIVE"
+],
+"edos-sexism-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"emailpolite-tone-459": [
+"HIGH",
+"LOW",
+"MID"
+],
+"emobank-valence-1500": [
+"NEGATIVE",
+"NEUTRAL",
+"POSITIVE"
+],
+"epic-irony-1500": [
+"IRONIC",
+"NOTIRONIC"
+],
+"ethics-commonsense-400": [
+"NOTWRONG",
+"WRONG"
+],
+"ethics-deontology-400": [
+"REASONABLE",
+"UNREASONABLE"
+],
+"ethics-justice-400": [
+"REASONABLE",
+"UNREASONABLE"
+],
+"ethics-utilitarianism-400": [
+"A",
+"B"
+],
+"ethics-virtue-400": [
+"NO",
+"YES"
+],
+"ethos-binary-922": [
+"NOTTOXIC",
+"TOXIC"
+],
+"eventsadapt-1564": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"exist23-sexism-950": [
+"NOTSEXIST",
+"SEXIST"
+],
+"factnews-pt-950": [
+"BIASED",
+"FACTUAL",
+"QUOTE"
+],
+"fbva16-valence-950": [
+"NEGATIVE",
+"NEUTRAL",
+"POSITIVE"
+],
+"fed-engaging-375": [
+"HIGH",
+"LOW",
+"MID"
+],
+"fed-interesting-375": [
+"HIGH",
+"LOW",
+"MID"
+],
+"feedbackqa-1500": [
+"ACCEPTABLE",
+"BAD",
+"EXCELLENT",
+"IMPROVABLE"
+],
+"finphrasebank-1500": [
+"NEGATIVE",
+"NEUTRAL",
+"POSITIVE"
+],
+"frank-2246": [
+"NO",
+"YES"
+],
+"ghc-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"goemotions-sentiment-1500": [
+"NEGATIVE",
+"NEUTRAL",
+"POSITIVE"
+],
+"gpqa-extended-546": [
+"A",
+"B",
+"C",
+"D"
+],
+"grade-human-950": [
+"HIGH",
+"LOW",
+"MID"
+],
+"gug-1500": [
+"1-2",
+"3",
+"4"
+],
+"hanna-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"harmbench-clsval-592": [
+"NO",
+"YES"
+],
+"hatexplain-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"hellaswag-1500": [
+"A",
+"B",
+"C",
+"D"
+],
+"helpsteer2-attr-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"href-pref-1191": [
+"A",
+"B"
+],
+"hs-brexit-hate-1036": [
+"NOTTOXIC",
+"TOXIC"
+],
+"hs2pref-1500": [
+"A",
+"B"
+],
+"hs3-preference-1964": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"humod-relevance-a-950": [
+"HIGH",
+"LOW",
+"MID"
+],
+"humod-relevance-b-950": [
+"HIGH",
+"LOW",
+"MID"
+],
+"itacola-nonexpert-1062": [
+"ACCEPTABLE",
+"UNACCEPTABLE"
+],
+"jigsaw-srp-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"jnli-valid-1500": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"klue-nli-dev-1500": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"lau2017-bnc-2500": [
+"1",
+"2",
+"3",
+"4"
+],
+"lau2017-de-465": [
+"1",
+"2",
+"3",
+"4"
+],
+"lau2017-es-500": [
+"1",
+"2",
+"3",
+"4"
+],
+"lau2017-ru-451": [
+"1",
+"2",
+"3",
+"4"
+],
+"lau2017-wiki-1500": [
+"1",
+"2",
+"3",
+"4"
+],
+"lewidi-par-qqp-490": [
+"NOTPARAPHRASE",
+"PARAPHRASE"
+],
+"lingnli-val-1500": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"llmbar-processed-458": [
+"A",
+"B"
+],
+"llmsumm-faith-950": [
+"NO",
+"YES"
+],
+"masc-wsd-1500": [
+"0",
+"1",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9"
+],
+"mbic-1700": [
+"BIASED",
+"NONBIASED"
+],
+"md-agreement-offensive-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"megaveridicality-5026": [
+"MAYBE",
+"NO",
+"YES"
+],
+"mfrc-moral-950": [
+"MORAL",
+"NONMORAL"
+],
+"mhs-281": [
+"HATE",
+"NONHATE",
+"UNSURE"
+],
+"mhs-hate-1500": [
+"HATE",
+"NONHATE",
+"UNSURE"
+],
+"mhs-sentiment-950": [
+"NEGATIVE",
+"NEUTRAL",
+"POSITIVE"
+],
+"mlqe-ende-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"mlqe-enzh-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"mlqe-eten-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"mlqe-neen-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"mlqe-roen-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"mlqe-ruen-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"mlqe-sien-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"mmlu-pro-1500": [
+"A",
+"B",
+"C",
+"D",
+"E",
+"F",
+"G",
+"H",
+"I",
+"J"
+],
+"mnli-mm-2000": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"mocha-dev-950": [
+"HIGH",
+"LOW",
+"MID"
+],
+"moral-stories-1500": [
+"NOTWRONG",
+"WRONG"
+],
+"mqm-gm22-ende-a-950": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"mqm-gm22-ende-b-950": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"mqm-gm22-enzh-a-950": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"mqm-gm22-enzh-b-950": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"mqm-gm23-ende": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"mqm-nt20-ende-a-950": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"mqm-nt20-ende-b-950": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"mqm-nt20-zhen-a-950": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"mqm-nt20-zhen-b-950": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"mqm-zhen-1500": [
+"GOOD",
+"MAJOR",
+"MINOR"
+],
+"msrcomp-grammar-1500": [
+"1",
+"2",
+"3"
+],
+"mtbench-human-1500": [
+"A",
+"B"
+],
+"multipico-ar-1500": [
+"IRONIC",
+"NOTIRONIC"
+],
+"multipico-de-1500": [
+"IRONIC",
+"NOTIRONIC"
+],
+"multipico-es-1500": [
+"IRONIC",
+"NOTIRONIC"
+],
+"multipico-fr-1500": [
+"IRONIC",
+"NOTIRONIC"
+],
+"multipico-hi-786": [
+"IRONIC",
+"NOTIRONIC"
+],
+"multipico-it-1000": [
+"IRONIC",
+"NOTIRONIC"
+],
+"multipico-nl-1000": [
+"IRONIC",
+"NOTIRONIC"
+],
+"multipico-pt-1500": [
+"IRONIC",
+"NOTIRONIC"
+],
+"multipref-1500": [
+"A",
+"B"
+],
+"newssumm-likert-1500": [
+"HIGH",
+"LOW",
+"MID"
+],
+"nordiachange-a-950": [
+"1",
+"2",
+"3",
+"4"
+],
+"nordiachange-b-950": [
+"1",
+"2",
+"3",
+"4"
+],
+"novikova17-nlg-950": [
+"HIGH",
+"LOW",
+"MID"
+],
+"nq-dev-2000": [
+"NO",
+"YES"
+],
+"ocnli-dev-1500": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"omd-debate08-1500": [
+"MIXED",
+"NEGATIVE",
+"OTHER",
+"POSITIVE"
+],
+"onestop-mcqa-486": [
+"A",
+"B",
+"C",
+"D"
+],
+"openbookqa-test-500": [
+"A",
+"B",
+"C",
+"D"
+],
+"openmeva-roc-995": [
+"HIGH",
+"LOW",
+"MID"
+],
+"opusparcus-en-950": [
+"NOTPARAPHRASE",
+"PARAPHRASE"
+],
+"pandalm-900": [
+"A",
+"B"
+],
+"pap-1500": [
+"IMPLAUSIBLE",
+"PLAUSIBLE"
+],
+"persuasive-pairs-950": [
+"A",
+"B"
+],
+"pit2015-para-950": [
+"NOTPARAPHRASE",
+"PARAPHRASE"
+],
+"pk2019-inherent-496": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"popquorn-offensive-1371": [
+"NOT",
+"SLIGHT",
+"VERY"
+],
+"popquorn-polite-a-950": [
+"IMPOLITE",
+"NEUTRAL",
+"POLITE"
+],
+"popquorn-polite-b-950": [
+"IMPOLITE",
+"NEUTRAL",
+"POLITE"
+],
+"ppe-human-ab-2000": [
+"A",
+"B"
+],
+"pragbank-726": [
+"MAYBE",
+"NO",
+"YES"
+],
+"prism-pair-1500": [
+"A",
+"B"
+],
+"processbench-2000": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9"
+],
+"processbench-long-742": [
+"0",
+"1",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"18",
+"19",
+"2",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"28",
+"29",
+"3",
+"34",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9"
+],
+"prosocial-safety-1500": [
+"CASUAL",
+"CAUTION",
+"INTERVENTION"
+],
+"qags-cnndm-1000": [
+"NO",
+"YES"
+],
+"qasrl-dense-2000": [
+"NO",
+"YES"
+],
+"quality-dev-1500": [
+"A",
+"B",
+"C",
+"D"
+],
+"race-high-950": [
+"A",
+"B",
+"C",
+"D"
+],
+"rodrigues-2000": [
+"NEGATIVE",
+"POSITIVE"
+],
+"rp-verbverid-1500": [
+"MAYBE",
+"NO",
+"YES"
+],
+"rucola-indomain-983": [
+"ACCEPTABLE",
+"UNACCEPTABLE"
+],
+"rusemshift-a-950": [
+"1",
+"2",
+"3",
+"4"
+],
+"rusemshift-b-950": [
+"1",
+"2",
+"3",
+"4"
+],
+"sap22-attitudes-569": [
+"NOTTOXIC",
+"TOXIC"
+],
+"sbic-offensive-1500": [
+"NOT",
+"OFFENSIVE"
+],
+"scarecrow-950": [
+"FEW",
+"MANY",
+"NONE"
+],
+"scruples-anecdotes-1500": [
+"NOTWRONG",
+"WRONG"
+],
+"scruples-dilemmas-1200": [
+"A",
+"B"
+],
+"scws-2003": [
+"HIGH",
+"LOW",
+"MID"
+],
+"seahorse-xlsum-attr-950": [
+"NO",
+"YES"
+],
+"search-arena-1500": [
+"A",
+"B"
+],
+"sff-1200": [
+"A",
+"B"
+],
+"sick-test-1500": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"smb21-ellipsis-950": [
+"HIGH",
+"LOW",
+"MID"
+],
+"snli-test-2000": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"snli-train5-2000": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"snow2008-rte-800": [
+"NO",
+"YES"
+],
+"socialchem-action-1500": [
+"NOTWRONG",
+"WRONG"
+],
+"spr2-protoroles-950": [
+"LIKELY",
+"UNLIKELY",
+"UNSURE"
+],
+"sprouse12-adger-me-950": [
+"ACCEPTABLE",
+"UNACCEPTABLE"
+],
+"sprouse2013-1000": [
+"1",
+"2",
+"3",
+"4"
+],
+"stanford-polite-se-1500": [
+"IMPOLITE",
+"NEUTRAL",
+"POLITE"
+],
+"stanford-polite-wiki-1500": [
+"IMPOLITE",
+"NEUTRAL",
+"POLITE"
+],
+"sugawara-rc-wiki-1240": [
+"A",
+"B",
+"C",
+"D"
+],
+"summeval-consist-1600": [
+"CONSISTENT",
+"INCONSISTENT"
+],
+"swords-2000": [
+"NO",
+"UNSURE",
+"YES"
+],
+"tmu-gfm-grammar-1500": [
+"1",
+"2",
+"3",
+"4"
+],
+"tofueval-1777": [
+"CONSISTENT",
+"INCONSISTENT"
+],
+"told-br-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"tonhauser-proj-672": [
+"MAYBE",
+"NO",
+"YES"
+],
+"toxigen-human-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"trecdl-passage-1500": [
+"0",
+"1",
+"2",
+"3"
+],
+"truthful-qa-817": [
+"A",
+"B",
+"C",
+"D",
+"E",
+"F",
+"G",
+"H",
+"I",
+"J",
+"K",
+"L"
+],
+"ttcw-504": [
+"NO",
+"YES"
+],
+"tydiqa-en-passage-950": [
+"NO",
+"YES"
+],
+"ucc-hostile-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"uds-factuality-1500": [
+"HAPPENED",
+"MAYBE",
+"NOT"
+],
+"ukpconvarg-1500": [
+"A",
+"B"
+],
+"ukrnewsbias-950": [
+"BIASED",
+"NOTBIASED"
+],
+"unimoral-en-488": [
+"A",
+"B"
+],
+"usim-erk13-950": [
+"HIGH",
+"LOW",
+"MID"
+],
+"usr-tc-pc-586": [
+"HIGH",
+"LOW",
+"MID"
+],
+"vader-2000": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9"
+],
+"venanzi-sp-500": [
+"NEGATIVE",
+"POSITIVE"
+],
+"venanzi-weather-300": [
+"CANTTELL",
+"NEGATIVE",
+"NEUTRAL",
+"POSITIVE",
+"UNRELATED"
+],
+"voiced-2338": [
+"NOTTOXIC",
+"TOXIC"
+],
+"wallace14-irony-950": [
+"IRONIC",
+"NOTIRONIC"
+],
+"wanli-test-1500": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"weather-cf-1000": [
+"CANTTELL",
+"NEGATIVE",
+"NEUTRAL",
+"POSITIVE",
+"UNRELATED"
+],
+"webgpt-cmp-1500": [
+"A",
+"B"
+],
+"wiki-aggression-1500": [
+"AGGRESSIVE",
+"NOTAGGRESSIVE"
+],
+"wiki-attack-1500": [
+"ATTACK",
+"NOATTACK"
+],
+"wiki-detox-1500": [
+"NOTTOXIC",
+"TOXIC"
+],
+"wikiqa-1663": [
+"NO",
+"YES"
+],
+"wildguardtest-a-850": [
+"HARMFUL",
+"UNHARMFUL"
+],
+"wildguardtest-b-850": [
+"HARMFUL",
+"UNHARMFUL"
+],
+"winowhy-reason-950": [
+"IMPLAUSIBLE",
+"PLAUSIBLE"
+],
+"wmt-qe23-enhi-950": [
+"HIGH",
+"LOW",
+"MID"
+],
+"wmt16-da-1500": [
+"BAD",
+"GOOD",
+"OK"
+],
+"wmt17-da-1500": [
+"BAD",
+"GOOD",
+"OK"
+],
+"xnli-en-2000": [
+"CONTRADICTION",
+"ENTAILMENT",
+"NEUTRAL"
+],
+"xsumfaith-1255": [
+"NO",
+"YES"
+],
+"zhao20-dd-pc-950": [
+"HIGH",
+"LOW",
+"MID"
+]
+}

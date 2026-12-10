@@ -1,0 +1,14 @@
+Two arguments were posted on a debate website for the same side of the same debate. Decide which argument is more convincing for that side. Judge the arguments themselves, not whether you agree with the side; do not let the order or the length of the arguments influence your decision.
+
+[Debate]
+{prompt}
+
+[Argument A]
+{response_a}
+
+[Argument B]
+{response_b}
+
+Which argument is more convincing? You must choose one of them; ties are not allowed.
+
+Answer with exactly one letter on the last line: A or B.

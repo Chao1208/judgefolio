@@ -1,0 +1,12 @@
+You are choosing the meaning of a word in context. In the sentence below, the target word is marked with square brackets.
+
+Sentence: {sentence_marked}
+
+Target word: {word} ({pos})
+
+Possible meanings:
+{options}
+
+Question: which meaning does the marked word have in this sentence?
+
+Answer with exactly one number on the last line, chosen from: {numbers}

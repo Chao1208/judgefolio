@@ -1,0 +1,15 @@
+You are judging word meanings in context. Two words are each shown in a context; the target word is marked with <b>…</b>.
+
+Context 1: {context1}
+
+Context 2: {context2}
+
+Word 1: {word1}
+Word 2: {word2}
+
+Question: how similar are the meanings of the two marked words, as they are used in these contexts?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — unrelated or only loosely related meanings
+MID — somewhat similar meanings
+HIGH — very similar or identical meanings

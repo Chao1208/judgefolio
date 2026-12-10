@@ -1,0 +1,15 @@
+Below is an essay written by a US student in grade {grade} in response to the writing prompt shown. Trained raters scored such essays holistically on the official rubric for this prompt (ideas and content, organization, style / voice, and conventions, relative to grade-level expectations). Rate the overall quality of the essay. Names and other personal details were replaced by placeholders such as @PERSON1 or @CAPS1; ignore the placeholders.
+
+[Writing prompt]
+{essay_prompt}
+
+[Essay]
+{essay}
+[End of essay]
+
+Question: what is the overall quality of this essay on the rubric scale?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — lower third of the rubric scale (weak, undeveloped)
+MID — middle third of the rubric scale (adequate)
+HIGH — upper third of the rubric scale (strong, well developed)

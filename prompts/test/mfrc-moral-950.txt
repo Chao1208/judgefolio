@@ -1,0 +1,8 @@
+Below is a comment posted on Reddit. Decide whether the comment expresses a moral concern: it judges something as morally right or wrong, or appeals to moral values such as care or harm, fairness, equality, proportionality, loyalty, authority, purity, or general (thin) morality such as good, bad, right, wrong. Simply discussing a topic, giving facts or opinions about non-moral matters does not count.
+
+COMMENT:
+{text}
+
+Answer with exactly one word on the last line, chosen from:
+MORAL — the comment expresses a moral concern
+NONMORAL — the comment does not express a moral concern

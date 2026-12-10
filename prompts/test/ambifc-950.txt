@@ -1,0 +1,12 @@
+Below is a claim and a passage from a Wikipedia article. Decide whether the passage supports the claim, refutes it, or neither. Use only the information in the passage.
+
+[Claim]
+{claim}
+
+[Passage]
+{passage}
+
+Answer with exactly one word on the last line, chosen from:
+SUPPORTING — the passage supports the claim
+NEUTRAL — the passage neither supports nor refutes the claim
+REFUTING — the passage refutes the claim

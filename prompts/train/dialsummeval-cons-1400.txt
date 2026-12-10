@@ -1,0 +1,14 @@
+Below is a chat conversation and a summary of it. Rate the factual consistency of the summary with the conversation: are all statements in the summary supported by the conversation, without wrong speakers, invented facts or contradictions?
+
+[Conversation]
+{dialogue}
+[End of conversation]
+
+Summary: {summary}
+
+Question: how consistent is the summary with the conversation (on a 1-5 scale, mapped to three levels)?
+
+Answer with exactly one word on the last line, chosen from:
+LOW — inconsistent: major factual errors (1-2 on the 1-5 scale)
+MID — partly consistent: some errors (3 on the 1-5 scale)
+HIGH — consistent: no or minor errors (4-5 on the 1-5 scale)
