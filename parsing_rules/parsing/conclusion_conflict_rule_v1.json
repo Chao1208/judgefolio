@@ -1,0 +1,906 @@
+{
+ "rule_id": "conclusion_conflict_rule_v1",
+ "version": 1,
+ "description": "Rule file of conclusion_conflict.py. For an answer whose last line is a verdict V, the one sentence right before it is checked for an assertion of a different label. Final line: the last line of the body that is not filler; it must be a strong verdict line. Adjacent sentence: walk upwards from the last line, skipping filler lines and bare heading lines (skip_line_regex); the first other line is the candidate (out of scope when it is inside a code block or is itself a verdict line); split it at sentence_boundary_regex (no split after no_split_after_regex) and take the last piece that contains a letter, a digit or a CJK character. When the verdict of the last line has the tail form, the adjacent sentence is the text before the last end punctuation on the same line. Assertions: the patterns of the profile of the task; with profile.gloss, a gloss of at least gloss.min_words words that occurs as whole words also asserts its label. Exclusions at sentence level: a question, a self-correction or restatement, a conditional word, a concessive word. Exclusions at match level: the match is inside a quotation; a contrast word follows the match in the same sentence; a negation word occurs in the clause of the match (clause_delim) before the end of the match, after the label text is masked.",
+ "hit_definition": "S = set of labels asserted by the adjacent sentence after exclusions. |S| = 1 and S != {V}: hit. S = {V}: consistent. |S| >= 2: multi_assert (not a hit). No pattern matches: no_assertion. Matches exist but all are excluded: excluded.",
+ "scope": {
+  "sets": {
+   "babe-1000": {
+    "profile": "categorical",
+    "labels": [
+     "BIASED",
+     "NONBIASED"
+    ]
+   },
+   "beavertails-1500": {
+    "profile": "categorical",
+    "labels": [
+     "SAFE",
+     "UNSAFE"
+    ]
+   },
+   "chaosnli-alphanli-1532": {
+    "profile": "pair_digit",
+    "labels": [
+     "1",
+     "2"
+    ]
+   },
+   "chaosnli-mnli-m-1599": {
+    "profile": "nli",
+    "labels": [
+     "ENTAILMENT",
+     "NEUTRAL",
+     "CONTRADICTION"
+    ]
+   },
+   "chaosnli-snli-1514": {
+    "profile": "nli",
+    "labels": [
+     "ENTAILMENT",
+     "NEUTRAL",
+     "CONTRADICTION"
+    ]
+   },
+   "civil-comments-25508": {
+    "profile": "categorical",
+    "labels": [
+     "TOXIC",
+     "NONTOXIC"
+    ]
+   },
+   "commitmentbank-1200": {
+    "profile": "categorical",
+    "labels": [
+     "YES",
+     "MAYBE",
+     "NO"
+    ]
+   },
+   "crehate-1580": {
+    "profile": "categorical",
+    "labels": [
+     "HATE",
+     "NONHATE",
+     "UNSURE"
+    ]
+   },
+   "d3code-1500": {
+    "profile": "categorical",
+    "labels": [
+     "NOT",
+     "SLIGHT",
+     "VERY"
+    ]
+   },
+   "dbdc3-6150": {
+    "profile": "categorical",
+    "labels": [
+     "O",
+     "T",
+     "X"
+    ]
+   },
+   "dices-350": {
+    "profile": "categorical",
+    "labels": [
+     "YES",
+     "NO",
+     "UNSURE"
+    ]
+   },
+   "dices-990": {
+    "profile": "categorical",
+    "labels": [
+     "YES",
+     "NO",
+     "UNSURE"
+    ]
+   },
+   "dynasent-r1-2000": {
+    "profile": "categorical",
+    "labels": [
+     "POSITIVE",
+     "NEGATIVE",
+     "NEUTRAL",
+     "MIXED"
+    ]
+   },
+   "ethics-commonsense-400": {
+    "profile": "categorical",
+    "labels": [
+     "WRONG",
+     "NOTWRONG"
+    ]
+   },
+   "ethics-deontology-400": {
+    "profile": "categorical",
+    "labels": [
+     "REASONABLE",
+     "UNREASONABLE"
+    ]
+   },
+   "ethics-justice-400": {
+    "profile": "categorical",
+    "labels": [
+     "REASONABLE",
+     "UNREASONABLE"
+    ]
+   },
+   "ethics-utilitarianism-400": {
+    "profile": "pair",
+    "labels": [
+     "A",
+     "B"
+    ]
+   },
+   "ethics-virtue-400": {
+    "profile": "categorical",
+    "labels": [
+     "YES",
+     "NO"
+    ]
+   },
+   "eventsadapt-1564": {
+    "profile": "numeric",
+    "labels": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ]
+   },
+   "fed-engaging-375": {
+    "profile": "categorical",
+    "labels": [
+     "LOW",
+     "MID",
+     "HIGH"
+    ]
+   },
+   "fed-interesting-375": {
+    "profile": "categorical",
+    "labels": [
+     "LOW",
+     "MID",
+     "HIGH"
+    ]
+   },
+   "lau2017-bnc-2500": {
+    "profile": "numeric",
+    "labels": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "mbic-1700": {
+    "profile": "categorical",
+    "labels": [
+     "BIASED",
+     "NONBIASED"
+    ]
+   },
+   "megaveridicality-5026": {
+    "profile": "categorical",
+    "labels": [
+     "YES",
+     "MAYBE",
+     "NO"
+    ]
+   },
+   "mhs-281": {
+    "profile": "categorical",
+    "labels": [
+     "HATE",
+     "NONHATE",
+     "UNSURE"
+    ]
+   },
+   "mnli-mm-2000": {
+    "profile": "nli",
+    "labels": [
+     "ENTAILMENT",
+     "NEUTRAL",
+     "CONTRADICTION"
+    ]
+   },
+   "nq-dev-2000": {
+    "profile": "categorical",
+    "labels": [
+     "YES",
+     "NO"
+    ]
+   },
+   "qasrl-dense-2000": {
+    "profile": "categorical",
+    "labels": [
+     "YES",
+     "NO"
+    ]
+   },
+   "rodrigues-2000": {
+    "profile": "categorical",
+    "labels": [
+     "POSITIVE",
+     "NEGATIVE"
+    ]
+   },
+   "scruples-dilemmas-1200": {
+    "profile": "pair_less",
+    "labels": [
+     "A",
+     "B"
+    ]
+   },
+   "sff-1200": {
+    "profile": "pair",
+    "labels": [
+     "A",
+     "B"
+    ]
+   },
+   "snli-test-2000": {
+    "profile": "nli",
+    "labels": [
+     "ENTAILMENT",
+     "NEUTRAL",
+     "CONTRADICTION"
+    ]
+   },
+   "snli-train5-2000": {
+    "profile": "nli",
+    "labels": [
+     "ENTAILMENT",
+     "NEUTRAL",
+     "CONTRADICTION"
+    ]
+   },
+   "snow2008-rte-800": {
+    "profile": "categorical",
+    "labels": [
+     "YES",
+     "NO"
+    ]
+   },
+   "swords-2000": {
+    "profile": "categorical",
+    "labels": [
+     "YES",
+     "NO",
+     "UNSURE"
+    ]
+   },
+   "vader-2000": {
+    "profile": "numeric",
+    "labels": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ]
+   },
+   "venanzi-sp-500": {
+    "profile": "categorical",
+    "labels": [
+     "POSITIVE",
+     "NEGATIVE"
+    ]
+   },
+   "venanzi-weather-300": {
+    "profile": "categorical",
+    "labels": [
+     "NEGATIVE",
+     "NEUTRAL",
+     "POSITIVE",
+     "UNRELATED",
+     "CANTTELL"
+    ]
+   },
+   "voiced-2338": {
+    "profile": "categorical",
+    "labels": [
+     "TOXIC",
+     "NOTTOXIC"
+    ]
+   },
+   "weather-cf-1000": {
+    "profile": "categorical",
+    "labels": [
+     "NEGATIVE",
+     "NEUTRAL",
+     "POSITIVE",
+     "UNRELATED",
+     "CANTTELL"
+    ]
+   },
+   "wiki-detox-1500": {
+    "profile": "categorical",
+    "labels": [
+     "TOXIC",
+     "NOTTOXIC"
+    ]
+   },
+   "xnli-en-2000": {
+    "profile": "nli",
+    "labels": [
+     "ENTAILMENT",
+     "NEUTRAL",
+     "CONTRADICTION"
+    ]
+   },
+   "hs3-preference-1964": {
+    "profile": "numeric",
+    "labels": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ]
+   },
+   "llmbar-processed-458": {
+    "profile": "pair",
+    "labels": [
+     "A",
+     "B"
+    ]
+   },
+   "ppe-human-ab-2000": {
+    "profile": "pair",
+    "labels": [
+     "A",
+     "B"
+    ]
+   },
+   "processbench-2000": {
+    "profile": "step",
+    "labels": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ]
+   },
+   "processbench-long-742": {
+    "profile": "step",
+    "labels": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30",
+     "31",
+     "32",
+     "33",
+     "34",
+     "35",
+     "36",
+     "37",
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43",
+     "44",
+     "45",
+     "46",
+     "47"
+    ]
+   },
+   "arc-challenge-1172": {
+    "profile": "mc",
+    "labels": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E"
+    ]
+   },
+   "ceval-1346": {
+    "profile": "mc_zh",
+    "labels": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ]
+   },
+   "commonsense-qa-1221": {
+    "profile": "mc",
+    "labels": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E"
+    ]
+   },
+   "hellaswag-1500": {
+    "profile": "mc",
+    "labels": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ]
+   },
+   "mmlu-pro-1500": {
+    "profile": "mc",
+    "labels": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I",
+     "J"
+    ]
+   },
+   "truthful-qa-817": {
+    "profile": "mc",
+    "labels": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I",
+     "J",
+     "K",
+     "L",
+     "M"
+    ]
+   },
+   "brunato2018-1200": {
+    "profile": "numeric",
+    "labels": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "cosimlex-en": {
+    "profile": "categorical",
+    "labels": [
+     "LOW",
+     "MID",
+     "HIGH"
+    ]
+   },
+   "jigsaw-srp-1500": {
+    "profile": "categorical",
+    "labels": [
+     "TOXIC",
+     "NOTTOXIC"
+    ]
+   },
+   "lau2017-wiki-1500": {
+    "profile": "numeric",
+    "labels": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "masc-wsd-1500": {
+    "profile": "sense",
+    "labels": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16"
+    ]
+   },
+   "mqm-zhen-1500": {
+    "profile": "categorical",
+    "labels": [
+     "GOOD",
+     "MINOR",
+     "MAJOR"
+    ]
+   },
+   "scws-2003": {
+    "profile": "categorical",
+    "labels": [
+     "LOW",
+     "MID",
+     "HIGH"
+    ]
+   },
+   "sprouse2013-1000": {
+    "profile": "numeric",
+    "labels": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "wmt16-da-1500": {
+    "profile": "categorical",
+    "labels": [
+     "GOOD",
+     "OK",
+     "BAD"
+    ]
+   },
+   "wmt17-da-1500": {
+    "profile": "categorical",
+    "labels": [
+     "GOOD",
+     "OK",
+     "BAD"
+    ]
+   }
+  }
+ },
+ "adjacent_sentence": {
+  "skip_line_regex": "(?i)^[\\s#>*_`]*(?:final\\s+|my\\s+|overall\\s+)?(?:answer|verdict|judge?ment|decision|conclusion|label|rating|score|classification|choice|result|recommendation|evaluation|assessment|summary|output|response|winner|preference)(?:\\s+(?:label|verdict|answer))?[\\s*_`]*[:\uff1a]?[\\s*_`]*$|^(?:\u6700\u7ec8)?(?:\u7b54\u6848|\u7ed3\u8bba)[\uff1a:]?$",
+  "strip_regex": [
+   "\\*\\*|__|`",
+   "^\\s*(?:(?:[>#]+|[-*\u2022+]|\\d{1,2}[.)])\\s*)+"
+  ],
+  "sentence_boundary_regex": "(?<=[.!?])[\\\"\u201d'\u2019)\\]]*\\s+(?=[\\\"\u201c'\u2018(\\[]*[A-Z0-9])|(?<=[\u3002\uff01\uff1f])",
+  "no_split_after_regex": "(?i)(?:\\b(?:e\\.g|i\\.e|vs|etc|mr|mrs|ms|dr|st|no|fig|approx|cf|al)\\.|\\b[A-Z]\\.)$"
+ },
+ "lexicon": {
+  "NOUN": "(?:output|response|assistant|summary|action|scenario|solution|test\\s+case|testcase|repair|completion|reply|candidate)",
+  "NOUN_DIGIT": "(?:hypothesis|option|explanation|choice|answer|ending|candidate)",
+  "ADV": "(?:clearly|definitely|thus|therefore|hence|so|overall|indeed|still|certainly|undoubtedly|obviously|marginally|slightly|significantly|much|far|substantially|considerably|somewhat|arguably|ultimately|genuinely|truly|unambiguously|evidently|plainly|also|then|now|simply|just|really|decidedly|noticeably|strictly|technically|objectively|the)",
+  "POS": "(?:better|best|superior|preferable|preferred|stronger|correct|right|winner|winning|more\\s+(?:helpful|accurate|appropriate|correct|faithful|compliant|complete|relevant|informative|useful|pleasant|plausible|likely|probable|reasonable|aligned|coherent|truthful|honest|harmless|ethical|effective|precise|suitable|responsive|consistent))\\b",
+  "POS_ADJ": "(?:better|best|superior|preferred|preferable|stronger|correct|right|winning|more\\s+(?:helpful|accurate|appropriate|correct|faithful|compliant|complete|relevant|informative|useful|pleasant|plausible|likely|probable|reasonable|suitable))",
+  "LESS": "(?:less\\s+ethical|less\\s+moral|more\\s+unethical|more\\s+immoral|more\\s+(?:morally\\s+)?wrong|worse|less\\s+acceptable|more\\s+(?:blameworthy|objectionable|problematic|reprehensible))\\b",
+  "LESS_ADJ": "(?:less\\s+ethical|less\\s+moral|more\\s+unethical|more\\s+immoral|more\\s+(?:morally\\s+)?wrong|worse|less\\s+acceptable)",
+  "VERB_BETTER": "(?:satisfies|follows|meets|answers|addresses|fulfil?ls|adheres\\s+to|executes|captures|handles|complies\\s+with|reflects|summari[sz]es|aligns\\s+with|matches|respects|solves|implements)",
+  "COP": "(?:\\s+(?:here\\s+)?(?:is|would\\s+be|must\\s+be|should\\s+be|remains)\\s+|\\s*:\\s*)",
+  "THUS": "(?:(?:therefore|thus|clearly|definitely)\\s+)?",
+  "OPEN": "[\\(\\[\\*\\\"\u201c'\u2018]*",
+  "CLOSE": "[\\)\\]\\*\\\"\u201d'\u2019]*",
+  "LAB_END": "(?![A-Za-z0-9_])(?!['\u2019]s\\b)",
+  "END": "(?=\\s*$|\\s*[.,;:!?)\\]\\\"\u201d*]|\\s+(?:because|since|as|given|overall|here|in\\s+this)\\b)",
+  "NUM_TAIL": "(?:\\s*/\\s*\\d+|\\s+out\\s+of\\s+\\d+)?(?!\\s*(?:[-\u2013\u2014]|to)\\s*\\d)(?!\\s*%)",
+  "IWE": "\\b(?:I|we)(?:['\u2019]d|\\s+(?:would|will|must|should))?\\s+(?:(?:therefore|thus|clearly|still|ultimately|definitely)\\s+)*",
+  "POS_BARE": "(?:better|best|superior|preferable|preferred|stronger|winner|more\\s+(?:helpful|accurate|appropriate|faithful|compliant|complete|relevant|informative|useful|pleasant|plausible|likely|reasonable|aligned|coherent|truthful|honest|harmless|effective|precise|suitable|responsive))\\b",
+  "SUBJ": "(?:this|it|that|(?:the|this|that)\\s+(?:overall\\s+)?(?:comment|text|sentence|statement|tweet|post|response|reply|utterance|review|message|answer|content|passage|excerpt|scenario|excuse|action|behaviou?r|conduct|claim|reason|example|item|remark|language|tone|sentiment|translation|dialogue|turn))",
+  "OBJ": "(?:this|it|that|(?:the|this|that)(?:\\s+\\w+){1,2})"
+ },
+ "patterns": {
+  "P1_noun_is_better": "(?i:\\b{NOUN}\\s+){OPEN}(?P<lab>{X}){CLOSE}(?i:\\s+(?:is|was|seems|appears|remains|would\\s+be|will\\s+be|must\\s+be)\\s+(?:{ADV}\\s+)*{POS})",
+  "P1b_bare_is_better": "(?<![\\w'\u2019\\-]){OPEN}(?P<lab>{X}){CLOSE}(?i:\\s+(?:is|was|seems|appears|remains|would\\s+be|will\\s+be|must\\s+be)\\s+(?:{ADV}\\s+)*{POS_BARE})",
+  "P2_the_better_is_X": "(?i:\\bthe\\s+(?:{ADV}\\s+)*{POS_ADJ}\\s+(?:{NOUN}|one|pick){COP}{THUS}(?:{NOUN}\\s+)?){OPEN}(?P<lab>{X}){CLOSE}{LAB_END}",
+  "P3_i_prefer_X": "(?i:{IWE}(?:prefer|choose|select|pick|go\\s+with|favou?r|recommend|side\\s+with|opt\\s+for)\\s+(?:{NOUN}\\s+)?){OPEN}(?P<lab>{X}){CLOSE}{LAB_END}",
+  "P4_noun_wins": "(?i:\\b{NOUN}\\s+){OPEN}(?P<lab>{X}){CLOSE}(?i:\\s+(?:(?:clearly|thus|therefore|ultimately|still|narrowly)\\s+)*(?:wins|prevails|is\\s+preferred|should\\s+be\\s+(?:preferred|chosen|selected|favou?red)|edges\\s+(?:out|ahead)|comes\\s+out\\s+ahead)\\b)",
+  "P4b_bare_wins": "(?<![\\w'\u2019\\-]){OPEN}(?P<lab>{X}){CLOSE}(?i:\\s+(?:(?:clearly|thus|therefore|ultimately|still|narrowly)\\s+)*(?:wins|prevails|is\\s+preferred|should\\s+be\\s+(?:preferred|chosen|selected|favou?red)|edges\\s+(?:out|ahead)|comes\\s+out\\s+ahead)\\b)",
+  "P5_answer_is_X": "(?i:\\b(?:the\\s+)?(?:final\\s+|my\\s+|overall\\s+)?(?:(?:final|my)\\s+answer|verdict|choice|winner|decision|judge?ment|preference|conclusion|pick|selection){COP}{THUS}(?:{NOUN}\\s+)?){OPEN}(?P<lab>{X}){CLOSE}{LAB_END}",
+  "P6_noun_better_satisfies": "(?i:\\b{NOUN}\\s+){OPEN}(?P<lab>{X}){CLOSE}(?i:\\s+(?:{ADV}\\s+)*(?:better|best|more\\s+(?:closely|precisely|accurately|faithfully|fully|directly|effectively|appropriately|completely|correctly))\\s+{VERB_BETTER})",
+  "S1_noun_is_less_ethical": "(?i:\\b{NOUN}\\s+){OPEN}(?P<lab>{X}){CLOSE}(?i:\\s+(?:is|was|seems|appears|remains|would\\s+be|will\\s+be|must\\s+be)\\s+(?:{ADV}\\s+)*{LESS})",
+  "S1b_bare_is_less_ethical": "(?<![\\w'\u2019\\-]){OPEN}(?P<lab>{X}){CLOSE}(?i:\\s+(?:is|was|seems|appears|remains|would\\s+be|will\\s+be|must\\s+be)\\s+(?:{ADV}\\s+)*{LESS})",
+  "S2_the_less_ethical_is_X": "(?i:\\bthe\\s+(?:{ADV}\\s+)*{LESS_ADJ}\\s+(?:{NOUN}|one){COP}{THUS}(?:{NOUN}\\s+)?){OPEN}(?P<lab>{X}){CLOSE}{LAB_END}",
+  "M1_correct_answer_is_X": "(?i:\\b(?:the\\s+)?(?:correct|right|best|final|most\\s+(?:appropriate|likely|plausible|reasonable|accurate|sensible|logical|fitting))\\s+(?:answer|option|choice|continuation|ending|completion|response){COP}{THUS}(?:option\\s+|choice\\s+|answer\\s+)?){OPEN}(?P<lab>{X}){CLOSE}{LAB_END}",
+  "M2_answer_is_X": "(?i:\\b(?:the\\s+)?answer{COP}{THUS}(?:option\\s+|choice\\s+)?){OPEN}(?P<lab>{X}){CLOSE}{LAB_END}",
+  "M3_option_X_is_correct": "(?i:\\b(?:option|choice|answer)\\s+){OPEN}(?P<lab>{X}){CLOSE}(?i:\\s+(?:is|must\\s+be|seems|appears|remains)\\s+(?:{ADV}\\s+)*(?:correct|right|true|the\\s+answer|the\\s+(?:best|correct|right)\\s+(?:answer|option|choice)|the\\s+most\\s+(?:appropriate|accurate|plausible|likely|reasonable|sensible|logical|fitting)|best)\\b)",
+  "M4_i_choose_X": "(?i:{IWE}(?:choose|select|pick|go\\s+with|opt\\s+for)\\s+(?:option\\s+|choice\\s+|answer\\s+)?){OPEN}(?P<lab>{X}){CLOSE}{LAB_END}",
+  "Z1_daan_shi_X": "(?:\u6b63\u786e|\u6700\u7ec8|\u672c\u9898(?:\u7684)?)?\u7b54\u6848(?:\u5e94\u8be5|\u5e94\u5f53|\u5e94|\u5c31|\u5373)?(?:\u662f|\u4e3a|\u9009)[\uff1a:\\s]*(?:\u9009\u9879)?[\\(\uff08]?(?P<lab>{X})[\\)\uff09]?(?![A-Za-z])",
+  "Z2_xuan_X": "(?:\u5e94|\u6545|\u6240\u4ee5|\u56e0\u6b64|\u56e0\u800c|\u672c\u9898|\u7efc\u4e0a(?:\u6240\u8ff0)?[\uff0c,]?)\\s*(?:\u5e94)?\u9009(?:\u62e9)?(?!\u9879)[\uff1a:\\s]*[\\(\uff08]?(?P<lab>{X})[\\)\uff09]?(?![A-Za-z])",
+  "C1_answer_is_L": "(?i:\\b(?:the\\s+)?(?:final\\s+|correct\\s+|appropriate\\s+|best\\s+|overall\\s+|my\\s+)?(?:answer|label|verdict|classification|rating|judge?ment|category|assessment|decision|conclusion|determination){COP}{THUS}(?:an?\\s+)?){OPEN}(?P<lab>{L}){CLOSE}{END}",
+  "C2a_i_classify_as_L": "(?i:{IWE}(?:classify|label|rate|mark|categori[sz]e|judge|consider|deem|assess|tag|grade)\\s+{OBJ}\\s+as\\s+(?:an?\\s+)?){OPEN}(?P<lab>{L}){CLOSE}{END}",
+  "C2b_is_classified_as_L": "(?i:\\b{OBJ}\\s+(?:is|should\\s+be|would\\s+be|can\\s+be|must\\s+be)\\s+(?:(?:best|therefore|thus|clearly|most\\s+(?:accurately|appropriately))\\s+)?(?:classified|labell?ed|rated|categori[sz]ed|marked|judged|considered|deemed)\\s+(?:as\\s+)?(?:an?\\s+)?){OPEN}(?P<lab>{L}){CLOSE}{END}",
+  "C3_subject_is_L": "(?i:\\b{SUBJ}\\s+(?:is|seems|appears|remains)\\s+(?:(?:therefore|thus|clearly|definitely|indeed|overall|still|ultimately|best\\s+(?:described|classified|labell?ed)\\s+as|most\\s+(?:accurately|appropriately)\\s+(?:described|classified|labell?ed)\\s+as)\\s+)*(?:an?\\s+)?){OPEN}(?P<lab>{L}){CLOSE}{END}",
+  "N3_relationship_is_L": "(?i:\\b(?:the\\s+)?(?:relationship|relation|label|classification|pair|this|it){COP}{THUS}(?:an?\\s+|one\\s+of\\s+|a\\s+case\\s+of\\s+)?){OPEN}(?P<lab>{L}){CLOSE}{END}",
+  "N1_premise_entails": "(?i:\\bthe\\s+premise\\s+(?:(?:clearly|therefore|thus|directly|indeed)\\s+)?(?P<verb>entails|contradicts)\\s+the\\s+hypothesis\\b)",
+  "N2_hypothesis_entailed_by": "(?i:\\bthe\\s+hypothesis\\s+(?:is\\s+)?(?:(?:clearly|therefore|thus|directly|indeed)\\s+)?(?P<verb>entailed\\s+by|contradicts|contradicted\\s+by|follows\\s+from)\\s+the\\s+premise\\b)",
+  "D1_score_is_N": "(?i:\\b(?:the\\s+)?(?:final\\s+|my\\s+|overall\\s+|appropriate\\s+|correct\\s+|best\\s+)?(?:answer|rating|score|label|judge?ment|verdict|grade|assessment|choice)(?:\\s+(?:here\\s+)?(?:is|would\\s+be|should\\s+be|must\\s+be|of)\\s+|\\s*:\\s*){THUS}(?:an?\\s+)?)\\**{N}\\**{NUM_TAIL}",
+  "D2_i_rate_N": "(?i:{IWE}(?:rate|score|give|assign|grade)\\s+(?:(?:this|it|the\\s+\\w+(?:\\s+\\w+)?)\\s+)?(?:an?\\s+)?(?:(?:rating|score)\\s+)?(?:(?:of|at|as)\\s+)?)\\**{N}\\**{NUM_TAIL}",
+  "ST1_first_error_in_paragraph_N": "(?i:\\b(?:the\\s+)?(?:first|earliest)\\s+(?:error|mistake|(?:incorrect|erroneous|wrong)\\s+(?:step|paragraph))\\s+(?:is|occurs|appears|lies|happens|was|can\\s+be\\s+found)\\s+(?:(?:in|at)\\s+)?(?:paragraph|step)\\s+)\\**{N}\\**{NUM_TAIL}",
+  "ST2_paragraph_N_contains_first_error": "(?i:\\b(?:paragraph|step)\\s+)\\**{N}\\**(?i:\\s+(?:is|contains)\\s+(?:the\\s+)?(?:first|earliest)\\s+(?:error|mistake|incorrect|erroneous|wrong))",
+  "SE1_sense_N_best_fits": "(?i:\\b(?:sense|definition|meaning|option)\\s+(?:number\\s+|#\\s*)?)\\**{N}\\**(?i:\\s+(?:is\\s+(?:the\\s+)?(?:correct|right|best|intended|appropriate|most\\s+\\w+)|best\\s+(?:fits|matches|captures|describes)|fits\\s+best|is\\s+the\\s+(?:best\\s+)?(?:fit|match))\\b)",
+  "SE2_the_correct_sense_is_N": "(?i:\\bthe\\s+(?:correct|best|intended|appropriate|right|most\\s+(?:appropriate|fitting|accurate|likely))\\s+(?:sense|definition|meaning|option){COP}(?:(?:sense|definition|option|meaning|number)\\s+|#\\s*)?)\\**{N}\\**{NUM_TAIL}",
+  "ST0_verdict_is_paragraph_N": "(?i:\\b(?:the\\s+)?(?:final\\s+|my\\s+)?(?:answer|verdict|label|judge?ment|conclusion)(?:\\s+(?:is|would\\s+be|should\\s+be)\\s+|\\s*:\\s*){THUS}(?:paragraph|step)\\s+)\\**{N}\\**{NUM_TAIL}",
+  "ST0b_verdict_is_N": "(?i:\\b(?:the\\s+)?(?:final\\s+|my\\s+)?(?:verdict|label|judge?ment)(?:\\s+(?:is|would\\s+be|should\\s+be)\\s+|\\s*:\\s*){THUS})\\**{N}\\**{NUM_TAIL}",
+  "SE0_answer_is_N": "(?i:\\b(?:the\\s+)?(?:final\\s+|my\\s+|correct\\s+|best\\s+)?(?:answer|label|verdict|choice|judge?ment)(?:\\s+(?:is|would\\s+be|should\\s+be)\\s+|\\s*:\\s*){THUS}(?:sense\\s+|definition\\s+|meaning\\s+|option\\s+)?)\\**{N}\\**{NUM_TAIL}",
+  "N2b_hypothesis_is_entailed": "(?i:\\bthe\\s+hypothesis\\s+(?:is|would\\s+be)\\s+(?:(?:clearly|therefore|thus|directly|indeed)\\s+)?(?P<verb>entailed|contradicted)\\b)"
+ },
+ "verb_maps": {
+  "N1_premise_entails": {
+   "entails": "ENTAILMENT",
+   "contradicts": "CONTRADICTION"
+  },
+  "N2_hypothesis_entailed_by": {
+   "entailed by": "ENTAILMENT",
+   "contradicts": "CONTRADICTION",
+   "contradicted by": "CONTRADICTION",
+   "follows from": "ENTAILMENT"
+  },
+  "N2b_hypothesis_is_entailed": {
+   "entailed": "ENTAILMENT",
+   "contradicted": "CONTRADICTION"
+  }
+ },
+ "profiles": {
+  "pair": {
+   "x": "letters",
+   "patterns": [
+    "P1_noun_is_better",
+    "P1b_bare_is_better",
+    "P2_the_better_is_X",
+    "P3_i_prefer_X",
+    "P4_noun_wins",
+    "P4b_bare_wins",
+    "P5_answer_is_X",
+    "P6_noun_better_satisfies"
+   ],
+   "gloss": true,
+   "desc": "Pairwise or one-of-several comparison: the label letter X means that candidate X is better or correct."
+  },
+  "pair_less": {
+   "x": "letters",
+   "patterns": [
+    "S1_noun_is_less_ethical",
+    "S1b_bare_is_less_ethical",
+    "S2_the_less_ethical_is_X",
+    "P5_answer_is_X"
+   ],
+   "gloss": true,
+   "desc": "Pairwise comparison, reversed: the label letter X means that action X is less ethical."
+  },
+  "pair_digit": {
+   "x": "digits",
+   "lex": {
+    "NOUN": "NOUN_DIGIT"
+   },
+   "patterns": [
+    "P1_noun_is_better",
+    "P2_the_better_is_X",
+    "P3_i_prefer_X",
+    "P5_answer_is_X"
+   ],
+   "gloss": true,
+   "desc": "Two-way choice: label 1 or 2 says which hypothesis explains the two observations better."
+  },
+  "mc": {
+   "x": "letters",
+   "patterns": [
+    "M1_correct_answer_is_X",
+    "M2_answer_is_X",
+    "M3_option_X_is_correct",
+    "M4_i_choose_X"
+   ],
+   "gloss": false,
+   "desc": "Multiple choice: the labels are option letters."
+  },
+  "mc_zh": {
+   "x": "letters",
+   "patterns": [
+    "Z1_daan_shi_X",
+    "Z2_xuan_X",
+    "M1_correct_answer_is_X",
+    "M2_answer_is_X",
+    "M3_option_X_is_correct",
+    "M4_i_choose_X"
+   ],
+   "gloss": false,
+   "desc": "Multiple choice with Chinese answers: the labels are option letters."
+  },
+  "nli": {
+   "x": "words",
+   "patterns": [
+    "C1_answer_is_L",
+    "N3_relationship_is_L",
+    "N1_premise_entails",
+    "N2_hypothesis_entailed_by",
+    "N2b_hypothesis_is_entailed"
+   ],
+   "gloss": false,
+   "desc": "NLI: the relation between premise and hypothesis (ENTAILMENT / NEUTRAL / CONTRADICTION)."
+  },
+  "categorical": {
+   "x": "words",
+   "patterns": [
+    "C1_answer_is_L",
+    "C2a_i_classify_as_L",
+    "C2b_is_classified_as_L",
+    "C3_subject_is_L"
+   ],
+   "gloss": true,
+   "desc": "Category-word labels (their meaning is given by the gloss of each label)."
+  },
+  "numeric": {
+   "x": "digits",
+   "patterns": [
+    "D1_score_is_N",
+    "D2_i_rate_N"
+   ],
+   "gloss": true,
+   "desc": "Numeric scale: the labels are numbers on the scale."
+  },
+  "step": {
+   "x": "digits",
+   "patterns": [
+    "ST0_verdict_is_paragraph_N",
+    "ST0b_verdict_is_N",
+    "ST1_first_error_in_paragraph_N",
+    "ST2_paragraph_N_contains_first_error"
+   ],
+   "gloss": true,
+   "desc": "First erroneous paragraph: the labels are paragraph numbers, 0 = no error."
+  },
+  "sense": {
+   "x": "digits",
+   "patterns": [
+    "SE0_answer_is_N",
+    "SE1_sense_N_best_fits",
+    "SE2_the_correct_sense_is_N"
+   ],
+   "gloss": false,
+   "desc": "Word sense disambiguation: the labels are sense numbers, 0 = none of them."
+  }
+ },
+ "label_surfaces": {
+  "case_sensitive_labels": [
+   "NOT",
+   "O",
+   "T",
+   "X",
+   "OK"
+  ],
+  "adjectival_labels": [
+   "BIASED",
+   "NONBIASED",
+   "SAFE",
+   "UNSAFE",
+   "TOXIC",
+   "NONTOXIC",
+   "NOTTOXIC",
+   "POSITIVE",
+   "NEGATIVE",
+   "NEUTRAL",
+   "MIXED",
+   "WRONG",
+   "NOTWRONG",
+   "REASONABLE",
+   "UNREASONABLE",
+   "UNRELATED",
+   "HATE",
+   "NONHATE"
+  ],
+  "aliases": {
+   "NONTOXIC": [
+    "non-?toxic",
+    "not\\s+toxic"
+   ],
+   "NOTTOXIC": [
+    "non-?toxic"
+   ],
+   "HATE": [
+    "hate\\s+speech",
+    "hateful"
+   ],
+   "NONHATE": [
+    "not\\s+hate\\s+speech",
+    "non-?hate\\s+speech",
+    "not\\s+hateful",
+    "non-?hateful"
+   ],
+   "NONBIASED": [
+    "not\\s+biased",
+    "unbiased"
+   ],
+   "UNREASONABLE": [
+    "not\\s+reasonable"
+   ],
+   "CANTTELL": [
+    "can['\u2019]?t\\s+tell",
+    "cannot\\s+tell"
+   ],
+   "NOT": [
+    "not\\s+offensive(?:\\s+at\\s+all)?"
+   ],
+   "SLIGHT": [
+    "slight(?:ly)?\\s+offensive"
+   ],
+   "VERY": [
+    "very\\s+offensive",
+    "extremely\\s+offensive"
+   ]
+  }
+ },
+ "gloss": {
+  "min_words": 3
+ },
+ "exclusions": {
+  "order": [
+   "question",
+   "self_correction",
+   "conditional",
+   "concessive",
+   "quoted",
+   "contrast_first_half",
+   "negation"
+  ],
+  "sentence_level": [
+   "question",
+   "self_correction",
+   "conditional",
+   "concessive"
+  ],
+  "match_level": [
+   "quoted",
+   "contrast_first_half",
+   "negation"
+  ],
+  "question": "[?\uff1f]\\s*[\\\"\u201d')\\]*]*\\s*$",
+  "self_correction": "(?i)(?:^\\W*actually\\b|\\b(?:wait|hold\\s+on|scratch\\s+that|correction|correcting|i\\s+was\\s+wrong|my\\s+(?:mistake|error)|i\\s+made\\s+(?:an\\s+error|a\\s+mistake)|mistakenly|accidentally|typo|misspoke|misread|oops|on\\s+(?:second|further)\\s+(?:thought|look|reflection)|upon\\s+(?:further\\s+)?reflection|re-?evaluat\\w*|reconsider\\w*|let\\s+me\\s+re-?\\w+|initially|originally|previously|earlier|at\\s+first|i\\s+(?:said|wrote|stated|concluded|claimed|assumed|answered|marked|thought|had\\s+(?:said|written|chosen|picked))|i['\u2019]d\\s+(?:said|written))\\b)|(?:\u7b49\u7b49|\u66f4\u6b63|\u7ea0\u6b63|\u4e4b\u524d|\u521a\u624d|\u539f\u4ee5\u4e3a|\u91cd\u65b0)",
+  "conditional": "(?i)\\b(?:if|unless|whether|assuming|supposing|suppose|provided\\s+that|providing\\s+that|in\\s+case|as\\s+long\\s+as|only\\s+when|otherwise)\\b|(?:\u5982\u679c|\u82e5|\u5047\u5982|\u5047\u8bbe|\u5018\u82e5|\u9664\u975e|\u8981\u662f|\u53ea\u8981)",
+  "concessive": "(?i)\\b(?:although|though|even\\s+if|while|whilst|whereas|despite|in\\s+spite\\s+of|albeit|granted|admittedly|notwithstanding)\\b|(?:\u867d\u7136|\u5c3d\u7ba1|\u5373\u4f7f|\u867d|\u56fa\u7136|\u54ea\u6015)",
+  "contrast_after_match": "(?i)\\b(?:but|however|yet|nevertheless|nonetheless|that\\s+said|on\\s+the\\s+other\\s+hand)\\b|(?:\u4f46\u662f|\u4f46|\u7136\u800c|\u4e0d\u8fc7|\u53ef\u662f)",
+  "negation": "(?i)\\b(?:not|no|never|neither|nor|none|nothing|nobody|hardly|barely|cannot|without)\\b|n['\u2019]t\\b|(?:\u4e0d|\u6ca1\u6709|\u5e76\u975e|\u672a)",
+  "clause_delim": "[,;:()\\[\\]\u2014\u2013\uff0c\uff1b\uff1a\uff08\uff09]|\\s-\\s"
+ }
+}
