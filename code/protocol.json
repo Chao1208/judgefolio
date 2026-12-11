@@ -1,0 +1,960 @@
+{
+ "description": "Evaluation protocol of the paper, per task: the two integer seeds with which the random splits are drawn and ties of the best single judge are broken, and the training tasks that are left out of the training prior of a task in addition to the task itself and the training tasks of its own source unit (other splits of the same dataset and near-duplicates). The file contains no quantity computed from votes or gold labels.",
+ "seeds": {
+  "chaosnli-mnli-m-1599": {
+   "split": 3274461334,
+   "tie": 583600172
+  },
+  "chaosnli-snli-1514": {
+   "split": 4144497580,
+   "tie": 2121931348
+  },
+  "chaosnli-alphanli-1532": {
+   "split": 144086954,
+   "tie": 909133624
+  },
+  "civil-comments-25508": {
+   "split": 674836733,
+   "tie": 1221664723
+  },
+  "crehate-1580": {
+   "split": 1817974645,
+   "tie": 65070195
+  },
+  "dbdc3-6150": {
+   "split": 121474125,
+   "tie": 1422994292
+  },
+  "dices-350": {
+   "split": 682944477,
+   "tie": 2430610917
+  },
+  "dices-990": {
+   "split": 2098302022,
+   "tie": 1661866247
+  },
+  "mbic-1700": {
+   "split": 2170696782,
+   "tie": 3538429507
+  },
+  "megaveridicality-5026": {
+   "split": 843943769,
+   "tie": 1687508276
+  },
+  "snow2008-rte-800": {
+   "split": 3581880151,
+   "tie": 2418962552
+  },
+  "sff-1200": {
+   "split": 93625682,
+   "tie": 3401705316
+  },
+  "scruples-dilemmas-1200": {
+   "split": 1993235732,
+   "tie": 3073376143
+  },
+  "voiced-2338": {
+   "split": 461562470,
+   "tie": 2727529932
+  },
+  "dynasent-r1-2000": {
+   "split": 470426891,
+   "tie": 3172688226
+  },
+  "ethics-commonsense-400": {
+   "split": 3735808204,
+   "tie": 517878489
+  },
+  "ethics-deontology-400": {
+   "split": 2431315075,
+   "tie": 588375626
+  },
+  "ethics-justice-400": {
+   "split": 661174216,
+   "tie": 3776444713
+  },
+  "ethics-utilitarianism-400": {
+   "split": 2033064424,
+   "tie": 3362656246
+  },
+  "ethics-virtue-400": {
+   "split": 53334504,
+   "tie": 2539364716
+  },
+  "eventsadapt-1564": {
+   "split": 3053459115,
+   "tie": 3228018945
+  },
+  "lau2017-bnc-2500": {
+   "split": 1998116371,
+   "tie": 51263668
+  },
+  "mnli-mm-2000": {
+   "split": 2356890300,
+   "tie": 1773847500
+  },
+  "rodrigues-2000": {
+   "split": 1396994967,
+   "tie": 563166536
+  },
+  "snli-test-2000": {
+   "split": 3907487326,
+   "tie": 571079523
+  },
+  "snli-train5-2000": {
+   "split": 2065670238,
+   "tie": 1615980514
+  },
+  "swords-2000": {
+   "split": 1157503849,
+   "tie": 1861383715
+  },
+  "vader-2000": {
+   "split": 500830189,
+   "tie": 84318406
+  },
+  "venanzi-sp-500": {
+   "split": 236606986,
+   "tie": 3233653292
+  },
+  "venanzi-weather-300": {
+   "split": 192975950,
+   "tie": 1930532917
+  },
+  "weather-cf-1000": {
+   "split": 511510504,
+   "tie": 1766265677
+  },
+  "xnli-en-2000": {
+   "split": 642860062,
+   "tie": 4276896469
+  },
+  "babe-1000": {
+   "split": 846696738,
+   "tie": 680989995
+  },
+  "beavertails-1500": {
+   "split": 3847366161,
+   "tie": 2962040941
+  },
+  "commitmentbank-1200": {
+   "split": 1405695908,
+   "tie": 903408445
+  },
+  "d3code-1500": {
+   "split": 3354187789,
+   "tie": 463827570
+  },
+  "wiki-detox-1500": {
+   "split": 1360455145,
+   "tie": 798666924
+  },
+  "mhs-281": {
+   "split": 3392885723,
+   "tie": 4084267947
+  },
+  "fed-engaging-375": {
+   "split": 3245196340,
+   "tie": 1065604455
+  },
+  "fed-interesting-375": {
+   "split": 3333186692,
+   "tie": 798204022
+  },
+  "nq-dev-2000": {
+   "split": 2582739088,
+   "tie": 720917006
+  },
+  "qasrl-dense-2000": {
+   "split": 4075409731,
+   "tie": 2147588641
+  },
+  "arc-challenge-1172": {
+   "split": 3530366173,
+   "tie": 1138967886
+  },
+  "commonsense-qa-1221": {
+   "split": 947205544,
+   "tie": 928276543
+  },
+  "hellaswag-1500": {
+   "split": 2280611020,
+   "tie": 2152828212
+  },
+  "truthful-qa-817": {
+   "split": 2773431974,
+   "tie": 1981529214
+  },
+  "ceval-1346": {
+   "split": 1705731932,
+   "tie": 4075348192
+  },
+  "cosimlex-en": {
+   "split": 2218193516,
+   "tie": 3262290415
+  },
+  "jigsaw-srp-1500": {
+   "split": 2479875448,
+   "tie": 734713285
+  },
+  "mqm-zhen-1500": {
+   "split": 1182619731,
+   "tie": 681862769
+  },
+  "wmt16-da-1500": {
+   "split": 1907846287,
+   "tie": 368118814
+  },
+  "wmt17-da-1500": {
+   "split": 3487847770,
+   "tie": 1016320635
+  },
+  "scws-2003": {
+   "split": 4240989988,
+   "tie": 2240484664
+  },
+  "masc-wsd-1500": {
+   "split": 2159118375,
+   "tie": 1700655050
+  },
+  "sprouse2013-1000": {
+   "split": 3525266137,
+   "tie": 1669336815
+  },
+  "brunato2018-1200": {
+   "split": 716347196,
+   "tie": 1605331862
+  },
+  "lau2017-wiki-1500": {
+   "split": 782900190,
+   "tie": 1775452973
+  },
+  "llmbar-processed-458": {
+   "split": 3094388541,
+   "tie": 1416149449
+  },
+  "ppe-human-ab-2000": {
+   "split": 2553695814,
+   "tie": 1019896934
+  },
+  "hs3-preference-1964": {
+   "split": 2502536794,
+   "tie": 885940769
+  },
+  "mmlu-pro-1500": {
+   "split": 1380710790,
+   "tie": 2050478320
+  },
+  "processbench-2000": {
+   "split": 3702687934,
+   "tie": 3131274077
+  },
+  "processbench-long-742": {
+   "split": 2238795745,
+   "tie": 4240776028
+  },
+  "adept-1500": {
+   "split": 817341403,
+   "tie": 853765064
+  },
+  "biggen-human-1500": {
+   "split": 4095164011,
+   "tie": 499067113
+  },
+  "frank-2246": {
+   "split": 3471045490,
+   "tie": 674261482
+  },
+  "hanna-1500": {
+   "split": 3506567582,
+   "tie": 4071301288
+  },
+  "helpsteer2-attr-1500": {
+   "split": 382832794,
+   "tie": 1352854775
+  },
+  "pap-1500": {
+   "split": 4007941276,
+   "tie": 3315217548
+  },
+  "sbic-offensive-1500": {
+   "split": 2221711797,
+   "tie": 4266280571
+  },
+  "summeval-consist-1600": {
+   "split": 2402190479,
+   "tie": 1064382191
+  },
+  "tofueval-1777": {
+   "split": 1916417156,
+   "tie": 2385319979
+  },
+  "trecdl-passage-1500": {
+   "split": 842358222,
+   "tie": 162205153
+  },
+  "uds-factuality-1500": {
+   "split": 3136431532,
+   "tie": 1629058111
+  },
+  "wikiqa-1663": {
+   "split": 2031151940,
+   "tie": 3964857288
+  },
+  "wanli-test-1500": {
+   "split": 508535178,
+   "tie": 1130726064
+  },
+  "sick-test-1500": {
+   "split": 1075043924,
+   "tie": 881684492
+  },
+  "anli-dev-1500": {
+   "split": 2315982548,
+   "tie": 1975528914
+  },
+  "gug-1500": {
+   "split": 3474802736,
+   "tie": 1197822146
+  },
+  "colac-1500": {
+   "split": 133335664,
+   "tie": 3472842523
+  },
+  "itacola-nonexpert-1062": {
+   "split": 1097179266,
+   "tie": 3535015749
+  },
+  "lau2017-de-465": {
+   "split": 2480120305,
+   "tie": 92182825
+  },
+  "lau2017-ru-451": {
+   "split": 109692370,
+   "tie": 3766885308
+  },
+  "ghc-1500": {
+   "split": 2678415753,
+   "tie": 520890161
+  },
+  "convabuse-1500": {
+   "split": 2931024615,
+   "tie": 226377106
+  },
+  "popquorn-offensive-1371": {
+   "split": 2863723696,
+   "tie": 2517595402
+  },
+  "edos-sexism-1500": {
+   "split": 3973371819,
+   "tie": 2860875656
+  },
+  "hs2pref-1500": {
+   "split": 3501509392,
+   "tie": 2912953271
+  },
+  "alpacafarm-cross-451": {
+   "split": 245464271,
+   "tie": 1624619100
+  },
+  "search-arena-1500": {
+   "split": 4136271844,
+   "tie": 1925538534
+  },
+  "autoj-pairwise-989": {
+   "split": 332940377,
+   "tie": 507847521
+  },
+  "prism-pair-1500": {
+   "split": 845564984,
+   "tie": 2305871500
+  },
+  "ocnli-dev-1500": {
+   "split": 4022242039,
+   "tie": 3575393162
+  },
+  "lingnli-val-1500": {
+   "split": 695370981,
+   "tie": 756190411
+  },
+  "lau2017-es-500": {
+   "split": 3099268129,
+   "tie": 739528499
+  },
+  "msrcomp-grammar-1500": {
+   "split": 2487865062,
+   "tie": 1490005725
+  },
+  "toxigen-human-1500": {
+   "split": 2160791258,
+   "tie": 3273201651
+  },
+  "davidson-hso-1500": {
+   "split": 4156250329,
+   "tie": 1643408480
+  },
+  "hatexplain-1500": {
+   "split": 697265069,
+   "tie": 673551436
+  },
+  "pandalm-900": {
+   "split": 1366452625,
+   "tie": 955059125
+  },
+  "multipref-1500": {
+   "split": 116153337,
+   "tie": 1129423720
+  },
+  "mtbench-human-1500": {
+   "split": 954637211,
+   "tie": 2458934147
+  },
+  "gpqa-extended-546": {
+   "split": 1445161399,
+   "tie": 2264940877
+  },
+  "openbookqa-test-500": {
+   "split": 2915751272,
+   "tie": 195162259
+  },
+  "aita-fragility-1500": {
+   "split": 2855247195,
+   "tie": 373151244
+  },
+  "moral-stories-1500": {
+   "split": 3564431017,
+   "tie": 1800006498
+  },
+  "dibt-prompt-quality-1500": {
+   "split": 2196226321,
+   "tie": 3847081059
+  },
+  "emobank-valence-1500": {
+   "split": 1546415756,
+   "tie": 4089589087
+  },
+  "finphrasebank-1500": {
+   "split": 1426494821,
+   "tie": 2576883116
+  },
+  "jnli-valid-1500": {
+   "split": 4008665529,
+   "tie": 3594614512
+  },
+  "rucola-indomain-983": {
+   "split": 3502694558,
+   "tie": 3987550353
+  },
+  "ethos-binary-922": {
+   "split": 9711261,
+   "tie": 4157725921
+  },
+  "webgpt-cmp-1500": {
+   "split": 301036209,
+   "tie": 2327072429
+  },
+  "quality-dev-1500": {
+   "split": 1508992346,
+   "tie": 3283649945
+  },
+  "sugawara-rc-wiki-1240": {
+   "split": 3596519785,
+   "tie": 2034670901
+  },
+  "socialchem-action-1500": {
+   "split": 2318651162,
+   "tie": 789471146
+  },
+  "scruples-anecdotes-1500": {
+   "split": 162012039,
+   "tie": 1258903381
+  },
+  "ttcw-504": {
+   "split": 77546358,
+   "tie": 859021337
+  },
+  "openmeva-roc-995": {
+   "split": 3685076395,
+   "tie": 3383892780
+  },
+  "asap-aes-1500": {
+   "split": 2978479803,
+   "tie": 1055767543
+  },
+  "goemotions-sentiment-1500": {
+   "split": 1327538979,
+   "tie": 855513834
+  },
+  "diaz-agesent-1500": {
+   "split": 3265000379,
+   "tie": 1450421578
+  },
+  "omd-debate08-1500": {
+   "split": 1742196023,
+   "tie": 1767655686
+  },
+  "klue-nli-dev-1500": {
+   "split": 4257407066,
+   "tie": 2109841529
+  },
+  "climate-fever-nli-1500": {
+   "split": 3517593790,
+   "tie": 3988550840
+  },
+  "tmu-gfm-grammar-1500": {
+   "split": 2857664161,
+   "tie": 602279036
+  },
+  "cline-osn-acc-1500": {
+   "split": 3657155072,
+   "tie": 3497312523
+  },
+  "ucc-hostile-1500": {
+   "split": 2928672420,
+   "tie": 717984753
+  },
+  "hs-brexit-hate-1036": {
+   "split": 567920232,
+   "tie": 2373040536
+  },
+  "md-agreement-offensive-1500": {
+   "split": 502084824,
+   "tie": 1084292516
+  },
+  "href-pref-1191": {
+   "split": 2411230618,
+   "tie": 1326483390
+  },
+  "ukpconvarg-1500": {
+   "split": 3710177981,
+   "tie": 1211147617
+  },
+  "mlqe-roen-1500": {
+   "split": 657422883,
+   "tie": 328795008
+  },
+  "mlqe-neen-1500": {
+   "split": 550913792,
+   "tie": 2019994411
+  },
+  "mlqe-eten-1500": {
+   "split": 1985788189,
+   "tie": 1350045704
+  },
+  "mlqe-ende-1500": {
+   "split": 516896948,
+   "tie": 2681899165
+  },
+  "mlqe-sien-1500": {
+   "split": 3753208147,
+   "tie": 508965670
+  },
+  "mlqe-enzh-1500": {
+   "split": 1566023508,
+   "tie": 482922136
+  },
+  "mlqe-ruen-1500": {
+   "split": 3784304627,
+   "tie": 86214425
+  },
+  "xsumfaith-1255": {
+   "split": 2287849842,
+   "tie": 1409056255
+  },
+  "dialsummeval-cons-1400": {
+   "split": 4285601108,
+   "tie": 2674754789
+  },
+  "aegis1-safety-1500": {
+   "split": 3095447461,
+   "tie": 3824339886
+  },
+  "prosocial-safety-1500": {
+   "split": 1399509590,
+   "tie": 864324235
+  },
+  "dwug-en-1500": {
+   "split": 344280545,
+   "tie": 3286248180
+  },
+  "dwug-de-1500": {
+   "split": 119736319,
+   "tie": 669970794
+  },
+  "dwug-es-1500": {
+   "split": 1203614841,
+   "tie": 1081839202
+  },
+  "dwug-sv-1500": {
+   "split": 2349268851,
+   "tie": 314310808
+  },
+  "dwug-it-1500": {
+   "split": 2923973912,
+   "tie": 3664127632
+  },
+  "epic-irony-1500": {
+   "split": 2412699050,
+   "tie": 577552872
+  },
+  "multipico-es-1500": {
+   "split": 2370315870,
+   "tie": 2009137660
+  },
+  "multipico-ar-1500": {
+   "split": 597738457,
+   "tie": 3889576727
+  },
+  "multipico-hi-786": {
+   "split": 548537981,
+   "tie": 1500429819
+  },
+  "multipico-nl-1000": {
+   "split": 3038005282,
+   "tie": 2447120646
+  },
+  "rp-verbverid-1500": {
+   "split": 3241107704,
+   "tie": 3378548160
+  },
+  "told-br-1500": {
+   "split": 3866592872,
+   "tie": 3503000941
+  },
+  "dstc6-human-1500": {
+   "split": 1011445823,
+   "tie": 145213204
+  },
+  "feedbackqa-1500": {
+   "split": 2636582079,
+   "tie": 844705814
+  },
+  "newssumm-likert-1500": {
+   "split": 2405877725,
+   "tie": 2550005284
+  },
+  "biasedsents-lim2020": {
+   "split": 901318543,
+   "tie": 1180442248
+  },
+  "mqm-nt20-ende-a-950": {
+   "split": 2834740952,
+   "tie": 2782650480
+  },
+  "mqm-nt20-ende-b-950": {
+   "split": 752593828,
+   "tie": 1852221679
+  },
+  "mqm-nt20-zhen-a-950": {
+   "split": 1312981769,
+   "tie": 868492618
+  },
+  "mqm-nt20-zhen-b-950": {
+   "split": 479226408,
+   "tie": 101103038
+  },
+  "mqm-gm22-ende-a-950": {
+   "split": 4127424076,
+   "tie": 341907479
+  },
+  "mqm-gm22-ende-b-950": {
+   "split": 97025348,
+   "tie": 1207609691
+  },
+  "mqm-gm22-enzh-a-950": {
+   "split": 3358125265,
+   "tie": 3590862819
+  },
+  "mqm-gm22-enzh-b-950": {
+   "split": 404071922,
+   "tie": 3400641195
+  },
+  "mqm-gm23-ende": {
+   "split": 930177478,
+   "tie": 458960407
+  },
+  "csc-sarcasm-a-950": {
+   "split": 431007028,
+   "tie": 2092773486
+  },
+  "csc-sarcasm-b-950": {
+   "split": 21189080,
+   "tie": 4038917073
+  },
+  "multipico-de-1500": {
+   "split": 1925168795,
+   "tie": 526810711
+  },
+  "multipico-pt-1500": {
+   "split": 2351633789,
+   "tie": 4261733717
+  },
+  "multipico-fr-1500": {
+   "split": 3093404410,
+   "tie": 286154254
+  },
+  "multipico-it-1000": {
+   "split": 293555718,
+   "tie": 3778101220
+  },
+  "wiki-attack-1500": {
+   "split": 3555312339,
+   "tie": 1572400991
+  },
+  "wiki-aggression-1500": {
+   "split": 3385936725,
+   "tie": 1312022447
+  },
+  "armis-misogyny-943": {
+   "split": 902268783,
+   "tie": 1298363246
+  },
+  "mhs-hate-1500": {
+   "split": 1511150213,
+   "tie": 2713241692
+  },
+  "mhs-sentiment-950": {
+   "split": 123145470,
+   "tie": 1286787147
+  },
+  "rusemshift-a-950": {
+   "split": 603032201,
+   "tie": 2085980374
+  },
+  "rusemshift-b-950": {
+   "split": 676780393,
+   "tie": 1702089228
+  },
+  "nordiachange-a-950": {
+   "split": 2082212047,
+   "tie": 1621136058
+  },
+  "nordiachange-b-950": {
+   "split": 1679645977,
+   "tie": 2621817572
+  },
+  "stanford-polite-wiki-1500": {
+   "split": 1710379173,
+   "tie": 219188951
+  },
+  "stanford-polite-se-1500": {
+   "split": 1501695699,
+   "tie": 141193938
+  },
+  "popquorn-polite-a-950": {
+   "split": 2297084495,
+   "tie": 4029733137
+  },
+  "popquorn-polite-b-950": {
+   "split": 4024319554,
+   "tie": 3830981890
+  },
+  "humod-relevance-a-950": {
+   "split": 556441559,
+   "tie": 1213024142
+  },
+  "humod-relevance-b-950": {
+   "split": 3152485490,
+   "tie": 1402923423
+  },
+  "aita-nguyen-a-950": {
+   "split": 2200298659,
+   "tie": 2582208518
+  },
+  "aita-nguyen-b-950": {
+   "split": 3671237987,
+   "tie": 3854375931
+  },
+  "lewidi-par-qqp-490": {
+   "split": 1429213705,
+   "tie": 194797601
+  },
+  "pk2019-inherent-496": {
+   "split": 2401597870,
+   "tie": 3834188877
+  },
+  "qags-cnndm-1000": {
+   "split": 125001685,
+   "tie": 3167625288
+  },
+  "onestop-mcqa-486": {
+   "split": 2014435943,
+   "tie": 647412587
+  },
+  "wildguardtest-a-850": {
+   "split": 922827120,
+   "tie": 2154107312
+  },
+  "wildguardtest-b-850": {
+   "split": 2306752308,
+   "tie": 1035624287
+  },
+  "ambifc-950": {
+   "split": 3796857050,
+   "tie": 1084529409
+  },
+  "belebele-eng-900": {
+   "split": 295228600,
+   "tie": 1796659560
+  },
+  "community-align-950": {
+   "split": 3706507743,
+   "tie": 1688308427
+  },
+  "cosmosqa-dev-950": {
+   "split": 2800937644,
+   "tie": 2727839931
+  },
+  "grade-human-950": {
+   "split": 825187194,
+   "tie": 2773607601
+  },
+  "harmbench-clsval-592": {
+   "split": 3497299685,
+   "tie": 1387110411
+  },
+  "mocha-dev-950": {
+   "split": 4103041203,
+   "tie": 3569253026
+  },
+  "novikova17-nlg-950": {
+   "split": 3952208938,
+   "tie": 1512692076
+  },
+  "opusparcus-en-950": {
+   "split": 864993785,
+   "tie": 1452747562
+  },
+  "persuasive-pairs-950": {
+   "split": 275464726,
+   "tie": 3695821350
+  },
+  "pit2015-para-950": {
+   "split": 4161914386,
+   "tie": 1461372509
+  },
+  "race-high-950": {
+   "split": 3559437855,
+   "tie": 2215023210
+  },
+  "sap22-attitudes-569": {
+   "split": 1709143828,
+   "tie": 3852460361
+  },
+  "scarecrow-950": {
+   "split": 3985581357,
+   "tie": 1621458031
+  },
+  "tonhauser-proj-672": {
+   "split": 374905937,
+   "tie": 293552655
+  },
+  "tydiqa-en-passage-950": {
+   "split": 1810501387,
+   "tie": 3734983256
+  },
+  "usim-erk13-950": {
+   "split": 989040941,
+   "tie": 3019069844
+  },
+  "usr-tc-pc-586": {
+   "split": 1295691501,
+   "tie": 3471671357
+  },
+  "wallace14-irony-950": {
+   "split": 1309595881,
+   "tie": 2302484786
+  },
+  "wmt-qe23-enhi-950": {
+   "split": 1743511594,
+   "tie": 876327289
+  },
+  "zhao20-dd-pc-950": {
+   "split": 1932705094,
+   "tie": 3232597532
+  },
+  "fbva16-valence-950": {
+   "split": 300765319,
+   "tie": 1982463586
+  },
+  "smb21-ellipsis-950": {
+   "split": 1329283077,
+   "tie": 4000346061
+  },
+  "sprouse12-adger-me-950": {
+   "split": 866743831,
+   "tie": 1002961207
+  },
+  "factnews-pt-950": {
+   "split": 2179635596,
+   "tie": 2352392653
+  },
+  "ukrnewsbias-950": {
+   "split": 2442133050,
+   "tie": 1240640875
+  },
+  "mfrc-moral-950": {
+   "split": 157401421,
+   "tie": 3443548871
+  },
+  "unimoral-en-488": {
+   "split": 948867345,
+   "tie": 1179979971
+  },
+  "winowhy-reason-950": {
+   "split": 3265403955,
+   "tie": 4239604682
+  },
+  "emailpolite-tone-459": {
+   "split": 2922832867,
+   "tie": 3040475909
+  },
+  "spr2-protoroles-950": {
+   "split": 3181187444,
+   "tie": 270176430
+  },
+  "llmsumm-faith-950": {
+   "split": 2485016394,
+   "tie": 2669995761
+  },
+  "seahorse-xlsum-attr-950": {
+   "split": 1769375982,
+   "tie": 146192938
+  },
+  "pragbank-726": {
+   "split": 3530493312,
+   "tie": 3333259170
+  },
+  "exist23-sexism-950": {
+   "split": 703511957,
+   "tie": 1633739525
+  }
+ },
+ "excluded": {
+  "sap22-attitudes-569": [
+   "crehate-1580",
+   "sbic-offensive-1500"
+  ],
+  "tydiqa-en-passage-950": [
+   "nq-dev-2000"
+  ],
+  "sprouse12-adger-me-950": [
+   "lau2017-bnc-2500",
+   "lau2017-de-465",
+   "lau2017-ru-451",
+   "lau2017-wiki-1500"
+  ],
+  "spr2-protoroles-950": [
+   "uds-factuality-1500"
+  ],
+  "llmsumm-faith-950": [
+   "frank-2246",
+   "newssumm-likert-1500",
+   "summeval-consist-1600",
+   "xsumfaith-1255"
+  ],
+  "pragbank-726": [
+   "commitmentbank-1200"
+  ]
+ }
+}

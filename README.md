@@ -9,11 +9,13 @@ JudgeFolio selects and weights a panel of LLM judges by treating judge weighting
 | Path | Content |
 |---|---|
 | `data/` | Votes of the 30 LLM judges on every item of the 232 tasks of the paper (197 training tasks and 35 test tasks), gold labels for 209 of the tasks, and the table of source datasets |
+| `code/` | Method core (JudgeFolio, JudgeFolio-1, JudgeFolio (no prior), and the four baselines as plain functions, the calibrated constants, the computation of the training priors, a reader of `data/`, and one example) and, in `code/experiments/`, the scripts behind the results of the main text. The code runs only when the gold labels of all 232 tasks are supplied |
 | `prompts/` | Prompt templates of the 232 tasks |
+| `parsing_rules/` | Implementation of the rules that read a label from the free-text answer of a judge (Appendix G.1 of the paper), the label set and parsing switches of each task, and an offline example |
 | `supplementary/` | Supplementary Tables S1–S23, which the appendix of the paper refers to |
 | `lean/` | Lean 4 formalization of the theoretical statements of the paper |
 
-The experiment code is in preparation and will be added to this repository.
+The scripts behind the results of the appendix are in preparation and will be added to this repository.
 
 ## Third-party datasets are not redistributed
 
@@ -71,9 +73,27 @@ The vote files have 303,015 items in total. The training set has 272,373 items, 
 
 The judges are not named in these files. They appear as Judge01 to Judge30, in an order unrelated to Table G.1 of the paper, and the order is the same in every file. We do not provide the mapping from these names to the judges of Table G.1.
 
+## Code
+
+`code/` contains the method core of the paper in Python (NumPy and SciPy): the weights of JudgeFolio, JudgeFolio-1, and JudgeFolio (no prior), the four baselines (equal weights, one-coin, best single judge, Dawid–Skene), the Sharpe ratio and the weighted-majority accuracy, the random splits and the entropy-based selection of labeled items, and the computation of the training priors. `code/judgefolio/constants.py` holds the three calibrated constants of the paper. `code/experiments/` holds the scripts behind the results of the main text: the evaluation of every task, the paired differences with their bootstrap intervals (Table 1), the label savings, the data of Figure 2, and a script that lists every number of the main text next to the value printed in the paper. `code/README.md` maps each module to the sections and equations of the paper and each result of the main text to its script.
+
+**The code works on the complete data of the paper only.** The results of the paper are computed from all 232 tasks, with training priors computed from all 197 training tasks, and the gold labels of 23 tasks are not in this repository. The example and the experiment scripts check the gold labels first and stop, listing the missing tasks, unless the labels of all tasks are available. To run them, obtain the gold labels of the 23 tasks from the source datasets (`data/sources.csv`) and pass them with `--gold-dir`; the file format is described in `code/README.md`. With Python 3.11 or later (we used Python 3.12):
+
+    cd code
+    pip install -r requirements.txt
+    python examples/run_task.py --gold-dir <dir> --task ambifc-950 --budgets 0,10,50,200
+    python experiments/run_evaluation.py --gold-dir <dir> --split all --selection both
+    python experiments/main_text_numbers.py
+
+The example runs the seven methods on one task at a few labeling budgets and prints the Sharpe ratio, the accuracy, and the largest weights of each method. The last two commands evaluate every task and list the numbers of the main text; with the gold labels of the paper, they return the numbers printed in the paper. We checked the code on the complete data only and do not report results for a part of the tasks.
+
 ## Prompt templates
 
 `prompts/<split>/<task>.txt` is the prompt template of the task, the same for all judges. Fields in braces are filled with the fields of the item in our processed item files; the code that builds these fields from the source datasets will be released with the experiment code. In `gug-1500`, the template offers the answers 1 to 4, and the answers 1 and 2 are merged into one label. The directory covers all 232 tasks; tasks that were collected with the same template have identical files (158 distinct templates).
+
+## Parsing rules
+
+`parsing_rules/` contains the implementation of the parsing rules of Appendix G.1 of the paper: the code that maps the free-text answer of a judge to one label of the task, or to no vote when the answer does not correspond to a unique option. `parsing_rules/README.md` describes the rules in the order in which they are applied, and `parsing_rules/examples/parsing_demo.py` runs them on made-up answers with the Python standard library only. The answers of the judges are not released, so this repository contains no answer text and the votes in `data/votes/` cannot be regenerated from it; they were read from the answers we collected with these rules, and `parsing_rules/README.md` describes the small number of cells that were handled otherwise. The collection code (API client, caching, retries) is not included. No function in `parsing_rules/` takes a gold label or the name of a judge as input. The label lists in `parsing_rules/parsing/task_specs.json` can be ordered differently from `data/labels.json`, which the integers in the vote files index.
 
 ## Supplementary tables
 
@@ -100,7 +120,7 @@ The paper is on arXiv: [arXiv:2612.10937](https://arxiv.org/abs/2612.10937).
 
 ## License
 
-The code is released under the MIT License; see `LICENSE`.
+The code is released under the MIT License; see `LICENSE`. This includes all files of `parsing_rules/`, among them its two JSON files.
 
 The votes of the judges and the other files that we compiled in `data/`, `prompts/`, and `supplementary/` are released under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). The gold labels are derived from the source datasets and remain subject to the licenses of those datasets, which are listed in `data/sources.csv`.
 
