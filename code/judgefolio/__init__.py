@@ -15,8 +15,16 @@ Modules:
   evaluate    the seven methods on one task across labeling budgets
   summary     from splits to data sources, bootstrap intervals, paired differences, label savings
   diagnostics reference portfolio and alignment of the prior direction
+  variants    JudgeFolio and JudgeFolio-1 with one setting changed; intermediate methods
+  controls    baselines that are given a prior
+  supplement  functions of the supplementary analyses of the appendix
+  mincq       MinCq on the binary tasks
+  downstream  ranking held-out judges with aggregated labels
+  calibration the constants b, kappa_0, and nu from their definitions
+  optimism    optimism from selecting the method on the training set
 """
-from . import (baselines, constants, data, diagnostics, evaluate, methods, metrics,  # noqa: F401
-               portfolio, priors, selection, summary)
+from . import (baselines, calibration, constants, controls, data, diagnostics, downstream,  # noqa: F401
+               evaluate, methods, metrics, mincq, optimism, portfolio, priors, selection, summary,
+               supplement, variants)
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

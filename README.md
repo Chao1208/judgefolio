@@ -9,13 +9,11 @@ JudgeFolio selects and weights a panel of LLM judges by treating judge weighting
 | Path | Content |
 |---|---|
 | `data/` | Votes of the 30 LLM judges on every item of the 232 tasks of the paper (197 training tasks and 35 test tasks), gold labels for 209 of the tasks, and the table of source datasets |
-| `code/` | Method core (JudgeFolio, JudgeFolio-1, JudgeFolio (no prior), and the four baselines as plain functions, the calibrated constants, the computation of the training priors, a reader of `data/`, and one example) and, in `code/experiments/`, the scripts behind the results of the main text. The code runs only when the gold labels of all 232 tasks are supplied |
+| `code/` | Method core (JudgeFolio, JudgeFolio-1, JudgeFolio (no prior), and the four baselines as plain functions, the calibrated constants, the computation of the training priors, a reader of `data/`, and one example) and, in `code/experiments/`, the scripts behind the results of the main text and of the appendix. The code runs only when the gold labels of all 232 tasks are supplied |
 | `prompts/` | Prompt templates of the 232 tasks |
 | `parsing_rules/` | Implementation of the rules that read a label from the free-text answer of a judge (Appendix G.1 of the paper), the label set and parsing switches of each task, and an offline example |
 | `supplementary/` | Supplementary Tables S1–S23, which the appendix of the paper refers to |
 | `lean/` | Lean 4 formalization of the theoretical statements of the paper |
-
-The scripts behind the results of the appendix are in preparation and will be added to this repository.
 
 ## Third-party datasets are not redistributed
 
@@ -75,7 +73,7 @@ The judges are not named in these files. They appear as Judge01 to Judge30, in a
 
 ## Code
 
-`code/` contains the method core of the paper in Python (NumPy and SciPy): the weights of JudgeFolio, JudgeFolio-1, and JudgeFolio (no prior), the four baselines (equal weights, one-coin, best single judge, Dawid–Skene), the Sharpe ratio and the weighted-majority accuracy, the random splits and the entropy-based selection of labeled items, and the computation of the training priors. `code/judgefolio/constants.py` holds the three calibrated constants of the paper. `code/experiments/` holds the scripts behind the results of the main text: the evaluation of every task, the paired differences with their bootstrap intervals (Table 1), the label savings, the data of Figure 2, and a script that lists every number of the main text next to the value printed in the paper. `code/README.md` maps each module to the sections and equations of the paper and each result of the main text to its script.
+`code/` contains the method core of the paper in Python (NumPy and SciPy): the weights of JudgeFolio, JudgeFolio-1, and JudgeFolio (no prior), the four baselines (equal weights, one-coin, best single judge, Dawid–Skene), the Sharpe ratio and the weighted-majority accuracy, the random splits and the entropy-based selection of labeled items, and the computation of the training priors. `code/judgefolio/constants.py` holds the three calibrated constants of the paper. `code/experiments/` holds the scripts behind the results of the main text: the evaluation of every task, the paired differences with their bootstrap intervals (Table 1), the label savings, the data of Figure 2, and a script that lists the numbers of the main text next to the values printed in the paper. It also holds the scripts behind the other results: the appendix tables that summarize the main evaluation; the ablations, the sensitivity to the constants, and the baselines that are given a prior (Sections 4.2 and 4.5, Appendices C.4 and E.1 to E.3); the supplementary analyses of Appendices B.1, B.2, C.6, C.8, C.11, D.3, and G.4; and the downstream evaluation (Section 4.6, Appendix F), the optimism from selecting the method (Appendix E.4), and the calibration of the three constants (Appendix B.2); each group with a script that lists the printed numbers next to the recomputed values. `code/README.md` maps each module to the sections and equations of the paper and each result of the main text and of the appendix to its script, and describes how far the recomputed numbers agree with the printed ones.
 
 **The code works on the complete data of the paper only.** The results of the paper are computed from all 232 tasks, with training priors computed from all 197 training tasks, and the gold labels of 23 tasks are not in this repository. The example and the experiment scripts check the gold labels first and stop, listing the missing tasks, unless the labels of all tasks are available. To run them, obtain the gold labels of the 23 tasks from the source datasets (`data/sources.csv`) and pass them with `--gold-dir`; the file format is described in `code/README.md`. With Python 3.11 or later (we used Python 3.12):
 
@@ -89,7 +87,7 @@ The example runs the seven methods on one task at a few labeling budgets and pri
 
 ## Prompt templates
 
-`prompts/<split>/<task>.txt` is the prompt template of the task, the same for all judges. Fields in braces are filled with the fields of the item in our processed item files; the code that builds these fields from the source datasets will be released with the experiment code. In `gug-1500`, the template offers the answers 1 to 4, and the answers 1 and 2 are merged into one label. The directory covers all 232 tasks; tasks that were collected with the same template have identical files (158 distinct templates).
+`prompts/<split>/<task>.txt` is the prompt template of the task, the same for all judges. Fields in braces are filled with the fields of the item in our processed item files; the code that builds these fields from the source datasets is not part of this repository. In `gug-1500`, the template offers the answers 1 to 4, and the answers 1 and 2 are merged into one label. The directory covers all 232 tasks; tasks that were collected with the same template have identical files (158 distinct templates).
 
 ## Parsing rules
 
@@ -124,4 +122,4 @@ The code is released under the MIT License; see `LICENSE`. This includes all fil
 
 The votes of the judges and the other files that we compiled in `data/`, `prompts/`, and `supplementary/` are released under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). The gold labels are derived from the source datasets and remain subject to the licenses of those datasets, which are listed in `data/sources.csv`.
 
-Last updated: December 11, 2026.
+Last updated: December 14, 2026.

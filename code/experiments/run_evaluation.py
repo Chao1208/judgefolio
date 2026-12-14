@@ -15,6 +15,14 @@ written with
   pool                      (splits,) size of the labeling pool
   methods, budgets          names of the methods; budgets (-1 = full pool)
   split, family, source_unit, n_items, evaluable, n_training_tasks
+  n_clusters, largest_cluster, n_labels_min, n_labels_max, missing_rate,
+  missing_rate_max_judge, n_items_all_missing
+                            description of the task (Appendix G.4;
+                            diagnostics.task_description)
+  prior_level, prior_dispersion, prior_correlation, prior_eta, n_family_tasks
+                            the training prior of the task: m0, sigma0, rho_E,
+                            the variance ratio eta of Eq. (B.3), and the number
+                            of same-family training tasks behind it
 and, under entropy selection,
   reference_sharpe          (splits,) Sharpe ratio of the reference portfolio
                             of Section 4.4 on the evaluation set
@@ -22,6 +30,9 @@ and, under entropy selection,
                             judges' accuracies on the evaluation set
   n_family_sources          number of data sources among the same-family
                             training tasks behind the prior of the task
+  tilt_strength             (splits, budgets) tilt strength lambda_psi of
+                            JudgeFolio-1 (Section 3.6); nan where the budget
+                            exceeds the labeling pool
 A task whose file exists is skipped, so an interrupted run can be restarted
 with the same command. A file is written under a temporary name and then
 renamed, and a lock file keeps two runs from writing into the same directory.
@@ -39,7 +50,7 @@ import warnings
 import numpy as np
 
 import common as C
-from judgefolio import constants as CONST, data as JD, diagnostics as DG, evaluate as JE, metrics as MX, selection as SEL
+from judgefolio import constants as CONST, data as JD, diagnostics as DG, evaluate as JE, methods as MT, metrics as MX, selection as SEL
 
 STATE = {}
 
@@ -56,7 +67,7 @@ def evaluate_one(task, prior, nu, seeds, selection):
     rec = dict(sharpe=out["sharpe"], accuracy=out["accuracy"], n_eff=out["n_eff"], k=out["k"], pool=out["pool"])
     if selection == "entropy":
         splits = SEL.make_splits(task.cluster, task.entropy, seeds["split"]); n = task.n_items
-        ref, ali = np.full(len(splits), np.nan), np.full(len(splits), np.nan)
+        ref, ali = np.full(len(splits), np.nan), np.full(len(splits), np.nan); lam = np.full(out["k"].shape, np.nan)
         for i, r in enumerate(splits):
             ev = r["ev"]; pool = np.setdiff1d(np.arange(n), ev)
             with warnings.catch_warnings():
@@ -64,7 +75,10 @@ def evaluate_one(task, prior, nu, seeds, selection):
                 w = DG.reference_weights(task.R[pool], task.M[pool])
                 ref[i] = MX.sharpe(task.R[ev], task.M[ev], w[None])[0]
                 ali[i] = DG.prior_alignment(prior["g"], task.V[ev], task.y[ev])
-        rec.update(reference_sharpe=ref, alignment=ali)
+            for j, k in enumerate(out["k"][i]):
+                if k <= r["pool"]:
+                    seq = np.asarray(r["seq"][:k], int); lam[i, j] = MT.labeled_evidence(task.V[seq], task.y[seq], task.Kc)[1]
+        rec.update(reference_sharpe=ref, alignment=ali, tilt_strength=lam)
     return rec
 
 
@@ -81,6 +95,10 @@ def _work(name):
     meta = dict(split=np.array(task.split), family=np.array(task.family), source_unit=np.array(task.source_unit), n_items=np.array(task.n_items),
                 methods=np.array(JE.METHODS), budgets=np.array(CONST.BUDGETS), evaluable=np.array(rec is not None),
                 n_training_tasks=np.array(s["n_training_tasks"]))
+    prior = s["priors"][name]
+    meta.update({k: np.array(v) for k, v in DG.task_description(task.M, task.K, task.cluster).items() if k != "n_items"})
+    meta.update(prior_level=np.array(prior["m0"]), prior_dispersion=np.array(prior["sigma0"]), prior_correlation=np.array(prior["rho"]),
+                prior_eta=np.array(prior["eta"]), n_family_tasks=np.array(prior["n_family"]))
     if rec is not None and s["selection"] == "entropy":
         meta["n_family_sources"] = np.array(s["n_family_sources"][name])
     tmp = fp + ".tmp.npz"                       # numpy keeps a name that already ends in .npz

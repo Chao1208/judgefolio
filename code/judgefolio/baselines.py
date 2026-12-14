@@ -125,13 +125,24 @@ def top_m_weights(cc, nn, m, u):
 
 
 # ---------------- Dawid-Skene ----------------
-def dawid_skene_em(V, Kc, fix_idx=(), fix_y=(), part_idx=(), part_mask=None, smooth=1.0, n_iter=100, tol=1e-6):
+def onecoin_posterior(V, Kc, acc, eps=ACC_EPS):
+    """Class posterior of each item under the one-coin model with judge
+    accuracies `acc` (clipped to [eps, 1 - eps]) and a uniform class prior:
+    q_ic proportional to exp(sum_j 1[V_ij = c] log((Kc - 1) a_j / (1 - a_j)))."""
+    a = np.clip(np.asarray(acc, float), eps, 1 - eps); lw = np.log(max(int(Kc) - 1, 1e-12) * a / (1 - a))
+    O, _ = onehot_votes(np.asarray(V), int(Kc)); L = np.einsum("ijc,j->ic", O, lw)
+    L -= L.max(1, keepdims=True); q = np.exp(L)
+    return q / q.sum(1, keepdims=True)
+
+
+def dawid_skene_em(V, Kc, fix_idx=(), fix_y=(), part_idx=(), part_mask=None, smooth=1.0, n_iter=100, tol=1e-6, q0=None):
     """EM for the Dawid-Skene model (Dawid and Skene, 1979) on all items of a
     task, with full confusion matrices and Dirichlet pseudo-counts `smooth`.
     The posterior of the items fix_idx is clamped to their labels fix_y; the
     posterior of the items part_idx is restricted to the classes of part_mask.
-    Initialization: the soft majority vote. At most n_iter rounds; stops when
-    the largest change of a posterior is below tol.
+    Initialization: the soft majority vote, or the (n, Kc) posterior q0 when it
+    is given. At most n_iter rounds; stops when the largest change of a
+    posterior is below tol.
     Returns (posterior q, confusion matrices theta, class shares pi, rounds)."""
     Kc = int(Kc); O, _ = onehot_votes(V, Kc); n, p, _ = O.shape; O2 = O.reshape(n, p * Kc).astype(float)
     fi = np.asarray(fix_idx, int); fc = np.asarray(fix_y, int); pi_ = np.asarray(part_idx, int)
@@ -143,7 +154,10 @@ def dawid_skene_em(V, Kc, fix_idx=(), fix_y=(), part_idx=(), part_mask=None, smo
         if pm is not None:
             x = q[pi_] * pm; q[pi_] = x / x.sum(1, keepdims=True)
         return q
-    q = O.sum(1) + 1e-2; q = q / q.sum(1, keepdims=True)
+    if q0 is None:
+        q = O.sum(1) + 1e-2; q = q / q.sum(1, keepdims=True)
+    else:
+        q = np.array(q0, float, copy=True)
     q = clamp(q); it = 0; theta = pi = None
     for it in range(1, n_iter + 1):
         num = (q.T @ O2).reshape(Kc, p, Kc).transpose(1, 0, 2) + smooth
@@ -157,15 +171,18 @@ def dawid_skene_em(V, Kc, fix_idx=(), fix_y=(), part_idx=(), part_mask=None, smo
     return q, theta, pi, it
 
 
-def dawid_skene_weights(V, Kc, labeled, y, kbar):
+def dawid_skene_weights(V, Kc, labeled, y, kbar, init_accuracy=None):
     """Dawid-Skene baseline (Section 4.1): EM on the votes of all items of the
     task with the labeled items treated as known labels; the fitted accuracy
     of judge j is sum_c pi_c theta_j(c, c), and the weights are its log-odds.
     labeled: indices of the labeled items; y: (n,) class labels (only
     y[labeled] is read; a labeled item of unknown class, y = -1, is restricted
-    to its feasible classes)."""
+    to its feasible classes). With `init_accuracy` (one accuracy per judge) the
+    EM starts from the one-coin posterior of these accuracies instead of the
+    soft majority vote (the semi-supervised variants of Appendix C.4)."""
     V = np.asarray(V); rv = np.asarray(labeled, int); y = np.asarray(y)
     lab = rv[y[rv] >= 0] if len(rv) else rv; un = rv[y[rv] < 0] if len(rv) else rv
-    _, th, pid, _ = dawid_skene_em(V, Kc, lab, y[lab], un, feasible_classes(V[un], Kc) if len(un) else None)
+    q0 = None if init_accuracy is None else onecoin_posterior(V, Kc, init_accuracy)
+    _, th, pid, _ = dawid_skene_em(V, Kc, lab, y[lab], un, feasible_classes(V[un], Kc) if len(un) else None, q0=q0)
     acc = np.einsum("c,jc->j", np.asarray(pid, float), np.diagonal(np.asarray(th, float), axis1=1, axis2=2))
     return accuracy_weights(acc, kbar)

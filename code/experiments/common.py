@@ -133,6 +133,33 @@ def load_results(results, split, gold="majority", selection="entropy", need_extr
     return out
 
 
+DETAIL_KEYS = ("n_items", "n_clusters", "largest_cluster", "n_labels_min", "n_labels_max", "missing_rate", "missing_rate_max_judge", "n_items_all_missing",
+               "prior_level", "prior_dispersion", "prior_correlation", "prior_eta", "n_family_tasks", "n_family_sources")
+
+
+def load_task_details(results, split, gold="majority"):
+    """The description of each task, the values of its prior, and the tilt
+    strength of JudgeFolio-1, as stored by run_evaluation.py under entropy
+    selection (Appendix G.4, Supplementary Table S14; the tilt strength for the
+    statement of Appendix C.9). Returns a
+    dict with `names` (as in load_results), one (tasks,) array for each key of
+    DETAIL_KEYS, and `tilt` (tasks, budgets), the mean over splits of the tilt
+    strength. Stops if the result files come from a version of
+    run_evaluation.py that did not store these quantities."""
+    res = load_results(results, split, gold, "entropy", need_extras=False)
+    out = dict(names=res["names"], units=res["units"], families=res["families"]); rec = {k: [] for k in DETAIL_KEYS}; tilt = []
+    for n in res["names"]:
+        z = np.load(task_file(results, gold, "entropy", n), allow_pickle=False)
+        if "tilt_strength" not in z.files or "prior_level" not in z.files:
+            raise SystemExit("the result files under %s do not contain the task descriptions and the tilt strength; delete them and run "
+                             "run_evaluation.py again" % os.path.dirname(task_file(results, gold, "entropy", n)))
+        for k in DETAIL_KEYS:
+            rec[k].append(float(z[k]))
+        tilt.append(SM.mean_over_splits(z["tilt_strength"], z["k"], z["pool"]))
+    out.update({k: np.array(v) for k, v in rec.items()}); out["tilt"] = np.array(tilt)
+    return out
+
+
 def difference(res, a, b, metric="sharpe"):
     """Source-level paired difference (sources, budgets) of method a minus method b."""
     U = res["U"][metric]; return U[:, :, COL[a]] - U[:, :, COL[b]]

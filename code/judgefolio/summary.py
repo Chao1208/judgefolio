@@ -1,4 +1,7 @@
-"""Summaries of the evaluation across tasks and data sources (Section 4.1).
+"""Summaries of the evaluation across tasks and data sources (Section 4.1)
+and the further summaries of the appendix (pooled budgets and simultaneous
+intervals of Appendix C.7, means over data sources of Appendix C.10, the
+regressions of Appendix D.1, the alternative clusters of Appendix G.4).
 
 The paper reports a result in three steps: within a task, the mean over the
 random splits; within a data source, the mean over its tasks; across data
@@ -172,7 +175,7 @@ def first_nonnegative(ks, d):
     return float("nan")
 
 
-def labels_needed(S_method, S_reference, budgets, k_ref, max_budget=SAVING_MAX_BUDGET, rows=None):
+def labels_needed(S_method, S_reference, budgets, k_ref, max_budget=SAVING_MAX_BUDGET, rows=None, statistic=np.nanmedian):
     """Labels a method needs to match a reference method that has k_ref labels.
     S_method, S_reference: (sources, budgets) Sharpe ratios; budgets: the
     budget of each column (the full pool is coded as a negative number and is
@@ -180,27 +183,156 @@ def labels_needed(S_method, S_reference, budgets, k_ref, max_budget=SAVING_MAX_B
     with k' labels minus reference with k_ref labels" is taken per data source
     and its median over data sources is formed; the result is the smallest k'
     at which this median is nonnegative (linear interpolation). `rows` selects
-    data sources (a bootstrap draw)."""
+    data sources (a bootstrap draw). `statistic` replaces the median over data
+    sources (np.nanmean in Appendix C.10)."""
     budgets = list(budgets); jj = [j for j, k in enumerate(budgets) if 0 <= k <= max_budget]; ks = [budgets[j] for j in jj]
     a = S_method if rows is None else S_method[rows]; b = S_reference if rows is None else S_reference[rows]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        d = np.nanmedian(a[:, jj] - b[:, [budgets.index(k_ref)]], 0)
+        d = statistic(a[:, jj] - b[:, [budgets.index(k_ref)]], 0)
     return first_nonnegative(ks, d)
 
 
-def label_saving(S_method, S_reference, budgets, groups, k_refs=SAVING_BUDGETS, n_boot=N_BOOT, seed=SAVING_SEED):
+def label_saving(S_method, S_reference, budgets, groups, k_refs=SAVING_BUDGETS, n_boot=N_BOOT, seed=SAVING_SEED, statistic=np.nanmedian):
     """Label savings of a method against a reference method at each reference
     budget of k_refs: labels needed, saving in percent (1 - needed / k_ref),
     and their family-clustered bootstrap 95% intervals. A draw in which the
     method never matches the reference counts as an infinite number of labels,
-    so the upper end of an interval can be None. Returns {k_ref: dict}."""
+    so the upper end of an interval can be None. `statistic` as in
+    labels_needed. Returns {k_ref: dict}."""
     out = {}; draws = cluster_draws(groups, n_boot, seed); fin = lambda v: float(v) if np.isfinite(v) else None
     for k_ref in k_refs:
-        kn = labels_needed(S_method, S_reference, budgets, k_ref)
-        b = np.array([labels_needed(S_method, S_reference, budgets, k_ref, rows=ix) for ix in draws]); b = np.where(np.isfinite(b), b, np.inf)
+        kn = labels_needed(S_method, S_reference, budgets, k_ref, statistic=statistic)
+        b = np.array([labels_needed(S_method, S_reference, budgets, k_ref, rows=ix, statistic=statistic) for ix in draws]); b = np.where(np.isfinite(b), b, np.inf)
         q = [float(np.percentile(b, p)) for p in (2.5, 97.5)]
         out[k_ref] = dict(k_needed=fin(kn), saving_pct=None if not np.isfinite(kn) else 100 * (1 - kn / k_ref), k_needed_ci=[fin(v) for v in q],
                           saving_pct_ci=[None if not np.isfinite(v) else 100 * (1 - v / k_ref) for v in q[::-1]],
                           share_draws_saving=float((b < k_ref).mean()), share_draws_never=float(np.isinf(b).mean()))
     return out
+
+
+# ---------------- further summaries of the appendix ----------------
+def statistic_interval(x, groups, statistic=np.mean, n_boot=N_BOOT, seed=BOOT_SEED):
+    """Family-clustered bootstrap 95% interval of `statistic` of x (one value
+    per data source), from the draws of median_interval. With np.median it is
+    median_interval; Appendix C.10 uses np.mean."""
+    x = np.asarray(x, float)
+    bs = np.array([statistic(x[ix]) for ix in cluster_draws(groups, n_boot, seed)])
+    return [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
+
+
+def mean_stat(x, groups, n_boot=N_BOOT, seed=BOOT_SEED):
+    """paired_stat with the mean over data sources as the statistic (Appendix
+    C.10): number of data sources, mean, median, numbers of positive and
+    negative data sources, and the bootstrap interval of the mean in `ci`.
+    None if no data source has a value."""
+    x = np.asarray(x, float); ok = np.isfinite(x)
+    if not ok.any():
+        return None
+    x, g = x[ok], np.asarray(groups)[ok]
+    return dict(n_units=int(len(x)), median=float(np.median(x)), mean=float(np.mean(x)), win=int((x > 0).sum()), lose=int((x < 0).sum()),
+                ci=statistic_interval(x, g, np.mean, n_boot, seed) if n_boot else None)
+
+
+def pooled_difference(D, columns):
+    """Paired difference averaged over a range of budgets (Appendix C.7).
+    D: (sources, budgets) paired differences, columns: the indices of the
+    budgets of the range. A data source without a value at one of them gets
+    nan. The result goes to paired_stat."""
+    return np.asarray(D, float)[:, list(columns)].mean(1)
+
+
+def least_squares(x, y):
+    """Least-squares line of y on x over the entries where both have a value
+    (Appendix D.1). Returns dict(n, slope, intercept, r2, spearman), or None
+    with fewer than three points or a constant x."""
+    x, y = np.asarray(x, float), np.asarray(y, float); ok = np.isfinite(x) & np.isfinite(y); x, y = x[ok], y[ok]
+    if len(x) < 3 or np.std(x) == 0:
+        return None
+    b, a = np.polyfit(x, y, 1); r = float(np.corrcoef(x, y)[0, 1])
+    return dict(n=int(len(x)), slope=float(b), intercept=float(a), r2=r * r, spearman=float(spearmanr(x, y)[0]))
+
+
+def gap_tasks(S_equal, S_reference, ui, nu, min_gap=0.01):
+    """The tasks that enter the gap closure of gap_closed (Appendix C.3):
+    dict(n_tasks, n_sources, median_gap), where median_gap is the median over
+    data sources of the gap between the reference portfolio and equal weights."""
+    den = np.asarray(S_reference, float) - np.asarray(S_equal, float); ok = np.isfinite(den) & (den > min_gap)
+    return dict(n_tasks=int(ok.sum()), n_sources=int(len(set(np.asarray(ui)[ok].tolist()))), median_gap=nanmedian(to_units(np.where(ok, den, np.nan), ui, nu)))
+
+
+def connected_clusters(units, families):
+    """Alternative bootstrap clusters of Appendix G.4: a data source whose
+    tasks belong to several families is merged with the clusters of those
+    families (connected components of the graph that links each data source to
+    the families of its tasks). units, families: one entry per task. Returns
+    the cluster label of each data source, in the sorted order of the data
+    sources (as source_units)."""
+    parent = {}
+
+    def find(a):
+        parent.setdefault(a, a)
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]; a = parent[a]
+        return a
+    for u, f in zip(units, families):
+        parent[find(("source", u))] = find(("family", f))
+    return np.array([find(("source", u))[1] for u in sorted(set(units))])
+
+
+# ---------------- simultaneous intervals (Appendix C.7) ----------------
+def cluster_picks(n_clusters, n_boot, seed=BOOT_SEED):
+    """(n_boot, n_clusters) indices of the clusters drawn with replacement. With
+    the same seed, the first rows are the draws of a shorter run, so the first
+    N_BOOT rows are the draws of the pointwise intervals (cluster_draws)."""
+    return np.random.default_rng(seed).integers(0, n_clusters, (n_boot, n_clusters))
+
+
+def bootstrap_medians(X, groups, picks):
+    """Medians of every column of X in every bootstrap draw. X: (sources,
+    cells) paired differences without missing values, one column per cell
+    (comparison and budget); a draw takes all data sources of the drawn
+    clusters and is used for all columns, which keeps the dependence between
+    the cells. Returns (draws, cells)."""
+    X = np.asarray(X, float); assert X.ndim == 2 and np.isfinite(X).all()
+    groups = np.asarray(groups); gs = sorted(set(groups.tolist())); idx = [np.where(groups == g)[0] for g in gs]
+    assert picks.shape[1] == len(gs)
+    return np.array([np.median(X[np.concatenate([idx[i] for i in row])], axis=0) for row in picks])
+
+
+def pointwise_band(draws, level=0.95):
+    """Pointwise percentile intervals of each column of `draws`: (low, high)."""
+    a = 100.0 * (1.0 - level) / 2.0
+    return np.percentile(draws, a, axis=0), np.percentile(draws, 100.0 - a, axis=0)
+
+
+def quantile_band(draws, level=0.95):
+    """Simultaneous band over the columns of `draws` (draws, cells): at each
+    cell the closed interval left after cutting off the same number j of draws
+    at either end, with j the largest number for which at least `level` of the
+    draws lie inside the band at all cells (Montiel Olea and Plagborg-Moller,
+    2019). Returns dict(low, high, trim=j, tail=j / number of draws,
+    coverage=share of the draws inside the band)."""
+    bs = np.asarray(draws, float); B, m = bs.shape; S = np.sort(bs, axis=0); d = np.full(B, B, dtype=np.int64)
+    for c in range(m):          # depth of a draw: the largest j for which it lies inside the band with j draws cut off
+        L = np.searchsorted(S[:, c], bs[:, c], "left"); R = np.searchsorted(S[:, c], bs[:, c], "right")
+        d = np.minimum(d, np.minimum(R - 1, B - 1 - L))
+    need = int(np.ceil(level * B - 1e-9)); j = int(np.sort(d)[::-1][need - 1]); j = min(j, (B - 1) // 2)
+    return dict(low=S[j].copy(), high=S[B - 1 - j].copy(), trim=j, tail=j / B, coverage=float(np.mean(d >= j)))
+
+
+def symmetric_band(draws, estimate, level=0.95):
+    """Symmetric simultaneous band estimate +- c bootstrap standard deviations,
+    with c the `level` quantile over the draws of the largest absolute
+    deviation from the estimate across the cells, each in units of the
+    bootstrap standard deviation of its cell (cells with zero standard
+    deviation are left out of the maximum). Returns dict(low, high, crit=c)."""
+    bs = np.asarray(draws, float); est = np.asarray(estimate, float); sd = bs.std(axis=0, ddof=1); ok = sd > 0
+    t = np.max(np.abs(bs[:, ok] - est[ok]) / sd[ok], axis=1); c = float(np.quantile(t, level))
+    return dict(low=est - c * sd, high=est + c * sd, crit=c)
+
+
+def interval_sign(low, high):
+    """+1 where an interval lies above zero, -1 where below, 0 where it contains zero."""
+    low = np.asarray(low, float); high = np.asarray(high, float)
+    return np.where(low > 0, 1, np.where(high < 0, -1, 0)).astype(int)
